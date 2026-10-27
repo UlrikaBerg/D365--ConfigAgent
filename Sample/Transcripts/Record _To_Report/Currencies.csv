@@ -1,0 +1,31 @@
+CURRENCYCODE,CURRENCYGENDER,GENERALROUNDINGRULE,NAME,REFERENCECURRENCYFORTRIANGULATION,ROUNDINGMETHODPRICES,ROUNDINGMETHODPURCHASEORDERS,ROUNDINGMETHODSALESORDERS,ROUNDINGRULEPRICES,ROUNDINGRULEPURCHASEORDERS,ROUNDINGRULESALESORDERS,SYMBOL
+AUD,,.000000,Australian Dollar,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+BRL,,.000000,Brazilian Real,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+CAD,,.000000,Canadian Dollar,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+CHF,Male,.000000,Swiss Franc,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,Fr.
+CNY,,.000000,Yuan Renminbi,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+CZK,,.000000,Czech Koruna,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+DKK,Male,.000000,Danish Krone,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,kr
+EUR,Male,.000000,Euro,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,€
+GBP,Male,.000000,Pound Sterling,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,£
+HKD,,.000000,Hong Kong Dollar,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+HUF,,.000000,Forint,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+IDR,,.000000,Rupiah,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+ILS,,.000000,New Israeli Sheqel,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+INR,,.000000,Indian Rupee,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+ISK,,.000000,Iceland Krona,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+JPY,Male,1.000000,Japanese Yen,No,Ordinary,Ordinary,Ordinary,1.000000,1.000000,1.000000,¥
+KRW,,.000000,Won,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+MXN,,.000000,Mexican Peso,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+MYR,,.000000,Malaysian Ringgit,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+NOK,Male,.000000,Norwegian Krone,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,kr
+NZD,,.000000,New Zealand Dollar,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+PHP,,.000000,Philippine Peso,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+PLN,,.000000,Zloty,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+RON,,.000000, RON, Romanien leu,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+SEK,Male,.000000,Swedish Krona,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,kr
+SGD,,.000000,Singapore Dollar,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+THB,,.000000,Baht,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+TRY,,.000000,New Turkish Lira,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,
+USD,Male,.000000,US Dollar,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,$
+ZAR,,.000000,Rand,No,Ordinary,Ordinary,Ordinary,.000000,.000000,.000000,

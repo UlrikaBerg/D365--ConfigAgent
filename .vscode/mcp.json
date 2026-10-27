@@ -5,8 +5,21 @@
 			"url": "https://learn.microsoft.com/api/mcp"
 		},
 		"dynamics365": {
-			"url": "https://<your-org-test>.operations.dynamics.com/mcp",
+			"url": "https://fment-standard-temp.operations.eu.dynamics.com/mcp",
 			"type": "http"
+		},
+		"dynamics365-cmp-sandbox": {
+			"url": "https://fellowmind-cmp.sandbox.operations.eu.dynamics.com/mcp",
+			"type": "http"
+		},
+		"ado": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@azure-devops/mcp",
+				"FellowmindSweden"
+			]
 		}
 	},
 	"inputs": []
