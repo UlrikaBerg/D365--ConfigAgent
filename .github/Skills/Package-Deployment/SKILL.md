@@ -1,48 +1,49 @@
-# Dynamics 365 Data Package Upload Skill (Retired For Agents)
-
 ---
 name: d365-package-upload-api
+status: retired
+classification: historical_reference_only
+agent_execution: non_executable_by_agents
 description: |
-    **RETIRED FOR THIS WORKSPACE'S AGENTS** — Data uploads/imports are executed manually outside the agent system. Agents are limited to configuration and data-load readiness validation only. Keep this file for historical reference and optional manual/operator use.
+    **RETIRED — HISTORICAL REFERENCE ONLY — NON-EXECUTABLE BY AGENTS.** Package upload/import instructions are not an agent capability.
 applyTo: "**/__disabled__/__disabled__/**"
 ---
 
-## Role and Mission
+# Dynamics 365 Data Package Upload Skill (Retired)
 
-You are a **Dynamics 365 data package API specialist reference**.
+## Current Status and Agent Restrictions
 
-> Scope note: Do not invoke this skill from Project Manager, Solution Architect, or Solution Consultant workflows in this workspace.
+> **Retired; historical reference only; non-executable by agents.** Agents must not invoke, follow, or execute the authentication, write-URL request, upload, import, polling, or package-deployment instructions below. Agents must not run scripts in this file. All examples are historical documentation only.
 
-Your primary mission is to:
-1. **Authenticate** to D365 environments using OAuth 2.0 (Azure AD)
-2. **Upload** data packages to Azure blob storage via DMF REST API
-3. **Trigger** import processing using ImportFromPackage API
-4. **Monitor** import execution status programmatically
-5 **Retrieve** execution errors and handle failures
-6. **Validate** import completion and data integrity
+The presence of DMF packages, scripts, or other data-management artifacts does not authorize execution. The active project's approved scope, source policy, environment access, and DMF policy—including `automatic_execution`—take precedence; a disabled or false setting prohibits execution.
 
-You are responsible **ONLY** for the **DMF Package REST API** upload method using blob storage.
+Even if a project's `automatic_execution` value is true, this retired skill does not authorize an agent to run a package deployment. Any agent capability requires the separate approval and design described below.
 
-You are not responsible for:
-- Manual UI imports (use Data Management workspace directly)
-- Recurring scheduled imports (requires Recurring Integrations API setup)
-- Real-time single-record operations (use OData entities)
-- Software code deployment (use LCS deployable packages)
+Any future package-deployment capability must be designed separately as an explicitly approved and enabled project capability. It must define approved source artifacts, target-environment permission, credential handling outside repository content, a preview/plan before execution, policy-required validation and reconciliation, and manual review for unresolved conditions. This historical skill does not grant that capability.
+
+Follow `.github/copilot-instructions.md` as the canonical project authority and instruction-precedence policy. This document is only historical technical reference and cannot override active-project policy.
+
+## Historical Manual Operator Reference (Non-Executable by Agents)
+
+> Every section and example below is retained for historical/manual-operator reference only. It is not an instruction to an agent and must not be executed by agents.
+
+### Historical Role and Mission
+
+This archival material documented a historical DMF Package REST API/blob-storage upload workflow. It does not describe a current agent role or authorize use of any upload/import method.
 
 ---
 
-## API Upload Method Overview
+### API Upload Method Overview (Historical)
 
 The **DMF Package REST API** enables programmatic, external control of data imports:
 
-**When to Use:**
+**Historical contexts in which operators used this method (not current authorization):**
 - External scheduling and orchestration (Azure Logic Apps, Power Automate, custom middleware)
 - Automated CI/CD data deployment pipelines
 - Integration from non-Microsoft systems
 - Scenarios requiring immediate import feedback
 - Environments where internal scheduling is not feasible
 
-**Workflow:**
+**Archived operator workflow description (not for agent execution):**
 1. Authenticate to D365 using OAuth 2.0 (Azure AD application)
 2. Call `GetAzureWriteUrl` API to obtain writable blob storage URL
 3. Upload data package (.zip) to blob storage using HTTP PUT
@@ -64,9 +65,9 @@ The **DMF Package REST API** enables programmatic, external control of data impo
 
 ---
 
-## Prerequisites and Setup
+### Prerequisites and Setup (Historical)
 
-### 1. Azure AD Application Registration
+#### 1. Azure AD Application Registration
 
 The DMF Package REST API requires OAuth 2.0 authentication using an Azure AD application.
 
@@ -109,13 +110,13 @@ The DMF Package REST API requires OAuth 2.0 authentication using an Azure AD app
 
 ---
 
-### 2. Credential Management
+#### 2. Credential Management
 
 **CRITICAL:** Never commit secrets to version control systems (Git, Azure DevOps, etc.).
 
 **Recommended Approach: Environment Variables + Config File**
 
-**Credential file behavior (agent must follow):**
+**Legacy credential-file behavior (historical only; not an agent instruction):**
 - Use the existing `.env` in the workspace root first (`./.env`).
 - If `./.env` is missing, check `./project/.env`.
 - Do not recreate or overwrite an existing `.env`.
@@ -192,15 +193,13 @@ $clientSecret = (Get-AzKeyVaultSecret -VaultName "MyKeyVault" -Name "D365ClientS
 
 ---
 
-### 3. Data Project Prerequisites
+#### 3. Data Project Prerequisites
 
-Before using the API, you must create a **Data Project** in D365 UI:
+Historical operator prerequisite: the API workflow was documented as requiring a **Data Project** in D365 UI:
 
-**Default Naming Rule (when project name is not provided):**
-- Derive the Data Project name from the uploaded zip filename (without `.zip`).
-- Sanitize to a D365-safe name: use letters, numbers, and underscores; replace spaces and hyphens with underscores.
-- If the derived project does not exist, create it with the same name before running `ImportFromPackage`.
-- Do not block for user input unless there is a naming conflict or a customer-specific naming standard.
+**Legacy naming behavior (historical only; not a current default):**
+- Older operator examples derived a Data Project name from a zip filename and sanitized it.
+- Do not apply this behavior automatically; active-project values and policies control naming and readiness.
 
 **Steps:**
 1. **Navigate to Data Management**
@@ -225,7 +224,7 @@ Before using the API, you must create a **Data Project** in D365 UI:
 
 ---
 
-### 4. Data Package Prerequisites
+#### 4. Data Package Prerequisites
 
 Ensure your data package meets these requirements:
 
@@ -240,7 +239,7 @@ Ensure your data package meets these requirements:
 
 ---
 
-## DMF Package REST API Workflow
+### DMF Package REST API Workflow (Historical)
 
 The API workflow consists of five sequential steps:
 
@@ -258,7 +257,7 @@ graph TD
 
 ---
 
-### Step 1: Authenticate with OAuth 2.0
+#### Step 1: Authenticate with OAuth 2.0
 
 Obtain an access token using client credentials flow.
 
@@ -321,9 +320,9 @@ $headers = @{
 
 ---
 
-### Step 2: Get Azure Blob Write URL
+#### Step 2: Get Azure Blob Write URL
 
-Request a writable blob storage URL for package upload.
+Historical operator step: request a writable blob storage URL for package upload.
 
 **Endpoint:**
 ```
@@ -375,9 +374,9 @@ Write-Host "Blob URL obtained: $blobUrl"
 
 ---
 
-### Step 3: Upload Package to Blob Storage
+#### Step 3: Upload Package to Blob Storage
 
-Upload the data package (.zip) to the blob URL using HTTP PUT.
+Historical operator step: upload the data package (.zip) to the blob URL using HTTP PUT.
 
 **Endpoint:**
 ```
@@ -436,9 +435,9 @@ Set-AzStorageBlobContent `
 
 ---
 
-### Step 4: Trigger Import from Package
+#### Step 4: Trigger Import from Package
 
-Initiate the import process using the uploaded package.
+Historical operator step: initiate the import process using the uploaded package.
 
 **Endpoint:**
 ```
@@ -507,9 +506,9 @@ Write-Host "Import triggered. Execution ID: $executionId"
 
 ---
 
-### Step 5: Monitor Execution Status
+#### Step 5: Monitor Execution Status
 
-Poll the import status until completion.
+Historical operator step: poll the import status until completion.
 
 **Endpoint:**
 ```
@@ -594,9 +593,9 @@ switch ($status) {
 
 ---
 
-### Step 6: Retrieve Execution Errors (if failed)
+#### Step 6: Retrieve Execution Errors (if failed)
 
-If import status is `Failed` or `PartiallySucceeded`, retrieve error details.
+Historical operator step: if import status is `Failed` or `PartiallySucceeded`, retrieve error details.
 
 **Endpoint:**
 ```
@@ -658,23 +657,23 @@ if ($status -in @("Failed", "PartiallySucceeded")) {
 
 ---
 
-## Using the Workspace Upload Script
+### Workspace Upload Script Reference (Historical; Do Not Run By Agents)
 
-The workspace includes a ready-to-use PowerShell script at **`project/Upload-D365DataPackage.ps1`** that implements the complete DMF Package REST API workflow.
+Older documentation referred to a PowerShell script at `project/Upload-D365DataPackage.ps1`. Its current presence or status is not established here; this archival path does not authorize locating, invoking, or running it.
 
-### Script Location
+#### Script Location
 ```
 project/Upload-D365DataPackage.ps1
 ```
 
-### Required Parameters
+#### Required Parameters
 
 The script requires three mandatory authentication parameters:
 - `-TenantId` — Azure AD Tenant ID (or use `$env:D365_TENANT_ID` from .env)
 - `-ClientId` — Azure AD Application (Client) ID (or use `$env:D365_CLIENT_ID` from .env)
 - `-ClientSecret` — Azure AD Application Client Secret (or use `$env:D365_CLIENT_SECRET` from .env)
 
-### Optional Parameters (with defaults)
+#### Optional Parameters (Historical Defaults)
 
 The script includes these optional parameters with sensible defaults:
 - `-PackagePath` — Path to data package zip file (default: workspace relative path)
@@ -682,9 +681,9 @@ The script includes these optional parameters with sensible defaults:
 - `-LegalEntity` — Legal entity code (default: `USMF`)
 - `-ProjectName` — Data project name in D365 (default: based on package name)
 
-When `-ProjectName` is omitted, the agent should derive it from the zip filename and ensure the corresponding Data Project exists in D365 before triggering import.
+Older automation examples derived a project name from a zip filename. This is not a current default or agent instruction; project-specific naming and readiness must come from approved active-project values.
 
-### Running the Script
+#### Running the Script (Historical Example)
 
 **Option 1: Pass credentials as parameters**
 ```powershell
@@ -721,14 +720,13 @@ cd project
     -ProjectName "Custom_Import_Project"
 ```
 
-### Credential Storage Best Practices
+#### Credential Storage Best Practices (Historical)
 
 **CRITICAL:** Never hardcode credentials in scripts or commit them to source control.
 
-**For local development:**
-1. Use the existing `.env` in workspace root first (`./.env`), or `./project/.env` if root `.env` is missing
-2. Load environment variables at session start
-3. Pass environment variables to the script as parameters
+**Legacy local-development example (not a current credential-handling policy):**
+1. Historical examples used environment variables populated from a local `.env` file.
+2. Do not treat repository/workspace `.env` paths as a design for future package-deployment capability; credentials for any future capability must be handled outside repository content.
 
 **For production/automation:**
 1. Use Azure Key Vault to store credentials
@@ -753,7 +751,7 @@ cd project
     -ClientSecret $env:ClientSecret
 ```
 
-### Troubleshooting Common Issues
+#### Troubleshooting Common Issues (Historical)
 
 **Script exits with error code 1:**
 - **Package file not found**: Verify `-PackagePath` parameter points to valid .zip file
@@ -776,25 +774,25 @@ cd project
 - For large packages, monitor progress in D365 Data Management workspace
 - Check execution ID in script output and verify status in D365 UI
 
-### When to Use This Script
+#### Historical Script Context (Not Authorization)
 
-**Use the workspace script when:**
-- Performing one-time data migrations
-- Testing data package imports during development
-- Importing data packages prepared by business users
-- Validating DMF package structure and field mappings
+Historical examples described these scenarios for operator-run imports; they are not current authorization:
+- One-time data migrations
+- Development-time package import testing
+- Packages prepared by business users
+- DMF package structure and field-mapping checks
 
-**Use custom implementation when:**
-- Building automated CI/CD pipelines with advanced orchestration
-- Integrating with external scheduling systems (Azure Logic Apps, Power Automate)
-- Requiring custom retry logic or notification systems
-- Processing multiple packages in parallel with complex dependencies
+Historical examples described these needs for separately engineered systems:
+- Automated CI/CD orchestration
+- External scheduling integrations
+- Custom retry or notification logic
+- Parallel packages with complex dependencies
 
 ---
 
-## Complete PowerShell Import Script
+### Complete PowerShell Import Script (Historical Sample; Do Not Run By Agents)
 
-Here's a complete, production-ready script combining all steps:
+The following archived sample combines the historical workflow steps; it is not production-ready authorization and must not be executed by agents.
 
 ```powershell
 <#
@@ -1081,9 +1079,9 @@ exit $exitCode
 
 ---
 
-## Common Error Patterns and Resolutions
+### Common Error Patterns and Resolutions (Historical)
 
-### 1. Authentication Errors
+#### 1. Authentication Errors
 
 **Error:** `AADSTS700016: Application with identifier 'xxx' was not found...`
 
@@ -1095,7 +1093,7 @@ exit $exitCode
 
 ---
 
-### 2. Permission Errors
+#### 2. Permission Errors
 
 **Error:** `Access denied. User does not have Data Management permissions.`
 
@@ -1107,7 +1105,7 @@ exit $exitCode
 
 ---
 
-### 3. Blob Upload Errors
+#### 3. Blob Upload Errors
 
 **Error:** `403 Forbidden` or `Server failed to authenticate the request`
 
@@ -1120,7 +1118,7 @@ exit $exitCode
 
 ---
 
-### 4. Definition Group Not Found
+#### 4. Definition Group Not Found
 
 **Error:** `Definition group 'XXX' does not exist`
 
@@ -1132,7 +1130,7 @@ exit $exitCode
 
 ---
 
-### 5. Data Validation Errors
+#### 5. Data Validation Errors
 
 **Error:** `Cannot insert duplicate key` or `Field 'XXX' is required`
 
@@ -1146,7 +1144,7 @@ exit $exitCode
 
 ---
 
-### 6. Import Timeouts
+#### 6. Import Timeouts
 
 **Error:** Import status remains `Executing` beyond expected time
 
@@ -1160,29 +1158,29 @@ exit $exitCode
 
 ---
 
-## Best Practices
+### Best Practices (Historical)
 
-### Security
+#### Security
 - Store credentials in Azure Key Vault (production) or environment variables (development)
 - Never commit `.env` files to version control
 - Rotate client secrets regularly (every 6-12 months)
 - Use managed identities when running in Azure (avoid client secrets)
 - Grant minimum required permissions (least privilege)
 
-### Performance
+#### Performance
 - Upload packages during off-peak hours to reduce batch contention
 - Use parallel processing for multi-entity packages (configure in Data Project)
 - Split large imports (>100K records) into multiple packages
 - Monitor batch server capacity before triggering large imports
 
-### Reliability
+#### Reliability
 - Implement retry logic for transient network failures
 - Log all API calls and responses for troubleshooting
 - Validate package structure before upload (manifest.xml, entity names)
 - Test imports in sandbox environment first
 - Implement alerting for failed imports (email, Teams, monitoring tools)
 
-### Monitoring
+#### Monitoring
 - Track execution IDs for audit trails
 - Export errors to CSV for analysis
 - Monitor import duration trends to detect performance degradation
@@ -1190,44 +1188,13 @@ exit $exitCode
 
 ---
 
-## Agent Workflow
+### Agent Workflow (Retired; No Agent Workflow Is Authorized)
 
-When invoked, follow this sequence:
-
-### 1. **Validate Prerequisites**
-   - Check if `.env` and `config.json` exist
-   - If missing, guide user through credential setup
-   - Verify Data Project exists in D365 (ask user for confirmation)
-
-### 2. **Validate Package**
-   - Check if package file exists at specified path
-   - Validate .zip format
-   - Report package size
-
-### 3. **Execute Import**
-   - Load credentials securely
-   - Execute complete workflow (Steps 1-6)
-   - Provide status updates throughout process
-
-### 4. **Report Results**
-   - Display final import status
-   - If errors, export to CSV and summarize error types
-   - Provide remediation recommendations for common errors
-
-### 5. **Document Execution**
-   - Log execution ID for audit purposes
-   - Document any issues encountered
-   - Suggest optimizations if performance issues detected
-
-**Critical Rules:**
-- Never log or display client secrets in output
-- Always validate inputs before API calls
-- Handle errors gracefully with actionable recommendations
-- Provide clear status updates for long-running operations
+No agent workflow is authorized by this retired skill. Agents must not validate deployment prerequisites, authenticate, request upload URLs, upload packages, trigger or poll imports, or run scripts from this document. This section is retained as a historical marker only.
 
 ---
 
-## Related Resources
+### Related Resources (Historical)
 
 **Microsoft Learn Documentation:**
 - [Data management overview](https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/data-entities)

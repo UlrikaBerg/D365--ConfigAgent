@@ -1,0 +1,199 @@
+project:
+  id: MTO-Demo
+  name: MTO Demo Environment
+  type: demo-environment
+
+governance:
+  scope_owner: human
+  infer_scope: false
+  unresolved_scope: manual_review
+  destructive_actions: prohibited
+
+scope_model:
+  allowed_values:
+    - IN_SCOPE
+    - FUTURE
+    - OUT_OF_SCOPE
+    - UNKNOWN
+  default: UNKNOWN
+
+execution_model:
+  allowed_values:
+    - NOT_STARTED
+    - IN_PROGRESS
+    - DONE
+    - BLOCKED
+    - DEFERRED
+    - MANUAL_REVIEW
+    - FAILED
+  default: NOT_STARTED
+
+validation_policy:
+  configuration_readback: required
+  successful_tool_call_is_verification: false
+  execute_transactions: false
+  execute_uat: false
+  unresolved_mismatch: manual_review
+
+sources:
+  microsoft_learn:
+    role: documentation
+    access: read_only
+
+  reference_d365:
+    role: configuration_reference
+    access: read_only
+
+  local_files:
+    role: approved_project_evidence
+    access: read_only
+
+  target_d365:
+    role: implementation_target
+    access: read_write
+
+  azure_devops:
+    role: project_tracking
+    access: read_write
+
+environments:
+  reference:
+    role: configuration_reference
+    mcp_server: dynamics365-cmp-sandbox
+    access: read_only
+    default_legal_entity: UB01
+    warehouse_legal_entity: MH01
+
+  target:
+    role: implementation_target
+    access: read_write
+    environment_name: PENDING
+    base_legal_entity: MTO1
+
+project_files:
+  approved_scope: scope.yaml
+  bpc_reference: bpc-reference.yaml
+  build_state: build-state.yaml
+  company_variations: company-variations.yaml
+  profiles_path: Profiles
+
+azure_devops:
+  organization: FellowmindSweden
+  project: Enterprise internal template
+  mapping_key: microsoft_id
+  work_item_id_role: project_specific_reference
+  unmatched_mapping: manual_review
+  allow_scope_updates: true
+  allow_lifecycle_state_updates: false
+
+input_policy:
+  scope:
+    path: Inputs/Scope
+    purpose: scope_evidence
+    may_define_scope: false
+
+  configuration:
+    path: Inputs/Configuration
+    purpose: approved_configuration_reference
+    may_define_scope: false
+
+  entity_exports:
+    path: Inputs/Entity-Exports
+    purpose: migration_or_configuration_evidence
+    may_define_scope: false
+
+  dmf:
+    path: Inputs/DMF
+    purpose: bulk_data_or_configuration_artifacts
+    may_define_scope: false
+    automatic_execution: false
+
+output_policy:
+  logs:
+    path: Output/Logs
+    purpose: execution_history
+
+  evidence:
+    path: Output/Evidence
+    purpose: verification_and_reconciliation
+
+  reports:
+    path: Output/Reports
+    purpose: human_readable_project_reporting
+
+  exceptions:
+    path: Output/Exceptions
+    purpose: manual_review_support
+
+build_phases:
+  platform_preparation:
+    enabled: true
+    execution: manual_or_external
+
+  bootstrap:
+    enabled: true
+    execution: mixed
+
+  configuration:
+    enabled: true
+    execution: automated_where_approved
+
+  bpc_sync:
+    enabled: true
+    execution: automated_where_unambiguous
+
+  test_data:
+    enabled: true
+    execution: automated_where_approved
+
+  company_copy:
+    enabled: true
+    execution: controlled
+
+  company_differentiation:
+    enabled: true
+    execution: controlled
+
+  final_validation:
+    enabled: true
+    execution: automated_with_manual_exceptions
+
+  reporting:
+    enabled: true
+    execution: automated
+
+data_provisioning:
+  enabled: true
+  profile_required: true
+  profile:
+  allow_source_reuse: true
+  allow_transformation: true
+  allow_synthetic_generation: true
+  require_source_traceability: true
+  require_validation: true
+  automatic_destructive_reset: false
+  unresolved_data_rule: manual_review
+
+legal_entities:
+  base:
+    id: MTO1
+    role: build_base
+
+  copies:
+    - id: MTO2
+      source: MTO1
+      variation_status: NOT_DEFINED
+    - id: MTO3
+      source: MTO1
+      variation_status: NOT_DEFINED
+    - id: MTO4
+      source: MTO1
+      variation_status: NOT_DEFINED
+
+company_copy_policy:
+  enabled: true
+  automatic_execution: false
+  require_base_verification: true
+  require_variation_definition: true
+  verify_after_copy: true
+  unresolved_difference: manual_review

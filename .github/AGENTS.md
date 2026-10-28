@@ -2,6 +2,10 @@
 
 This workspace includes specialized agents for implementing Dynamics 365 Finance & Supply Chain Management business processes.
 
+## Finanstant Project Authority (Mandatory)
+
+`.github/copilot-instructions.md` is the canonical source for active-project resolution, project authority, instruction precedence, scope gating, disabled-capability handling, and manual-review behavior. Before project-specific planning, delegation, or execution, resolve `active-project.yaml`, verify its project ID against the referenced manifest, and load the manifest and approved scope. Take project paths, outputs, scope, enabled capabilities, environment roles, validation policy, and other project-specific values from the active project's files, not fixed workspace-root assumptions. Follow the canonical policy; this guide, workbooks, skills, reference material, and samples do not authorize execution or define approved scope.
+
 ## Available Agents
 
 ### Project Manager
@@ -17,8 +21,8 @@ This workspace includes specialized agents for implementing Dynamics 365 Finance
 - Need complete process delivery with validation and configuration
 
 **Workflow:**
-1. Solution Architect validates implementation file for gaps
-2. Project Manager creates and maintains a dashboard-backed execution queue
+1. Resolve the active project; Solution Architect validates applicable implementation inputs for gaps without defining or changing approved scope
+2. Project Manager creates and maintains a dashboard-backed execution queue from approved, in-scope work enabled by project policy
 3. Solution Consultant receives one dashboard task at a time and reports verbose progress for that item
 4. Solution Consultant validates data-load prerequisites and readiness artifacts (when applicable)
 5. Produces final implementation summary with outcomes from all agents
@@ -35,11 +39,11 @@ This workspace includes specialized agents for implementing Dynamics 365 Finance
 - Extracting requirements from Teams transcripts or meeting notes
 - Populating Implement workbook files
 - Validating implementation file completeness before configuration
-- Researching gaps and proposing intelligent defaults
+- Researching technical gaps and proposing recommendations for human review
 
 **Key Outputs:**
-- `Processes/Implement_<Process>.template.md` (populated from requirements)
-- `Output/<Process>_Readiness_Report.md` (status and gap analysis)
+- Active project's approved implementation input (populated from requirements)
+- Readiness report in the active project's manifest-defined reports path
 - Clarification questions for stakeholders
 
 ---
@@ -56,7 +60,7 @@ This workspace includes specialized agents for implementing Dynamics 365 Finance
 - Need detailed implementation log with menu paths and data
 
 **Key Outputs:**
-- `Output/<Process>_Implementation_log.md` (detailed configuration log)
+- Detailed configuration log in the active project's manifest-defined logs path
 - Actual D365 configurations deployed in target system
 - Validation results for each feature
 - Verbose item-level progress reports suitable for the implementation dashboard
@@ -108,22 +112,22 @@ User Request: "Implement Record-to-Report process"
 
 Each agent has **context isolation** — they do not see each other's conversation history. When delegating:
 
-1. **Be explicit** — Provide all necessary context (file paths, process name, legal entity).
+1. **Resolve the active project first.** Provide project-specific paths, process, legal entity, scope, capabilities, environment role, and validation rules from its files.
 2. **Request specific outputs** — Tell the agent what deliverable you expect.
 3. **Surface results** — When one agent completes, provide their output to the next agent if needed.
 
 **Example (Project Manager orchestrating):**
 ```
-✅ Solution Architect validated Processes/Implement_Record_To_Report.template.md
+✅ Solution Architect validated the implementation input resolved from the active project
 Status: Ready | 0 blockers | 45 requirements captured
 
 🔄 Delegating one dashboard item to Solution Consultant with context:
 - Dashboard item: RTR-CFG-003
 - Work item: Configure financial dimensions and account structures
 - Process: Record_To_Report
-- Implementation file: Processes/Implement_Record_To_Report.template.md
+- Implementation file: [active-project-resolved path]
 - Skill file: .github/Skills/record-to-report/SKILL.md
-- Legal entity: USMF
+- Legal entity: [approved legal entity from active project files]
 ```
 
 ## Tool Restrictions by Agent
@@ -159,32 +163,32 @@ These skills define:
 - Required inputs and validation rules
 - Legal entity management rules
 
-**Agents reference these skills as the implementation contract.**
+Agents may use skills for technical guidance and sequencing only. Skills are subordinate to the canonical project authority policy and cannot define scope or authorize execution.
 
 ---
 
 ## Document Conventions
 
 ### Implementation Files
-- **Location:** `Processes/Implement_<Process>.template.md`
+- **Location:** Active project's manifest-defined implementation input path
 - **Purpose:** Business requirements and configuration decisions
 - **Owner:** Solution Architect (populates), Solution Consultant (consumes)
-- **Status values:** In Scope, Out of Scope, Future Phase, Unknown
+- **Status labels:** Workbook labels are input only; approved scope and its allowed values are defined by the active project.
 
 ### Implementation Logs
-- **Location:** `Output/<Process>_Implementation_log.md`
+- **Location:** Active project's manifest-defined logs path
 - **Purpose:** Detailed record of what was configured, where, and with what data
 - **Owner:** Solution Consultant (creates)
 - **Fields:** Step, Feature, Status, Legal Entity, Menu Path, Data, Validation, Timestamp
 
 ### Implementation Summaries
-- **Location:** `Output/<Process>_Implementation_Summary.md`
+- **Location:** Active project's manifest-defined reports path
 - **Purpose:** Executive summary of implementation with outcomes from all agents
 - **Owner:** Project Manager (creates)
 - **Sections:** Timeline, deliverables per agent, overall status, next steps
 
 ### Readiness Reports
-- **Location:** `Output/<Process>_Readiness_Report.md`
+- **Location:** Active project's manifest-defined reports path
 - **Purpose:** Structured validation of implementation completeness and configuration blockers
 - **Owner:** Solution Architect (creates)
 - **Sections:** Status summary, domain gaps, recommendations, stakeholder questions
@@ -198,7 +202,7 @@ All agents with D365 access **MUST verify and set the correct Legal Entity** bef
 **Why:** D365 F&SCM is multi-entity by design. Configurations in wrong entity require manual cleanup.
 
 **Workflow:**
-1. Identify target legal entity from implementation file.
+1. Identify target legal entity from the active project's manifest and approved project files.
 2. Verify current legal entity in D365 UI.
 3. Switch legal entity if needed.
 4. Re-verify before saving configuration.
@@ -208,7 +212,7 @@ All agents with D365 access **MUST verify and set the correct Legal Entity** bef
 - Before configuring posting profiles or financial dimensions.
 - After any legal entity creation or modification.
 
-If legal entity is unknown, **stop and ask** — never guess.
+If the legal entity is missing or unresolved, route it to manual review; never guess or use a sample value.
 
 ---
 
@@ -217,27 +221,25 @@ If legal entity is unknown, **stop and ask** — never guess.
 ### New Implementation
 ```
 @Project Manager Please implement the Record_To_Report process. 
-Implementation file: Processes/Implement_Record_To_Report.template.md
+Resolve the applicable implementation file and authorized work from the active project's manifest and approved scope.
 ```
 
 ### Requirements Extraction Only
 ```
 @Solution Architect Please extract requirements from this transcript 
-and populate Processes/Implement_Record_To_Report.template.md.
+and populate the applicable implementation file resolved from the active project.
 [attach or paste transcript]
 ```
 
 ### Configuration Only (Implementation File Already Complete)
 ```
-@Solution Consultant Please implement Record_To_Report using 
-Processes/Implement_Record_To_Report.template.md as requirements.
+@Solution Consultant Please implement approved, in-scope Record_To_Report work using the active project's resolved implementation inputs.
 ```
 
 ### Data Load Readiness Only
 ```
-@Solution Consultant Please prepare Record_To_Report for external main account data load.
-Validate legal entity USMF prerequisites, account category mappings, and readiness checks
-for MainAccountEntity. Do not execute the import.
+@Solution Consultant Please prepare approved, in-scope work for an external main account data load.
+Resolve the legal entity and readiness requirements from the active project files. Do not execute the import unless the project policy explicitly permits it.
 ```
 
 ---

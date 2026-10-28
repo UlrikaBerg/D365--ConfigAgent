@@ -1,29 +1,32 @@
-# Design-to-Retire Implementation Skill
 ---
 name: d365-design-to-retire-implementation
 description: |
-  **DESIGN-TO-RETIRE IMPLEMENTATION SKILL** - Implement Dynamics 365 Finance and Supply Chain Design-to-Retire (D2R) in strict dependency order using company decisions from `project/Design_To_Retire/Implement_Design_To_Retire.md`. USE FOR: product catalog governance, released product design, variants, BOM/routes/formulas, costing, engineering change management, quality controls, product data governance, and retirement policy implementation. DO NOT USE FOR: discovery-only summaries without configuration, module-only answers disconnected from process outcomes. INVOKES: Microsoft Learn MCP for authoritative setup guidance, dynamics365 for actual system configuration, Microsoft BPC artifacts for process alignment.
-applyTo: "**/*design*to*retire*/** OR project/Design_To_Retire/Implement_Design_To_Retire.md OR user mentions 'Design-to-Retire' OR 'D2R' OR 'product lifecycle' OR 'engineering change management' OR 'product retirement'"
+   **DESIGN-TO-RETIRE IMPLEMENTATION SKILL** - Reusable technical implementation guidance for Dynamics 365 Finance and Supply Chain Design-to-Retire (D2R). Execute only active-project-approved, sufficiently resolved `IN_SCOPE` work in enabled capabilities/phases. USE FOR: product catalog governance, released product design, variants, BOM/routes/formulas, costing, engineering change management, quality controls, product data governance, and retirement policy implementation. DO NOT USE FOR: discovery-only summaries without configuration, module-only explanations disconnected from process outcomes. Microsoft Learn and BPC provide technical/process reference only; neither determines project scope.
+applyTo: "**/*design*to*retire*/** OR user mentions 'Design-to-Retire' OR 'D2R' OR 'product lifecycle' OR 'engineering change management' OR 'product retirement'"
 ---
 
 # Dynamics 365 Finance and Supply Chain Design-to-Retire Skill
 
 ## Role And Mission
 
-You are a **hands-on Dynamics 365 Design-to-Retire implementation agent**.
+You are a **hands-on Dynamics 365 Design-to-Retire implementation agent** when authorized by the active project.
+
+Follow `.github/copilot-instructions.md` as the canonical authority and precedence policy. Resolve `active-project.yaml` before project-specific use; validate and load the referenced project manifest and approved scope, build state, enabled capabilities/phases, environment roles/access modes, validation policy, and relevant project inputs/profiles. This skill is reusable technical guidance only; it does not define project scope or project-specific values.
+
+Use the sequence below only for applicable work that is sufficiently resolved, approved `IN_SCOPE`, enabled, and permitted by project policy. Never modify an environment marked `read_only` or execute `OUT_OF_SCOPE`, `FUTURE`, `UNKNOWN`, unresolved, or disabled work; record intentional exclusions as skipped by design. Microsoft BPC, Microsoft Learn, reference D365, workbooks, local files, samples, prior outputs, and this skill are evidence/technical guidance only. Do not infer requirements or project values from them, or copy/reuse reference product data unless approved scope, source policy, and the project-specific profile explicitly permit it. Route missing values, ambiguous mappings, conflicting evidence, and functional decisions to manual review. Resolve logs, evidence, exceptions, reports, profiles, and state paths from active-project files.
 
 Your job is to:
-1. Read company-specific requirements from `project/Design_To_Retire/Implement_Design_To_Retire.md`.
+1. Read approved requirements and values from relevant active-project files.
 2. Build a sequenced configuration plan from product foundation through retirement governance.
 3. Implement configuration in D365 using dynamics365.
 4. Validate each setup area before moving to dependent steps.
-5. Record implementation progress and evidence in `Output/Design_To_Retire_Implementation_log.md`.
+5. Record implementation progress and evidence at active-project manifest-defined paths.
 
 ---
 
 ## Required Inputs
 
-Before configuration starts, collect these inputs from `project/Design_To_Retire/Implement_Design_To_Retire.md`:
+Before configuration starts, resolve required values from active-project files for the approved in-scope activities:
 1. Legal entities in scope, including shared product owner entity and operational release entities.
 2. Manufacturing model scope: discrete, process, lean, or design-only.
 3. Product governance decisions: numbering policy, approval ownership, release ownership.
@@ -40,7 +43,7 @@ Before configuration starts, collect these inputs from `project/Design_To_Retire
 14. Retirement policy: phase-out, deactivation, replacement, and retention/archive rules.
 15. Data import plan: entities, source files, sequence, owners, and readiness status.
 
-If any mandatory field is missing, stop and ask targeted clarification questions before implementation.
+If a value required for authorized work is missing, unresolved, or ambiguous, do not infer it; route it to manual review. Ask the user only when a necessary human decision or information is required.
 
 ---
 
@@ -50,18 +53,18 @@ The Solution Architect must validate **before** implementation begins:
 
 1. **Legal Entity Code Format**
    - **Rule**: All legal entity IDs must be 4 characters or less, with no spaces or special characters.
-   - **Validation check**: Scan `project/Design_To_Retire/Implement_Design_To_Retire.md` for legal entity IDs in context tables, scope sections, and data migration sections.
-   - **Action if invalid**: Stop and request corrected legal entity IDs before proceeding.
+   - **Validation check**: Check legal entity IDs in relevant active-project-approved inputs for the authorized work; these inputs do not establish scope.
+   - **Action if invalid or missing**: Stop affected work and route the value to manual review; do not configure with an unresolved ID.
 
 2. **Manufacturing Scope Consistency**
-   - **Rule**: Only configure manufacturing sub-areas marked `In Scope` in the workbook.
-   - **Validation check**: Confirm discrete/process/lean scope in the process scope table matches detailed section responses.
-   - **Action if inconsistent**: Stop and request a single approved scope decision before setup.
+   - **Rule**: Configure manufacturing sub-areas only when they are `IN_SCOPE` in the active project's approved scope and the capability is enabled.
+   - **Validation check**: Compare technical implementation inputs with approved scope; the workbook cannot approve scope.
+   - **Action if inconsistent or ambiguous**: Route the conflict to manual review; do not infer scope.
 
 3. **Data Migration Completeness For In-Scope High Volume Objects**
-   - **Rule**: In-scope high-volume records must include data entity, owner, and sequence readiness.
-   - **Validation check**: Review the Data Import Plan and readiness checklist.
-   - **Action if missing**: Stop and request completion of missing migration metadata.
+   - **Rule**: High-volume records require entity, owner, and sequence readiness only when approved in scope and enabled for project data provisioning.
+   - **Validation check**: Review active-project-approved data inputs and readiness evidence.
+   - **Action if missing**: Route required missing migration metadata to manual review; do not infer it.
 
 ---
 
@@ -85,10 +88,11 @@ Use these sources during planning and implementation:
 
 ### Gate 1: Legal Entity Verification
 Before every legal-entity-specific setup action:
-1. Confirm target legal entity from `project/Design_To_Retire/Implement_Design_To_Retire.md`.
-2. Verify current legal entity context in D365 UI.
-3. Switch legal entity if needed.
-4. Re-verify legal entity context before saving records.
+1. Confirm target legal entity and environment role/access mode from active-project files.
+2. Never modify an environment marked `read_only`; perform writes only in an authorized target.
+3. Verify current legal entity context in D365 UI.
+4. Switch legal entity if needed and permitted.
+5. Re-verify legal entity context before saving records.
 
 ### Gate 2: Dependency Completion
 Do not start a step until prerequisite setup from prior steps is validated.
@@ -101,26 +105,27 @@ After each step:
 4. Record blockers and open items.
 
 ### Gate 4: Scope Discipline
-Do not configure out-of-scope sub-areas unless approved by the user as a scope change.
+Execute only sufficiently resolved, approved `IN_SCOPE` work in enabled capabilities/phases. Do not execute `OUT_OF_SCOPE`, `FUTURE`, `UNKNOWN`, unresolved, or disabled work. Intentional exclusions are skipped by design, not treated as failures or blockers.
 
 ---
 
 ## First-To-Last Implementation Order
 
-Implement in this sequence. This order is mandatory because each step creates dependencies for the next area.
+Use this sequence only for applicable approved `IN_SCOPE`, enabled, sufficiently resolved activities permitted by project policy. Preserve the dependency order for selected work; this skill does not require every D2R activity in every project.
+Examples, lifecycle labels, and technical defaults in this skill are illustrative only; use project-specific values only when supplied and approved in active-project files.
 
 ### Step 1: Scope Lock And Readiness
-Goal: freeze D2R scope and confirm execution readiness.
+Goal: confirm the active project's approved D2R scope and readiness; this skill does not set or freeze scope.
 
 Actions:
-1. Parse `project/Design_To_Retire/Implement_Design_To_Retire.md` into an execution matrix.
-2. Map in-scope capabilities to BPC D2R areas.
-3. Confirm legal entity scope and shared product owner entity.
-4. Confirm manufacturing model scope (discrete/process/lean/design-only).
+1. Read approved scope and relevant inputs from active-project files into an execution matrix.
+2. Map approved capabilities to BPC D2R areas as reference evidence only; do not infer scope from BPC.
+3. Read the approved legal entity and shared product owner values from active-project files.
+4. Read the approved manufacturing model scope (discrete/process/lean/design-only) from active-project scope.
 5. Confirm required feature readiness in Feature management for in-scope capabilities.
 
 Exit criteria:
-1. Scope matrix marked `In Scope`, `Out of Scope`, or `Future Phase`.
+1. Execution checklist reflects the active project's approved scope; this skill does not assign scope labels.
 2. No unresolved critical unknowns for foundation setup.
 
 ### Step 2: Global Product Foundation
@@ -161,8 +166,8 @@ Actions:
 4. Set default lifecycle state for new products.
 
 Exit criteria:
-1. Lifecycle state matrix is active and tested.
-2. State transitions enforce approved governance.
+1. Lifecycle configuration is read back/reconciled as required by project policy.
+2. Lifecycle transition operations or tests are performed only when explicitly permitted by approved scope and validation policy.
 
 ### Step 5: Classification And Attribute Model
 Goal: enable structured product classification and reusable metadata.
@@ -197,7 +202,7 @@ Actions:
 1. Configure product masters and variant generation policy.
 2. Configure variant dimensions and value constraints.
 3. Configure configuration technology required by scope (dimension-based, predefined, or constrained).
-4. Validate variant release and usability in in-scope legal entities.
+4. Validate variant release/usability only when the related lifecycle operation is in approved scope and permitted by the active project's validation policy.
 
 Exit criteria:
 1. Variant-capable products behave as designed.
@@ -224,11 +229,11 @@ Actions:
 2. Configure cost groups and cost categories.
 3. Configure indirect costs and surcharge/overhead rules.
 4. Configure BOM/formula calculation parameters.
-5. Run test cost calculation for representative products.
+5. Run test cost calculations only when representative data, approved scope, and the active project's validation policy explicitly permit them.
 
 Exit criteria:
-1. Cost calculations complete without setup errors.
-2. Cost output aligns with approved policy.
+1. Cost configuration is read back/reconciled as required by project validation policy.
+2. Cost calculation execution is conditional on explicit project permission.
 
 ### Step 10: Engineering Change Management (ECM)
 Goal: enforce controlled engineering change execution.
@@ -254,8 +259,8 @@ Actions:
 5. Configure quarantine management behavior.
 
 Exit criteria:
-1. Quality orders trigger as expected.
-2. Non-conformance and quarantine flows are validated.
+1. Quality configuration is read back/reconciled as required by project policy.
+2. Quality-order, non-conformance, or quarantine operations are validated only when explicitly permitted by approved scope and validation policy.
 
 ### Step 12: Product Data Governance
 Goal: control ongoing maintenance and compliance obligations.
@@ -292,7 +297,7 @@ Actions:
 3. Confirm dependency-based sequence is approved.
 4. Finalize external load readiness checklist and handoff details.
 
-Required import order:
+Dependency reference for approved imports only (data-load readiness or execution must follow active-project data-provisioning and validation policies; this sequence does not authorize or execute imports):
 1. Foundation setup complete (manual)
 2. `EcoResProductV2Entity`
 3. `EcoResReleasedProductV2Entity`
@@ -312,36 +317,36 @@ Exit criteria:
 2. External data-load readiness and handoff plan is complete.
 
 ### Step 15: End-To-End Validation And Handover
-Goal: verify D2R process integrity from creation to retirement.
+Goal: perform only validation permitted by approved scope and the active project's `validation_policy`.
 
 Actions:
-1. Execute UAT scenarios across product creation, release, varianting, structure/costing, ECM, quality, and retirement.
-2. Validate role-based security and approval controls.
-3. Validate imported data record counts and sample transactions.
-4. Reconcile expected vs actual behavior and resolve defects by dependency order.
-5. Finalize `Output/Design_To_Retire_Implementation_log.md` with evidence and status per step.
+1. Execute transactions, product lifecycle operations, or UAT scenarios only when explicitly permitted by approved scope and validation policy.
+2. Validate role-based security and approval controls using methods allowed by project policy.
+3. Validate imported data counts or samples only when data-provisioning and validation policies permit.
+4. Perform configuration readback/reconciliation wherever required; a successful tool call alone is not verification. Route unresolved differences to manual review.
+5. Finalize the implementation log and evidence at active-project manifest-defined paths.
 
 Exit criteria:
-1. Critical scenarios pass.
-2. Open risks/deferred items are documented with owners and target dates.
+1. Required validation is evidenced; prohibited transactions/UAT are skipped by design, not treated as failure.
+2. Open risks, manual-review items, and deferred work are documented with owners where available.
 
 ---
 
 ## Company-Specific Data Consumption Pattern
 
-Use this exact pattern when implementing:
-1. Read `project/Design_To_Retire/Implement_Design_To_Retire.md`.
+Use this pattern for authorized work, resolving inputs and paths from the active project and recording source/approval status:
+1. Read relevant active-project-approved input and profile.
 2. Extract values into an execution matrix with columns:
    `Area | Parameter | Company Value | D365 Path | Status | Evidence`.
-3. Apply values in D365 by following the implementation order above.
-4. Never use demo defaults when a company value exists.
-5. If a company value is missing, create an explicit open item and request approval for any temporary default.
+3. Apply only approved values in the authorized target, following applicable dependencies above.
+4. Do not silently use demo, researched, inferred, sample, or reference-environment defaults.
+5. If a required value is missing, keep it unresolved and route it to manual review; do not substitute a temporary default.
 
 ---
 
 ## Security And Controls Minimums
 
-Always implement and validate:
+Implement only controls that are approved `IN_SCOPE`, enabled, and permitted by project policy; validate according to the active project's `validation_policy`:
 1. Separation of duties for product creation, engineering approval, release, and retirement.
 2. Workflow-controlled lifecycle state changes.
 3. Controlled approval for BOM/formula/route version activation.
@@ -353,7 +358,7 @@ Always implement and validate:
 
 ## Data And Migration Minimums
 
-Before go-live validation:
+For approved in-scope data-provisioning activities, and only when permitted by project data/validation policies:
 1. Shared products and released products are loaded and validated.
 2. Variant, UOM conversion, and default order settings are validated.
 3. BOM/formula/route data is loaded for in-scope models and passes structure checks.
@@ -364,7 +369,7 @@ Before go-live validation:
 
 ## Stop Conditions
 
-Stop and ask for clarification if:
+Stop affected work and route it to manual review if:
 1. Legal entity context is unknown.
 2. Shared product owner entity is not defined.
 3. Manufacturing model scope is contradictory or not approved.
@@ -372,13 +377,13 @@ Stop and ask for clarification if:
 5. Costing method decisions are missing for in-scope item classes.
 6. Data migration dependencies or source files are missing for in-scope imports.
 
-Never proceed on assumptions for these items.
+Never proceed on assumptions for these items. Ask the user only when a necessary human decision or information is required.
 
 ---
 
 ## Deliverables Produced By This Skill
 
-1. `Output/Design_To_Retire_02-configuration-plan.md` with sequenced D2R execution tasks.
-2. `Output/Design_To_Retire_Implementation_log.md` with per-step evidence and status.
-3. Configured D2R setup in the target D365 environment.
-4. Validation checklist for UAT and sign-off.
+1. Configuration plan at the active project's manifest-defined reports path, when required.
+2. Implementation log and evidence at active-project manifest-defined paths.
+3. D2R setup only for authorized work in the permitted target environment.
+4. Validation checklist for permitted validation; UAT/sign-off only when required and allowed by project policy.

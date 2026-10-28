@@ -1,0 +1,4 @@
+active_project:
+  id: MTO-Demo
+  manifest: Projects/MTO-Demo/project.yaml
+  status: active

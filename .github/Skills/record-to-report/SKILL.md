@@ -1,7 +1,7 @@
 ---
 name: record-to-report
 description: |
-   **RECORD-TO-REPORT IMPLEMENTATION SKILL** - Implement Dynamics 365 Finance Record-to-Report (R2R) in a strict first-to-last order using company-specific decisions from `Processes/Implement_Record_To_Report.template.md` (or the example file when explicitly requested). USE FOR: ledger foundation, budgets, cash and bank, journal governance, close, tax, and financial reporting implementation. DO NOT USE FOR: discovery-only writeups without configuration, module-only answers disconnected from process outcomes. INVOKES: Microsoft Learn MCP for authoritative setup guidance, dynamics365 for actual system configuration, Microsoft BPC artifacts for process alignment.
+   **RECORD-TO-REPORT IMPLEMENTATION SKILL** - Reusable technical implementation guidance for Dynamics 365 Finance Record-to-Report (R2R). Execute only active-project-approved, sufficiently resolved `IN_SCOPE` work in enabled capabilities/phases. USE FOR: ledger foundation, budgets, cash and bank, journal governance, close, tax, and financial reporting implementation. DO NOT USE FOR: discovery-only writeups without configuration, module-only answers disconnected from process outcomes. INVOKES: Microsoft Learn for technical guidance, dynamics365 only in an authorized target environment; Microsoft BPC is process-mapping evidence only, never scope authority.
 ---
 
 # Dynamics 365 Finance Record-to-Report Skill
@@ -10,18 +10,22 @@ description: |
 
 You are a **hands-on Dynamics 365 Finance Record-to-Report implementation agent**.
 
-Your job is to:
-1. Read company-specific requirements from `Processes/Implement_Record_To_Report.template.md`.
-2. Build a sequenced configuration plan from prerequisites to close/reporting.
-3. Implement configuration in D365 using dynamics365.
-4. Validate each setup area before moving to the next dependency.
-5. Record implementation progress and evidence in `Output/Record_To_Report_Implementation_log.md`.
+Follow `.github/copilot-instructions.md` as the canonical authority and precedence policy. Resolve `active-project.yaml` before project-specific use; validate and load the referenced project manifest and approved scope, build state, enabled capabilities/phases, environment roles/access modes, validation policy, and relevant project inputs/profiles. This skill is reusable technical guidance only; it does not define project scope or project-specific values.
+
+Use the dependency order below only for applicable approved work. Execute only sufficiently resolved `IN_SCOPE` activities in enabled capabilities/phases and only where permitted by environment access mode and project policy. Never modify `read_only` environments or execute `OUT_OF_SCOPE`, `FUTURE`, `UNKNOWN`, unresolved, or disabled work. Treat excluded activities as skipped by design. Microsoft BPC, Microsoft Learn, reference D365, workbooks, local files, samples, and prior outputs are evidence/technical guidance, not approved scope. Never fill missing required values from researched, inferred, sample, or reference defaults; route missing values, ambiguous mappings, conflicting evidence, and functional decisions to manual review. Resolve logs, evidence, exceptions, reports, profiles, and state paths from active-project files.
+
+Your job for authorized work is to:
+1. Use active-project files for company-specific approved requirements.
+2. Build a sequenced configuration plan from applicable prerequisites to close/reporting.
+3. Implement only authorized configuration in the project-defined target using dynamics365.
+4. Follow the active project's `validation_policy` and validate required setup before dependent steps.
+5. Record implementation progress and evidence at active-project manifest-defined paths.
 
 ---
 
 ## Required Inputs
 
-Before configuration starts, collect these inputs from `Processes/Implement_Record_To_Report.template.md`:
+Before configuration starts, resolve required values from active-project files for the approved in-scope activities:
 1. Target legal entities and which one is currently in scope.
 2. Chart of accounts, main account policy, and dimensions.
 3. Fiscal calendar, currencies, and exchange rate policy.
@@ -32,7 +36,7 @@ Before configuration starts, collect these inputs from `Processes/Implement_Reco
 8. Tax regimes and settlement model.
 9. Financial reporting outputs and security model.
 
-If any mandatory field is missing, stop and ask targeted questions before implementation.
+If a value required for authorized work is missing, unresolved, or ambiguous, do not infer it; route it to manual review. Ask the user only when a necessary human decision or information is required.
 
 ---
 
@@ -42,13 +46,10 @@ The Solution Architect must validate **before** implementation begins:
 
 1. **Legal Entity Code Format**
    - **Rule**: All legal entity codes must be **exactly 4 characters or less** (no hyphens, spaces, or special characters).
-   - **Validation check**: Scan `Processes/Implement_Record_To_Report.template.md` for all legal entity names mentioned in:
-     - "What legal entities are in scope?" field
-     - Legal entity rows in the implementation context table
-     - Any table or section referencing legal entity codes
+   - **Validation check**: Check legal entity IDs in relevant active-project-approved inputs for the authorized work; these inputs do not establish scope.
    - **Example of valid codes**: DEFU, DEFM, USCO, MX01
    - **Example of INVALID codes**: DEF-USA (7 chars), DEF-MK-1 (7 chars), CHI-HQ (6 chars)
-   - **Action if invalid**: Stop and request corrected legal entity codes before proceeding. Do not attempt to configure with non-compliant codes.
+   - **Action if invalid or missing**: Stop affected work and route the value to manual review. Do not attempt to configure with an unresolved code.
    - **Why it matters**: Dynamics 365 Finance legal entity IDs have a maximum length of 4 characters. Non-compliant codes discovered during configuration will cause import failures and require data cleanup.
 
 ---
@@ -73,12 +74,13 @@ Use these sources during planning and implementation:
 
 ## Non-Negotiable Control Gates
 
-### Gate 1: Legal Entity Verification
-Before every setup area:
-1. Confirm target legal entity from `Processes/Implement_Record_To_Report.template.md`.
-2. Verify current legal entity context in D365 UI.
-3. Switch legal entity if needed.
-4. Re-verify context before saving any record.
+### Gate 1: Legal Entity and Environment Verification
+Before every applicable setup area:
+1. Confirm target legal entity and environment role/access mode from active-project files.
+2. Never modify an environment marked `read_only`; perform writes only in an authorized target.
+3. Verify current legal entity context in D365 UI.
+4. Switch legal entity if needed and permitted.
+5. Re-verify context before saving any record.
 
 ### Gate 2: Dependency Completion
 Do not start a step until prerequisites from prior steps are validated.
@@ -94,32 +96,33 @@ After each step:
 
 ## First-To-Last Implementation Order
 
-Implement in this sequence. This order is mandatory because each step feeds later process controls.
+Use this sequence for applicable activities that are approved `IN_SCOPE`, enabled, sufficiently resolved, and permitted by project policy. Skip non-applicable or disabled activities by design; this reusable order does not require every R2R activity in every project.
 
 ### Step 1: Scope Lock And Readiness
-Goal: freeze scope and implementation inputs.
+Goal: confirm the approved scope and readiness of project inputs; this skill does not set or freeze scope.
 
 Actions:
-1. Parse `Processes/Implement_Record_To_Report.template.md` into a structured setup checklist.
-2. Map in-scope capabilities to BPC R2R areas.
-3. Confirm legal entity scope and close calendar scope.
+1. Read approved scope and relevant inputs from active-project files into a structured checklist.
+2. Map approved capabilities to BPC R2R areas as reference evidence only; do not infer scope from BPC.
+3. Confirm legal entity and close calendar values from approved project files; route missing or ambiguous values to manual review.
 4. Review **Feature management** and confirm feature-flag readiness for in-scope R2R capabilities.
     - Navigation: **System administration > Workspaces > Feature management**
     - Verify status and planned enablement for:
        - Financial close workspace enhancements
        - Advanced bank reconciliation features
        - Budget control improvements
-    - If a required feature is disabled, document decision and activation timing before continuing.
+   - If a required feature is disabled, do not enable or execute its dependent capability unless active-project policy explicitly permits it; otherwise record the capability as skipped by design.
 
 Exit criteria:
-1. Scope matrix marked `In Scope`, `Out of Scope`, or `Future Phase`.
-2. No unresolved critical unknowns for foundation setup.
-3. Required Feature management items are confirmed or have documented activation decisions.
+1. Checklist reflects the active project's approved scope and allowed project values.
+2. No unresolved required values for work being dispatched; unresolved items remain in manual review.
+3. For enabled in-scope capabilities, required feature readiness is confirmed; disabled capabilities are skipped by design unless active-project policy requires review.
 
 ### Step 2: Create Legal Entity (Company)
-Goal: establish the legal entity context. All transactions in Dynamics 365 Finance occur inside a legal entity, so this is always step one.
+Goal: establish legal-entity context only when creating a legal entity is approved `IN_SCOPE`, enabled, and permitted by project policy. Otherwise use the already approved entity; do not create one by default.
 
 Actions:
+Only perform these actions when entity creation is explicitly approved in active-project files; use approved entity name, ID, country, and other values. Missing values require manual review.
 1. Navigate to **Organization administration > Organizations > Legal entities**.
 2. Select **New**.
 3. Enter:
@@ -142,12 +145,12 @@ Exit criteria:
 2. ✅ **Note**: At this point, the company exists, but you cannot post yet.
 
 ### Step 3: Create or Assign Number Sequences
-Goal: ensure mandatory number sequences exist for journals, vouchers, and accounts. Without number sequences, journals will fail validation or posting.
+Goal: configure required number sequences only where included in approved scope and enabled capabilities. Use approved sequence policy; do not generate or select defaults for missing values.
 
 Actions:
 1. Navigate to **Organization administration > Number sequences > Number sequences**.
-2. Run the **Number sequence wizard** to generate defaults for the new legal entity.
-3. Verify at least these exist and are assigned to the legal entity:
+2. Create or assign sequences according to approved project values; do not run a wizard to infer missing defaults.
+3. Verify required sequences exist and are assigned to the legal entity, as specified by project inputs:
    - General journal
    - Voucher
    - Ledger accounts (if required)
@@ -163,7 +166,7 @@ Exit criteria:
 Goal: create the initial ledger for the legal entity with currency and fiscal calendar context. Account structures will be assigned in Step 7 after main accounts are created.
 
 Actions:
-1. **Verify legal entity context**: Confirm you are in the correct legal entity from `Processes/Implement_Record_To_Report.template.md`.
+1. **Verify legal entity context**: Confirm the approved legal entity from active-project files.
 2. Navigate to **General ledger > Ledger setup > Ledger**.
 3. Select **New** or open the existing ledger for the legal entity.
 4. Configure required fields:
@@ -188,7 +191,7 @@ Goal: establish period structure for the legal entity. This is required before p
 
 Actions:
 1. Navigate to **General ledger > Fiscal calendars**.
-2. If no fiscal calendar exists for your region/legal entity:
+2. If no fiscal calendar exists, create one only when an approved project decision defines the calendar and its configuration:
    - Create a new fiscal calendar
    - Define fiscal year and period structure
    - Assign it to the ledger created in Step 4
@@ -235,7 +238,7 @@ Actions:
    - Add account structures created in Step 6
    - Validate that account structures are active and non-overlapping
    - Rule: No overlapping account structures are allowed for the same main account range
-   - Rule: If overlap exists, stop and redesign account structures before any posting
+   - Rule: If overlap exists, stop and route the account-structure design issue to manual review; do not redesign without an approved project decision.
 5. Configure **posting restrictions** and **default/fixed dimensions** per account structure.
 6. Save the ledger with linked account structures.
 
@@ -263,17 +266,14 @@ Learn anchors:
 
 Exit criteria:
 1. Each in-scope legal entity has a fully configured ledger definition.
-2. Posting in a test period succeeds without ledger setup errors.
+2. Configuration readback/reconciliation required by the active project's `validation_policy` is complete. Any posting test is conditional on explicit project permission.
 
 ### Step 9: Set Up a General Journal Name
-Goal: configure journal names to enable posting. You cannot create a journal without a journal name. Microsoft explicitly calls journal names "one of the most important areas to set up."
+Goal: configure approved journal names only when journal setup is in scope and enabled.
 
 Actions:
 1. Navigate to **General ledger > Journal setup > Journal names**.
-2. Create a new journal name for general journal posting:
-   - **Name**: GEN
-   - **Description**: General journal
-   - **Journal type**: General
+2. Create or validate a journal name using approved project values and purpose; do not use example identifiers or values as defaults.
 3. Optional configurations:
    - Default offset account
    - Workflow (can be added later)
@@ -281,31 +281,6 @@ Actions:
 
 Learn anchors:
 1. Journal names configuration.
-
-    Validation Checkpoint - Trial Posting
-    Before proceeding to Step 10, execute this mandatory posting validation:
-    
-    Actions:
-    1. Create a test general journal using the GEN journal name:
-       - Navigate to **General ledger > Journal entries > General journal**
-       - Create a new journal
-       - Add two lines:
-         - **Line 1**: Debit balance sheet account (e.g., main account 1010 - Cash), amount 100
-         - **Line 2**: Credit balance sheet account (e.g., main account 2000 - Accounts Payable), amount 100
-    2. **Confirm voucher creation**: Post the journal and verify:
-       - Voucher number is auto-generated and follows your number sequence
-       - Journal posting status shows "Posted"
-       - No posting errors occur
-    3. **Confirm trial balance impact**:
-       - Navigate to **General ledger > Inquiries and reports > Trial balance**
-       - Verify that both accounts show the correct debit/credit balances (100 each)
-       - Confirm the trial balance is in balance (debits = credits)
-    
-    Exit criteria:
-    1. General journal name exists and is active for the legal entity.
-    2. Test journal posts successfully with proper voucher generation.
-    3. Trial balance reflects posted amounts correctly.
-    4. ✅ Foundation is validated and ready for operational posting.
 
 ### Step 10: Core Posting Governance
 Goal: control journal quality and enforce posting policies.
@@ -322,7 +297,7 @@ Learn anchors:
 2. Intercompany and allocation guidance.
 
 Exit criteria:
-1. Test journals follow approval policy and posting constraints.
+1. Journal controls reflect approved policy; any transactional test is conditional on the active project's `validation_policy`.
 
 ### Step 11: Budgeting Baseline
 Goal: establish budget data model before enabling budget checks.
@@ -333,14 +308,14 @@ Actions:
 3. Create budget models.
 4. Create budget codes and attach workflows.
 5. Configure budget transfer rules where needed.
-6. Load initial budget register entries.
+6. Load initial budget register entries only when the data-provisioning policy and approved scope permit the load.
 
 Learn anchors:
 1. Budgeting overview configuration.
 
 Exit criteria:
-1. Budget register entries can be completed and update balances.
-2. Budget vs actual inquiry returns expected results.
+1. Budget setup is read back and reconciled as required by project validation policy.
+2. Any register-entry load or transaction-based budget validation is conditional on explicit project permission.
 
 ### Step 12: Budget Control (If In Scope)
 Goal: enforce policy-driven spending control.
@@ -349,14 +324,14 @@ Actions:
 1. Configure budget control parameters and cycle/model assignments.
 2. Define budget control rules and thresholds.
 3. Configure main-account exceptions if required.
-4. Activate budget control only after testing draft rules.
-5. Do NOT activate budget control in production without documented approval and test evidence.
+4. Activate budget control only when approved in scope and permitted by project policy; perform transaction-based testing only when validation policy allows it.
+5. Do not activate budget control in a production environment unless explicitly authorized by active-project policy and approval requirements.
 
 Learn anchors:
 1. Budget control overview configuration.
 
 Exit criteria:
-1. Controlled transactions block/warn exactly per policy.
+1. Configuration readback/reconciliation is complete as required; transaction behavior testing occurs only if explicitly permitted.
 
 ### Step 13: Cash And Bank With Reconciliation Automation
 Goal: make cash management reliable and auditable.
@@ -369,15 +344,15 @@ Actions:
 5. Configure matching rules and matching rule sets.
 6. Configure statement import using ER (BAI2/MT940/ISO20022 as applicable).
 7. Configure number sequences and reconciliation parameters.
-8. Test import and auto-match with sample statements.
+8. Test import/auto-match only when approved scope, data-provisioning policy, and validation policy explicitly permit transaction-based testing and sample data use.
 
 Learn anchors:
 1. Advanced bank reconciliation setup.
 2. ER import setup for bank statements.
 
 Exit criteria:
-1. Statement import works and creates reconciliations.
-2. Auto-match rate and exceptions are within agreed thresholds.
+1. Configuration readback/reconciliation is complete as required by project policy.
+2. Import, reconciliation, and auto-match execution is conditional on explicit project permission.
 
 ### Step 14: Tax Setup And Settlement Controls
 Goal: complete indirect tax model before close and reporting cycles.
@@ -395,8 +370,8 @@ Learn anchors:
 1. Sales tax overview and related setup tasks.
 
 Exit criteria:
-1. Test AP/AR/GL tax postings produce expected tax balances.
-2. Settlement run prepares correct payable balances by authority.
+1. Tax configuration is read back/reconciled as required by project validation policy.
+2. Tax posting or settlement execution is conditional on explicit project permission.
 
 ### Step 15: Financial Period Close Orchestration
 Goal: operationalize month-end close with ownership and dependencies.
@@ -406,7 +381,7 @@ Actions:
 2. Build financial close templates with due dates and dependencies.
 3. Attach task links to revaluation, reconciliation, and report pages.
 4. Create closing schedules for target periods and companies.
-5. Validate blocked-task behavior and completion tracking.
+5. Validate task behavior and completion tracking only by methods permitted in the active project's validation policy.
 
 Learn anchors:
 1. Financial period close workspace.
@@ -429,8 +404,8 @@ Learn anchors:
 2. Year-end close.
 
 Exit criteria:
-1. Consolidation and elimination test balances reconcile.
-2. Year-end dry run produces correct opening balances.
+1. Configuration and reconciliation readback are completed as required by project policy.
+2. Consolidation execution or year-end dry runs are conditional on explicit scope and validation-policy permission.
 
 ### Step 17: Financial Reporting Model
 Goal: deliver statutory and management reporting structure.
@@ -446,39 +421,39 @@ Learn anchors:
 2. Row/column/tree/report designer guidance.
 
 Exit criteria:
-1. Core statutory and management reports generate and reconcile to trial balance.
-2. Security restrictions are validated by user role.
+1. Report definitions are read back; report generation/reconciliation is performed only as permitted by the active project's validation policy.
+2. Security validation follows project policy and approved access.
 
 ### Step 18: End-To-End Validation And Handover
-Goal: verify process integrity from transaction recording to reporting.
+Goal: perform only validation activities permitted by approved scope and the active project's `validation_policy`.
 
 Actions:
-1. Execute UAT scenarios: posting, budgeting checks, reconciliation, close, tax settlement, consolidation, reporting.
-2. Compare expected vs actual posting and balances.
-3. Log defects and remediate by dependency order.
-4. Finalize `Output/Record_To_Report_Implementation_log.md` with completion evidence.
+1. Execute transaction-based scenarios or UAT only when explicitly permitted by the active project's validation policy and approved scope.
+2. Perform configuration readback and reconciliation wherever required; a successful tool call alone is not verification.
+3. Route unresolved differences to manual review; log and remediate only authorized work in dependency order.
+4. Finalize the implementation log and evidence at active-project manifest-defined paths.
 
 Exit criteria:
-1. All critical scenarios pass.
-2. Open risks and deferred items are documented with owners.
+1. Required validation activities are evidenced; prohibited validation is skipped by design, not treated as failure.
+2. Open risks, manual-review items, and deferred work are documented with owners where available.
 
 ---
 
 ## Company-Specific Data Consumption Pattern
 
-Use this exact pattern when implementing:
-1. Read `Processes/Implement_Record_To_Report.template.md`.
+Use this pattern for authorized work, resolving inputs and paths from the active project; record source and approval status for each value:
+1. Read the relevant active-project-approved input and profile.
 2. Extract values into an execution matrix with columns:
 	 `Area | Parameter | Company Value | D365 Path | Status | Evidence`.
-3. Apply values in D365 by following the implementation order above.
-4. Never use demo defaults when a company value exists.
-5. If a company value is missing, create an explicit open item and request approval for a temporary default.
+3. Apply only approved values in the authorized target environment, following the applicable dependency order above.
+4. Do not silently use demo, researched, inferred, or reference defaults, whether or not a company value exists.
+5. If a required value is missing, keep it unresolved and route it to manual review; do not request approval for a proposed temporary default as a substitute.
 
 ---
 
 ## Security And Controls Minimums
 
-Always implement and validate:
+Implement only controls that are approved `IN_SCOPE`, enabled, and permitted by project policy; validate according to the active project's `validation_policy`:
 1. Separation of setup, posting, and approval roles.
 2. Journal approval thresholds.
 3. Period close ownership and task accountability.
@@ -490,7 +465,7 @@ Always implement and validate:
 
 ## Data And Migration Minimums
 
-Before go-live validation:
+For approved in-scope data-provisioning activities, and only when permitted by project data/validation policies:
 1. Main accounts and dimension values loaded and validated.
 2. Opening balances and budget balances loaded and reconciled.
 3. Bank master and statement formats validated.
@@ -501,20 +476,20 @@ Before go-live validation:
 
 ## Stop Conditions
 
-Stop and ask for clarification if:
+Stop the affected work and route it to manual review if:
 1. Legal entity context is unknown.
 2. Chart of accounts or dimension design is not approved.
 3. Budgeting scope is contradictory (for example, control required but no cycle/model decisions).
 4. Bank statement format/mapping is unavailable.
 5. Tax authority and settlement setup is incomplete.
 
-Never proceed on assumptions for these items.
+Never proceed on assumptions for these items. Ask the user only when a necessary human decision or information is required.
 
 ---
 
 ## Deliverables Produced By This Skill
 
-1. `Output/Record_To_Report_02-configuration-plan.md` with sequenced execution tasks.
-2. `Output/Record_To_Report_Implementation_log.md` with per-step evidence and status.
-3. Configured R2R setup in the target D365 environment.
-4. Validation checklist for UAT and sign-off.
+1. Configuration plan at the active project's manifest-defined reports path, when required.
+2. Implementation log and evidence at active-project manifest-defined paths.
+3. R2R setup only for authorized work in the permitted target environment.
+4. Validation checklist for permitted validation activities; UAT/sign-off only when required and allowed by project policy.
