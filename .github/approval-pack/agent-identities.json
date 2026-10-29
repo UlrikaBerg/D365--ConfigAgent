@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "purpose": "Stable role-agent identifiers derived from existing canonical definition filenames; not human identities or execution grants.",
+  "agents": {
+    "solution-architect": {
+      "recommender_id": "solution-architect",
+      "recommender_type": "AGENT",
+      "recommender_role": "Solution Architect",
+      "definition_reference": ".github/agents/solution-architect.agent.md",
+      "governance_reference": ".github/AGENTS.md",
+      "identity_basis": "Canonical agent definition filename stem and declared name; identifies the governed role, not a model instance or human.",
+      "supported_action_classes": ["ANALYZE", "PLAN"],
+      "permitted_proposal_kinds": ["recommendations", "approval_pack_proposals"],
+      "execution_authority": false,
+      "human_approval": false,
+      "scope_change": false,
+      "build_state_change": false
+    }
+  }
+}

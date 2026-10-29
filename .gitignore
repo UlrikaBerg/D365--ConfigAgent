@@ -24,3 +24,12 @@ Import_Errors_*.csv
 
 # VS Code
 .vscode/settings.json
+
+# Local Python runtime artifacts and Excel lock files (not canonical records)
+__pycache__/
+*.pyc
+~$*.xlsx
+
+# Disposable approval worker diagnostics; canonical project evidence is retained
+**/finanstant-approval-worker-*.log
+**/finanstant-approval-acceptance-*.log

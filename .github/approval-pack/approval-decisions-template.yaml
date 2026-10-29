@@ -1,0 +1,163 @@
+# Canonical normalization supports explicit integer schema_version 2 only; legacy 1 requires migration.
+schema_version: 2
+
+allowed_values:
+  review_modes:
+    - EXCEPTIONS_ONLY
+    - DECISIONS_AND_EVIDENCE
+    - OKULAR_BESIKTNING
+  pack_states:
+    - DRAFT
+    - READY_FOR_REVIEW
+    - IN_REVIEW
+    - CHANGES_REQUESTED
+    - PARTIALLY_APPROVED
+    - APPROVED
+    - REJECTED
+    - SUPERSEDED
+  decision_states:
+    - PROPOSED
+    - PENDING_REVIEW
+    - APPROVED
+    - APPROVED_WITH_CHANGE
+    - REJECTED
+    - DEFERRED
+    - EVIDENCE_REQUESTED
+    - MANUAL_REVIEW
+  reviewer_decisions:
+    - APPROVE
+    - APPROVE_WITH_CHANGE
+    - REJECT
+    - DEFER
+    - REQUEST_EVIDENCE
+  evidence_tiers:
+    - SUMMARY
+    - SUPPORTING
+    - FULL
+
+pack:
+  pack_id: null
+  project_id: null
+  pack_version: null
+  status: DRAFT
+  review_mode: null
+  generated_at: null
+  supersedes_pack_version: null
+  approval_is_execution_authorization: false
+  execution_authority: false
+  creates_scope: false
+  reviewer_model: SESSION_V1
+  review_session:
+    session_id: null
+    reviewer_id: null
+    display_name: null
+    # Session binding field, not a project grant. Human grants require principal_type: HUMAN;
+    # project reviewer_type is legacy compatibility metadata only and must not conflict.
+    reviewer_type: HUMAN
+    authority_source: null
+    session_status: BOUND
+
+project:
+  project_id: null
+  manifest_reference: null
+
+source:
+  profile_id: null
+  profile_version: null
+  source_evidence_version: null
+  evidence_bundle_id: null
+  evidence_bundle_version: null
+  evidence_index_reference: null
+
+# Each decision has a stable ID. A null human choice means unresolved, never approved.
+decisions: []
+
+# Decision record shape for each entry in decisions:
+decision_record_template:
+  decision_id: null
+  decision_class: null
+  domain: null
+  subject: null
+  decision_question: null
+  state: PROPOSED
+  required_for_pack_approval: true
+  proposed_value: null
+  agent_recommendation:
+    value: null
+    rationale: null
+    agent_role: null
+    recommender_id: null
+    recommender_type: AGENT
+    recommender_role: null
+    recommendation_created_at: null
+    governing_agent_reference: null
+    recommended_at: null
+    recommendation_reference: null
+    created_at: null
+    # Immutable after pack generation; preserve this value when a reviewer overrides it.
+    immutable: true
+  human_decision:
+    choice: null
+    reviewer_decision: null
+    approved_value: null
+    override_value: null
+    reviewer_identity: null
+    # Assigned by successful normalization; never a human-entered Excel interaction time.
+    normalized_at: null
+    review_session_id: null
+    identity_provenance_reference: null
+    reviewer_comment: null
+    deferral_reason: null
+    dependency_reference: null
+    evidence_request: null
+  evidence_references:
+    summary: []
+    supporting: []
+    full: []
+  evidence_summary:
+    summary: null
+    status: UNAVAILABLE
+    evidence_refs: []
+    caveat: null
+  dependency_ids: []
+  risk:
+    level: null
+    description: null
+  # Append records; do not rewrite or remove prior decision events.
+  decision_history: []
+
+# Evidence reference shape for summary/supporting/full lists:
+evidence_reference_template:
+  evidence_id: null
+  evidence_type: null
+  reference: null
+  source: null
+  captured_at: null
+  version: null
+  sha256: null
+  related_decision_ids: []
+
+# Explicit migration extension only; never use as new recommendation authorship.
+legacy_session_migration_template:
+  reviewer_model: LEGACY_SESSION_MIGRATED_V1
+  review_session_id: null
+  reviewer_id: null
+  reviewer_display_name: null
+  reviewer_type: HUMAN
+  authorized_decision_classes: []
+  bound_decision_ids: []
+  migration_timestamp: null
+  timestamp_semantics: migration_processing_time_not_Excel_interaction_time
+  source_workbook_reference: null
+  source_workbook_sha256: null
+  migration_request_sha256: null
+  session_status: MIGRATED_PENDING_SEPARATE_NORMALIZATION
+  decision_extension:
+    decision_class: null
+    recommender_provenance:
+      representation: LEGACY_AGENT_RECOMMENDATION
+      exact_originating_agent_identity_recorded: false
+      limitation: Exact originating Agent identity was not recorded; no identity, role or original timestamp is asserted.
+    state: PENDING_REVIEW
+  history_event_type: LEGACY_SESSION_MIGRATION
+  normalization_performed: false

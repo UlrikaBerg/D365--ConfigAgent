@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trusted active-project reviewer policy projection",
+  "type": "object",
+  "required": ["project_id", "enabled", "authority_source", "reviewer_authorizations", "agent_authorizations"],
+  "properties": {
+    "project_id": {"type": "string", "minLength": 1},
+    "enabled": {"const": true},
+    "authority_source": {"type": "string", "minLength": 1},
+    "reviewer_authorizations": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["principal_type", "display_name", "decision_classes"],
+        "properties": {
+          "principal_type": {"const": "HUMAN"},
+          "reviewer_type": {"const": "HUMAN", "description": "Legacy compatibility metadata only; never substitutes for principal_type. Must agree when present. Session reviewer_type is a distinct field."},
+          "display_name": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "decision_classes": {"type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1, "pattern": "\\S", "not": {"const": "*"}}}
+        }
+      }
+    },
+    "agent_authorizations": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"type": "string", "minLength": 1},
+      "additionalProperties": {
+        "type": "object", "required": ["principal_type", "agent_roles"],
+        "properties": {
+          "principal_type": {"const": "AGENT"},
+          "agent_roles": {"type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1, "not": {"const": "*"}}}
+        }
+      }
+    },
+    "requires_available_evidence_classes": {"type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}}
+  }
+}

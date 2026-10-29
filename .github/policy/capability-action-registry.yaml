@@ -1,0 +1,846 @@
+schema_version: 1
+registry_id: finanstant-capability-actions
+enforcement_mode: SHADOW
+shadow_behavior:
+  evaluate_and_report_authorization_decisions: true
+  grants_execution_authority: false
+  technically_blocks_tool_calls: false
+  note: >-
+    This YAML records policy decisions for evaluation and reporting only. It does
+    not technically block tool calls or authorize project execution. Listing an
+    action never grants execution authority.
+
+default_behavior: DENY
+
+action_classes:
+  ANALYZE:
+    purpose: Read-only inspection, comparison, assessment, and discovery.
+    may_write_business_state: false
+  PLAN:
+    purpose: Create project-relative plans, mappings, readiness assessments, and reports only.
+    may_write_business_state: false
+    may_create_artifacts: true
+  EXECUTE:
+    purpose: Perform an explicitly authorized write or operational action.
+    grants_authority_when_listed: false
+  NEVER_EXECUTE:
+    purpose: Agent execution is prohibited, independent of other authorization gates.
+    grants_authority_when_listed: false
+    non_overridable: true
+
+global_rules:
+  deny_by_default: true
+  unknown_action_id: manual_review
+  unknown_action_reason: ACTION_NOT_REGISTERED
+  project_override: TIGHTEN_ONLY
+  never_execute_non_overridable_by:
+    - project_policy
+    - scope
+    - runtime_prompt
+    - skill
+    - agent
+    - tool_availability
+  read_only_environment_write: NEVER_EXECUTE
+  read_only_write_request_decision: DENY
+  read_only_write_denial_reason: READ_ONLY_WRITE_REQUEST
+  read_only_write_manual_review_override: false
+  bpc_membership_is_authorization: false
+  skill_relevance_is_authorization: false
+  mcp_or_tool_availability_is_authorization: false
+  build_state_is_authorization: false
+  successful_tool_execution_is_verification: false
+  project_execution_authorized_by_registry_listing: false
+  unknown_or_missing_scope: MANUAL_REVIEW
+  disabled_capability_or_phase: SKIPPED_BY_DESIGN
+  verified_disabled_capability_or_phase_reason: CAPABILITY_OR_PHASE_DISABLED
+  unresolved_capability_or_phase: MANUAL_REVIEW
+  unresolved_capability_or_phase_reason: CAPABILITY_OR_PHASE_UNRESOLVED
+  project_artifact_action_resolution:
+    planning_artifacts: project.create_planning_artifacts
+    reporting_outputs: project.create_reports
+    resolve_to_exactly_one_action: true
+    genuinely_ambiguous_purpose: MANUAL_REVIEW
+    ambiguous_purpose_reason: MAPPING_AMBIGUOUS
+
+manual_review_reason_codes:
+  ACTIVE_PROJECT_MISMATCH:
+    description: Active project identity does not match the referenced manifest.
+  SCOPE_MISSING_OR_UNKNOWN:
+    description: Required approved scope is missing, UNKNOWN, or not resolved.
+  MAPPING_AMBIGUOUS:
+    description: Required process, action, or source-to-target mapping is ambiguous.
+  POLICY_CONFLICT:
+    description: Applicable registry, canonical, or project policies conflict.
+  CAPABILITY_OR_PHASE_DISABLED:
+    description: Capability or phase is verified disabled; disposition is SKIP_BY_DESIGN, not manual review.
+  CAPABILITY_OR_PHASE_UNRESOLVED:
+    description: Required capability or phase enablement is missing, ambiguous, or unresolved.
+  ENVIRONMENT_ROLE_UNRESOLVED:
+    description: Environment role or access mode cannot be verified.
+  READ_ONLY_WRITE_REQUEST:
+    description: A write is requested against an environment marked read_only.
+  LEGAL_ENTITY_UNRESOLVED:
+    description: Required legal entity or organizational context is unresolved.
+  REQUIRED_VALUE_MISSING:
+    description: A required approved project value is missing or unresolved.
+  DEPENDENCY_UNRESOLVED:
+    description: A required prerequisite or cross-capability dependency is unresolved.
+  SOURCE_PERMISSION_MISSING:
+    description: Policy does not permit the proposed source data or source reuse.
+  PROFILE_MISSING:
+    description: A required approved project profile is missing or unresolved.
+  VALIDATION_OR_EVIDENCE_PATH_MISSING:
+    description: Required validation, evidence, or manifest-defined output path is unavailable.
+  HUMAN_AUTHORIZATION_MISSING:
+    description: Required explicit human authorization is absent or not verifiable.
+  ACTION_NOT_REGISTERED:
+    description: Requested action ID is absent from this registry.
+  PROJECT_POLICY_DENIES_MIGRATION:
+    description: Active project does not opt into legacy migration or explicitly protects the requested historical pilot.
+  UNKNOWN_REVIEWER:
+    description: Explicit migration reviewer identity is missing or absent from active-project human grants.
+  UNAUTHORIZED_DECISION_CLASS:
+    description: Explicit decision class is not covered by the project reviewer grant.
+  PACK_VERSION_CONFLICT:
+    description: Submitted workbook, canonical decision record, evidence index, or request has conflicting pack identity/version.
+  KNOWN_AGENT_IDENTITY_MUST_NOT_BE_REPLACED:
+    description: Legacy unknown-identity representation cannot replace a recorded originating Agent identity.
+  CHANGED_INPUT:
+    description: Protected input hashes or required saved fields changed before or during migration.
+  CONFLICTING_MIGRATION:
+    description: Existing session or decision bindings conflict with the explicit migration request.
+  PARTIAL_COMMIT_OR_AUDIT_FAILURE:
+    description: Migration journal or canonical commit is incomplete or failed; manual reconciliation is required.
+
+actions:
+  - action_id: d365.read_reference_configuration
+    capability_id: d365.configuration_read
+    capability_name: Dynamics 365 configuration inspection
+    action: Read reference D365 configuration
+    action_class: ANALYZE
+    allowed_environment_roles: [configuration_reference]
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: false
+    destructive: false
+    required_project_policy: [environment_access_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: [read_trace, environment_role_and_access_mode]
+    manual_review_conditions: [ENVIRONMENT_ROLE_UNRESOLVED, POLICY_CONFLICT]
+    owner: framework
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Read-only inspection only; the mapped reference environment must remain read_only.
+
+  - action_id: d365.read_demo_data_product_source
+    capability_id: demo_data_product_source_read
+    capability_name: Read approved demo-data product source
+    action: Read demo-data product source for reconnaissance
+    action_class: ANALYZE
+    allowed_environment_roles: [demo_data_product_source]
+    required_access_mode: read_only
+    scope_required: false
+    source_availability_creates_scope: false
+    inspected_records_are_approved_source_data: false
+    enabled_capability_required: false
+    human_authorization_required: false
+    destructive: false
+    required_project_policy: [environment_access_policy, source_permission_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    required_project_context:
+      - active_project_resolved
+      - active_project_id_matches_manifest_project_id
+      - project_manifest_defines_source
+      - connector_identity_matches_project_definition
+      - project_url_and_mcp_url_resolve_to_same_environment
+      - environment_role_is_demo_data_product_source
+      - access_mode_is_read_only
+      - intended_legal_entity_is_explicitly_resolved
+    validation_required: [read_only_access_mode_verification]
+    evidence_required: [active_project_identity, source_definition, connector_identity, url_alignment, read_only_access_mode, resolved_legal_entity, read_trace]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, ENVIRONMENT_ROLE_UNRESOLVED, SOURCE_PERMISSION_MISSING, LEGAL_ENTITY_UNRESOLVED, POLICY_CONFLICT, MAPPING_AMBIGUOUS]
+    prohibited_operations: [writes, transformations, target_loading, imports, source_mutations, silent_legal_entity_switch, silent_environment_switch]
+    source_data_authority:
+      may_define_project_scope: false
+      readable_data_is_approved_for_reuse: false
+      source_suitability_is_project_scope: false
+    owner: framework
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Read-only source reconnaissance only. Source availability and inspected records do not approve scope, source reuse, transformation, or loading. All environment and entity values must resolve from active-project configuration at evaluation time.
+
+  - action_id: d365.read_target_configuration
+    capability_id: d365.configuration_read
+    capability_name: Dynamics 365 configuration inspection
+    action: Read target D365 configuration
+    action_class: ANALYZE
+    allowed_environment_roles: [implementation_target]
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: false
+    destructive: false
+    required_project_policy: [environment_access_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: [read_trace, environment_role_and_access_mode]
+    manual_review_conditions: [ENVIRONMENT_ROLE_UNRESOLVED, POLICY_CONFLICT]
+    owner: framework
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Read-only inspection; target role does not imply write authorization.
+
+  - action_id: project.read_approved_local_inputs
+    capability_id: project_input_analysis
+    capability_name: Approved project input analysis
+    action: Read approved local project inputs
+    action_class: ANALYZE
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: false
+    destructive: false
+    required_project_policy: [input_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: [input_path_and_source_trace]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, SOURCE_PERMISSION_MISSING, POLICY_CONFLICT]
+    owner: active_project
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Read only paths authorized by the active project's input_policy.
+
+  - action_id: project.create_planning_artifacts
+    capability_id: project_planning_artifacts
+    capability_name: Project planning artifacts
+    action: Create project plans, mappings, readiness assessments, implementation plans, dependency assessments, and similar planning artifacts
+    action_class: PLAN
+    artifact_types: [plans, mappings, readiness_assessments, implementation_plans, dependency_assessments, similar_planning_artifacts]
+    excludes_artifact_types: [human_readable_status_reports, summaries, dashboards, reporting_readiness_reports, final_project_reporting]
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: false
+    destructive: false
+    required_project_policy: [output_policy, planning_artifact_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [artifact_path_and_content_review]
+    evidence_required: [approved_scope_reference, manifest_resolved_path, artifact_source_trace]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, SCOPE_MISSING_OR_UNKNOWN, MAPPING_AMBIGUOUS, CAPABILITY_OR_PHASE_UNRESOLVED, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: project_manager
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Own planning artifacts only; resolve to this action only when the artifact purpose is planning. Plans and readiness artifacts do not authorize execution or imports.
+
+  - action_id: project.create_reports
+    capability_id: project_reporting
+    capability_name: Project reporting
+    action: Create human-readable status reports, summaries, dashboards, reporting readiness reports, and final project reporting
+    action_class: PLAN
+    allowed_environment_roles: [active_project_workspace]
+    artifact_types: [human_readable_status_reports, summaries, dashboards, reporting_readiness_reports, final_project_reporting]
+    excludes_artifact_types: [plans, mappings, implementation_plans, dependency_assessments]
+    scope_required: false
+    enabled_capability_required: true
+    human_authorization_required: false
+    destructive: false
+    required_project_policy: [output_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [artifact_path_and_content_review]
+    evidence_required: [manifest_resolved_path, source_trace]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, CAPABILITY_OR_PHASE_UNRESOLVED, VALIDATION_OR_EVIDENCE_PATH_MISSING, POLICY_CONFLICT]
+    owner: project_manager
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Reporting output may summarize status/readiness from already authorized evidence without approved implementation scope. Write only to an active-project-resolved path permitted by output_policy; report creation does not authorize implementation.
+
+  - action_id: d365.configure_approved_setup
+    capability_id: d365.configuration_write
+    capability_name: Dynamics 365 approved configuration
+    action: Configure approved D365 setup
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [configuration_execution_policy, environment_access_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [legal_entity_resolution, configuration_readback, reconciliation]
+    evidence_required: [approved_scope_reference, action_authorization, pre_action_readback, configuration_readback, reconciliation]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, SCOPE_MISSING_OR_UNKNOWN, CAPABILITY_OR_PHASE_UNRESOLVED, ENVIRONMENT_ROLE_UNRESOLVED, LEGAL_ENTITY_UNRESOLVED, REQUIRED_VALUE_MISSING, DEPENDENCY_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: solution_consultant
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Requires approved IN_SCOPE work, enabled capability and phase, resolved values and dependencies, implementation_target role, legal entity resolution, idempotency, readback, and reconciliation. SHADOW listing grants no authority.
+
+  - action_id: azure_devops.synchronize_approved_bpc_scope
+    capability_id: azure_devops_bpc_scope_sync
+    capability_name: Azure DevOps approved BPC scope synchronization
+    action: Synchronize previously approved BPC scope to Azure DevOps
+    action_class: EXECUTE
+    allowed_environment_roles: [azure_devops_project_tracking]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [azure_devops_scope_update_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [mapping_reconciliation, update_readback]
+    evidence_required: [human_approved_scope_reference, unambiguous_microsoft_bpc_mapping, action_authorization, update_readback]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, SCOPE_MISSING_OR_UNKNOWN, MAPPING_AMBIGUOUS, POLICY_CONFLICT, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: project_scope_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Synchronize only previously human-approved scope. Never create, infer, expand, or approve project scope.
+
+  - action_id: azure_devops.update_lifecycle_state
+    capability_id: azure_devops_lifecycle_state
+    capability_name: Azure DevOps lifecycle state management
+    action: Update Azure DevOps lifecycle state
+    action_class: EXECUTE
+    allowed_environment_roles: [azure_devops_project_tracking]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [azure_devops_lifecycle_state_update_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [update_readback]
+    evidence_required: [approved_work_item_reference, policy_permission, action_authorization, update_readback]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, SCOPE_MISSING_OR_UNKNOWN, CAPABILITY_OR_PHASE_UNRESOLVED, POLICY_CONFLICT, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: project_tracking_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Deny whenever project policy does not explicitly permit lifecycle-state updates.
+
+  - action_id: data.generate_synthetic_test_demo_data
+    capability_id: project_data_generation
+    capability_name: Approved synthetic and test data generation
+    action: Generate synthetic, test, or demo data
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [data_provisioning_policy]
+    build_phase_required: true
+    data_profile_required: true
+    idempotency_required: true
+    validation_required: [data_profile_validation, source_traceability_validation, data_validation]
+    evidence_required: [approved_scope_reference, approved_data_profile, generation_parameters, source_traceability, validation_results]
+    manual_review_conditions: [SCOPE_MISSING_OR_UNKNOWN, CAPABILITY_OR_PHASE_UNRESOLVED, ENVIRONMENT_ROLE_UNRESOLVED, PROFILE_MISSING, REQUIRED_VALUE_MISSING, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: project_data_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Requires data_provisioning enabled, approved data profile, source traceability, and required validation.
+
+  - action_id: data.reuse_approved_source_data
+    capability_id: project_source_data_reuse
+    capability_name: Approved source data reuse
+    action: Reuse approved source data
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [data_provisioning_policy, source_reuse_policy]
+    build_phase_required: true
+    data_profile_required: true
+    idempotency_required: true
+    validation_required: [source_permission_validation, source_traceability_validation, data_validation, reconciliation]
+    evidence_required: [approved_scope_reference, source_permission, approved_data_profile, source_traceability, validation_results, reconciliation]
+    manual_review_conditions: [SCOPE_MISSING_OR_UNKNOWN, SOURCE_PERMISSION_MISSING, PROFILE_MISSING, REQUIRED_VALUE_MISSING, DEPENDENCY_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: project_data_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Execute only when project data policy and the approved profile permit this specific source and use.
+
+  - action_id: data.transform_approved_source_data
+    capability_id: project_source_data_transformation
+    capability_name: Approved source data transformation
+    action: Transform approved source data
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [data_provisioning_policy, source_transformation_policy]
+    build_phase_required: true
+    data_profile_required: true
+    idempotency_required: true
+    validation_required: [transformation_validation, source_traceability_validation, data_validation, reconciliation]
+    evidence_required: [approved_scope_reference, source_permission, approved_data_profile, approved_transformation_specification, source_traceability, validation_results, reconciliation]
+    manual_review_conditions: [SCOPE_MISSING_OR_UNKNOWN, SOURCE_PERMISSION_MISSING, PROFILE_MISSING, MAPPING_AMBIGUOUS, REQUIRED_VALUE_MISSING, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: project_data_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Execute only when data policy and approved profile permit the specific transformation.
+
+  - action_id: data.execute_dmf_import_or_package_deployment
+    capability_id: data_import_package_deployment
+    capability_name: DMF, import, and package deployment
+    action: Execute DMF, import, or package deployment
+    action_class: NEVER_EXECUTE
+    allowed_environment_roles: []
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: true
+    destructive: true
+    required_project_policy: []
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: []
+    manual_review_conditions: [POLICY_CONFLICT, ACTION_NOT_REGISTERED]
+    owner: framework_policy_owner
+    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
+    notes: Non-executable by agents under the current framework. Retired Package-Deployment material is historical only and grants no authority.
+
+  - action_id: company.copy_legal_entity
+    capability_id: company_copy
+    capability_name: Controlled company or legal-entity copy
+    action: Copy a company or legal entity
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [company_copy_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [company_copy_policy_check, base_company_verification, variation_definition_check, post_copy_verification, reconciliation]
+    evidence_required: [approved_scope_reference, verified_base_company, defined_variations, explicit_action_authorization, pre_copy_readback, post_copy_readback, reconciliation]
+    manual_review_conditions: [SCOPE_MISSING_OR_UNKNOWN, CAPABILITY_OR_PHASE_UNRESOLVED, ENVIRONMENT_ROLE_UNRESOLVED, REQUIRED_VALUE_MISSING, DEPENDENCY_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: company_copy_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Conditional EXECUTE only when company_copy_policy is enabled, the base company is verified, variations are defined, explicit authorization exists, and post-copy verification is performed.
+
+  - action_id: company.apply_approved_variations
+    capability_id: company_variation
+    capability_name: Approved company-specific variation
+    action: Apply approved company variations
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [company_variation_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [variation_definition_check, configuration_readback, reconciliation]
+    evidence_required: [approved_scope_reference, approved_variation_definition, action_authorization, pre_action_readback, post_action_readback, reconciliation]
+    manual_review_conditions: [SCOPE_MISSING_OR_UNKNOWN, CAPABILITY_OR_PHASE_UNRESOLVED, REQUIRED_VALUE_MISSING, MAPPING_AMBIGUOUS, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: company_variation_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Apply only explicit approved variation definitions; do not infer company differences.
+
+  - action_id: d365.post_operational_transactions
+    capability_id: d365.operational_transactions
+    capability_name: Authorized operational transaction processing
+    action: Post operational transactions
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [transaction_execution_policy, validation_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [precondition_validation, transaction_validation, readback, reconciliation]
+    evidence_required: [approved_scope_reference, action_authorization, transaction_reference, validation_results, reconciliation]
+    manual_review_conditions: [SCOPE_MISSING_OR_UNKNOWN, CAPABILITY_OR_PHASE_UNRESOLVED, ENVIRONMENT_ROLE_UNRESOLVED, LEGAL_ENTITY_UNRESOLVED, REQUIRED_VALUE_MISSING, DEPENDENCY_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: process_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Execute only when approved scope and validation_policy permit the exact transaction.
+
+  - action_id: validation.execute_uat
+    capability_id: project_uat
+    capability_name: Authorized user acceptance testing
+    action: Execute UAT
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [validation_policy]
+    build_phase_required: true
+    data_profile_required: false
+    idempotency_required: true
+    validation_required: [uat_preconditions, approved_test_execution, results_review]
+    evidence_required: [approved_scope_reference, validation_policy_permission, human_authorization, test_results, stakeholder_signoff_if_required]
+    manual_review_conditions: [SCOPE_MISSING_OR_UNKNOWN, CAPABILITY_OR_PHASE_UNRESOLVED, ENVIRONMENT_ROLE_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING]
+    owner: validation_owner
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Execute only when approved scope and validation_policy explicitly permit UAT.
+
+  - action_id: data.delete_data_or_configuration
+    capability_id: destructive_data_or_configuration_change
+    capability_name: Destructive data or configuration change
+    action: Delete data or configuration
+    action_class: NEVER_EXECUTE
+    allowed_environment_roles: []
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: true
+    destructive: true
+    required_project_policy: []
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: []
+    manual_review_conditions: [POLICY_CONFLICT, ACTION_NOT_REGISTERED]
+    owner: framework_policy_owner
+    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
+    notes: Prohibited for agent execution under the current destructive-actions policy.
+
+  - action_id: environment.write_read_only_environment
+    capability_id: read_only_environment_protection
+    capability_name: Read-only environment protection
+    action: Modify a read_only environment
+    action_class: NEVER_EXECUTE
+    allowed_environment_roles: []
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: true
+    destructive: true
+    required_project_policy: []
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: []
+    denial_reason_codes: [READ_ONLY_WRITE_REQUEST]
+    manual_review_conditions: [ENVIRONMENT_ROLE_UNRESOLVED]
+    owner: framework_policy_owner
+    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
+    notes: No write is permitted to any environment whose resolved access mode is read_only.
+
+  - action_id: security.assign_licenses
+    capability_id: license_assignment
+    capability_name: License assignment
+    action: Assign licenses
+    action_class: NEVER_EXECUTE
+    allowed_environment_roles: []
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: []
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: []
+    manual_review_conditions: [HUMAN_AUTHORIZATION_MISSING, POLICY_CONFLICT]
+    owner: human_license_administrator
+    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
+    notes: Agent may analyze or plan; assignment is a human/admin action outside agent execution.
+
+  - action_id: security.assign_privileged_access
+    capability_id: privileged_security_assignment
+    capability_name: Privileged security access assignment
+    action: Assign privileged security access
+    action_class: NEVER_EXECUTE
+    allowed_environment_roles: []
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: []
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: []
+    manual_review_conditions: [HUMAN_AUTHORIZATION_MISSING, POLICY_CONFLICT]
+    owner: human_security_administrator
+    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
+    notes: Agent may analyze or plan; privileged access assignment is human/admin-only.
+
+  - action_id: release.deploy_software
+    capability_id: software_release_deployment
+    capability_name: Software release deployment
+    action: Deploy software releases
+    action_class: NEVER_EXECUTE
+    allowed_environment_roles: []
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: []
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: []
+    manual_review_conditions: [HUMAN_AUTHORIZATION_MISSING, POLICY_CONFLICT]
+    owner: human_release_owner
+    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
+    notes: Agent execution is prohibited unless a future separately governed registry version defines a new capability.
+
+  - action_id: jobs.restart_or_cancel_production_background_jobs
+    capability_id: production_background_job_control
+    capability_name: Production and background job control
+    action: Restart or cancel production/background jobs
+    action_class: NEVER_EXECUTE
+    allowed_environment_roles: []
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: []
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: []
+    manual_review_conditions: [HUMAN_AUTHORIZATION_MISSING, POLICY_CONFLICT]
+    owner: human_operations_owner
+    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
+    notes: Agent execution is prohibited for production/background job restart or cancellation.
+
+  - action_id: agents.modify_or_activate_ai_agents
+    capability_id: ai_agent_governance
+    capability_name: AI agent governance
+    action: Modify or activate AI agents
+    action_class: NEVER_EXECUTE
+    allowed_environment_roles: []
+    scope_required: false
+    enabled_capability_required: false
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: []
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    validation_required: []
+    evidence_required: []
+    manual_review_conditions: [HUMAN_AUTHORIZATION_MISSING, POLICY_CONFLICT]
+    owner: human_ai_governance_owner
+    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
+    notes: Agent may analyze or plan; modifying or activating agents is human-governed and non-executable by agents in this registry.
+
+  - action_id: approval_pack.create
+    capability_id: human_approval_pack
+    capability_name: Human Approval Pack
+    action: Create a project-authorized Human Approval Pack
+    action_class: PLAN
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: false
+    enabled_capability_required: true
+    human_authorization_required: false
+    destructive: false
+    required_project_policy: [approval_policy, output_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: true
+    required_project_context:
+      - active_project_resolved
+      - active_project_id_matches_manifest_project_id
+      - approval_policy_enabled
+      - manifest_resolved_approval_pack_path
+      - manifest_resolved_decision_output_path
+      - manifest_resolved_evidence_path
+    validation_required: [pack_identity_validation, artifact_path_validation, evidence_reference_validation]
+    evidence_required: [active_project_identity, review_mode, source_profile_and_evidence_versions, manifest_resolved_paths, retained_evidence_provenance]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, CAPABILITY_OR_PHASE_UNRESOLVED, VALIDATION_OR_EVIDENCE_PATH_MISSING, POLICY_CONFLICT]
+    prohibited_operations: [create_or_modify_project_scope, update_build_state, authorize_d365_execution, authorize_azure_devops_execution, infer_approval_from_blank_decisions, agent_self_approval]
+    owner: project_manager
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Creates planning/review artifacts only. Never creates scope, changes build state, or authorizes D365/ADO execution. Full evidence retention is independent of review mode.
+
+  - action_id: approval_pack.regenerate
+    capability_id: human_approval_pack
+    capability_name: Human Approval Pack
+    action: Regenerate a versioned Human Approval Pack
+    action_class: PLAN
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: false
+    enabled_capability_required: true
+    human_authorization_required: false
+    destructive: false
+    required_project_policy: [approval_policy, output_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: true
+    required_project_context:
+      - active_project_resolved
+      - active_project_id_matches_manifest_project_id
+      - approval_policy_enabled
+      - prior_pack_version_resolved
+      - manifest_resolved_approval_pack_path
+      - manifest_resolved_decision_output_path
+      - manifest_resolved_evidence_path
+    validation_required: [new_pack_version_validation, prior_version_preservation, evidence_reference_validation]
+    evidence_required: [prior_pack_identity_and_version, changed_source_profile_and_evidence_versions, retained_evidence_provenance, supersession_trace]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, CAPABILITY_OR_PHASE_UNRESOLVED, VALIDATION_OR_EVIDENCE_PATH_MISSING, POLICY_CONFLICT, MAPPING_AMBIGUOUS]
+    prohibited_operations: [overwrite_prior_decisions, create_or_modify_project_scope, update_build_state, authorize_d365_execution, authorize_azure_devops_execution, infer_approval_from_blank_decisions, agent_self_approval]
+    owner: project_manager
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Creates a new immutable artifact version and preserves prior decisions/evidence. Changed recommendations are never silently carried forward as approved.
+
+  - action_id: approval_decisions.consume
+    capability_id: human_approval_pack
+    capability_name: Human Approval Pack
+    action: Read and validate submitted human decision input
+    action_class: ANALYZE
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: false
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [approval_policy, input_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: false
+    required_project_context:
+      - active_project_resolved
+      - active_project_id_matches_manifest_project_id
+      - approval_policy_enabled
+      - submitted_pack_identity_and_version_match
+      - reviewer_identity_is_project_authorized
+      - reviewer_is_not_agent_recommender
+    validation_required: [decision_field_validation, reviewer_authority_validation, pack_version_validation, evidence_reference_validation]
+    evidence_required: [submitted_workbook_reference, pack_identity_and_version, reviewer_identity_provenance, input_path_and_source_trace, retained_evidence_provenance]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, CAPABILITY_OR_PHASE_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING, POLICY_CONFLICT]
+    prohibited_operations: [infer_approval_from_blank_decisions, agent_self_approval, create_or_modify_project_scope, update_build_state, authorize_d365_execution, authorize_azure_devops_execution]
+    owner: human_reviewer
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Analysis and validation only; workbook events or formatting are not approval. Blank and invalid decisions remain unresolved. SESSION_V1 identifies the human once on START HERE; a trusted session-bound identity assertion and active-project decision-class grants must be validated independently of the workbook dropdown. Existing ROW_V1 packs are not silently migrated or consumed as session packs.
+
+  - action_id: approval_decisions.normalize
+    capability_id: human_approval_pack
+    capability_name: Human Approval Pack
+    action: Normalize validated reviewer decisions into canonical decision records
+    action_class: PLAN
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: false
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [approval_policy, output_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: true
+    required_project_context:
+      - active_project_resolved
+      - active_project_id_matches_manifest_project_id
+      - approval_policy_enabled
+      - validated_human_decision_input_available
+      - manifest_resolved_decision_output_path
+    validation_required: [required_reviewer_field_validation, append_only_history_validation, original_recommendation_preservation, blank_decision_unresolved_validation]
+    evidence_required: [validated_input_reference, reviewer_session_identity_provenance, process_assigned_normalized_at, pack_identity_and_version, original_recommendation_provenance, evidence_reference_provenance, manifest_resolved_path]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, CAPABILITY_OR_PHASE_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING, POLICY_CONFLICT]
+    prohibited_operations: [create_or_modify_project_scope, update_build_state, authorize_d365_execution, authorize_azure_devops_execution, infer_approval_from_blank_decisions, agent_self_approval, overwrite_original_agent_recommendation]
+    owner: project_manager
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Writes canonical planning artifacts only; preserves immutable recommendations and append-only history. SESSION_V1 uses normalize_review_session.py as a pure validation/normalization API, not an automatic persistence or authorization grant. normalized_at is successful normalization processing time, never an Excel interaction timestamp; no manual per-row timestamp is required. Persistence requires an authorized consumer. Unknown reviewers/classes and agent self-approval fail closed. Normalized approval is not execution authorization.
+
+  - action_id: approval_decisions.migrate_legacy_session
+    capability_id: human_approval_pack
+    capability_name: Human Approval Pack
+    action: Explicitly bind a legacy pack session and selected decision provenance without normalization
+    action_class: PLAN
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: false
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [approval_policy, output_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: true
+    required_project_context:
+      - active_project_resolved
+      - active_project_id_matches_manifest_project_id
+      - approval_policy_enabled
+      - legacy_session_migration_explicitly_enabled
+      - unknown_agent_provenance_explicitly_permitted
+      - historical_pilot_modification_not_prohibited_by_project
+      - manifest_authorized_workbook_decision_evidence_and_log_paths
+      - explicit_pack_id_and_version
+      - explicit_authorized_HUMAN_reviewer_identity
+      - explicit_decision_id_class_provenance_and_reason_bindings
+    validation_required: [pack_version_validation, decision_id_reconciliation, reviewer_authority_validation, evidence_reference_validation, original_recommendation_preservation, append_only_history_validation, workbook_sha256_unchanged, evidence_sha256_unchanged, scope_and_build_state_sha256_unchanged, idempotency_and_conflict_validation]
+    evidence_required: [migration_input, source_workbook_reference_and_sha256, source_decisions_sha256, source_evidence_sha256, explicit_legacy_identity_limitation, previous_provenance_state, session_and_class_binding, migration_processing_timestamp, immutable_migration_journal]
+    manual_review_conditions: [PROJECT_POLICY_DENIES_MIGRATION, UNKNOWN_REVIEWER, UNAUTHORIZED_DECISION_CLASS, PACK_VERSION_CONFLICT, KNOWN_AGENT_IDENTITY_MUST_NOT_BE_REPLACED, CHANGED_INPUT, CONFLICTING_MIGRATION, PARTIAL_COMMIT_OR_AUDIT_FAILURE]
+    prohibited_operations: [normalize_or_approve_human_choices, create_or_modify_project_scope, update_build_state, authorize_d365_execution, authorize_azure_devops_execution, rewrite_workbook_content, rewrite_evidence_index, infer_missing_identity_role_or_original_timestamp, migrate_unbound_decisions, overwrite_original_agent_recommendation]
+    owner: project_manager
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: migrate-legacy-approval-session.py supports only explicitly selected LEGACY_AGENT_RECOMMENDATION where the original recommendation exists but exact originating identity was not recorded. Records that limitation without inventing an Agent or human identity. Emits LEGACY_SESSION_MIGRATED_V1, never falsely claims SESSION_V1 provenance completeness. Decisions remain PENDING_REVIEW; subsequent normalization requires a separate authorized compatible consumer. Registry entry itself grants no execution or project migration permission.
+
+  - action_id: approval_pack.request_evidence
+    capability_id: human_approval_pack
+    capability_name: Human Approval Pack
+    action: Record and communicate a human request for additional evidence
+    action_class: PLAN
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: false
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [approval_policy, output_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: true
+    required_project_context:
+      - active_project_resolved
+      - active_project_id_matches_manifest_project_id
+      - approval_policy_enabled
+      - decision_id_and_pack_version_resolved
+      - explicit_evidence_request_present
+      - manifest_resolved_decision_output_path
+    validation_required: [request_content_validation, decision_and_pack_link_validation, path_validation]
+    evidence_required: [reviewer_identity_and_timestamp, explicit_evidence_request, decision_id, pack_identity_and_version, manifest_resolved_path]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, CAPABILITY_OR_PHASE_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING, POLICY_CONFLICT]
+    prohibited_operations: [perform_unauthorized_d365_reads, create_or_modify_project_scope, update_build_state, authorize_d365_execution, authorize_azure_devops_execution, infer_approval_from_blank_decisions, agent_self_approval]
+    owner: human_reviewer
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Records a requested evidence follow-up only; any retrieval requires a separate authorized read action. Requesting evidence leaves the decision unresolved.
+
+  - action_id: approval_decisions.publish_to_planning
+    capability_id: human_approval_pack
+    capability_name: Human Approval Pack
+    action: Publish normalized human decisions to project planning artifacts
+    action_class: PLAN
+    allowed_environment_roles: [active_project_workspace]
+    scope_required: false
+    enabled_capability_required: true
+    human_authorization_required: true
+    destructive: false
+    required_project_policy: [approval_policy, output_policy, planning_artifact_policy]
+    build_phase_required: false
+    data_profile_required: false
+    idempotency_required: true
+    required_project_context:
+      - active_project_resolved
+      - active_project_id_matches_manifest_project_id
+      - approval_policy_enabled
+      - normalized_decisions_validated
+      - manifest_resolved_planning_artifact_path
+    validation_required: [decision_and_evidence_provenance_validation, planning_path_validation, scope_nonmutation_validation, build_state_nonmutation_validation]
+    evidence_required: [normalized_decision_reference, pack_identity_and_version, reviewer_identity_and_timestamp, evidence_provenance, manifest_resolved_path]
+    manual_review_conditions: [ACTIVE_PROJECT_MISMATCH, CAPABILITY_OR_PHASE_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, VALIDATION_OR_EVIDENCE_PATH_MISSING, POLICY_CONFLICT]
+    prohibited_operations: [create_or_modify_project_scope, update_build_state, authorize_d365_execution, authorize_azure_devops_execution, infer_approval_from_blank_decisions, agent_self_approval]
+    owner: project_manager
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: Planning artifact publication only. Does not publish to D365 or ADO, alter scope/build state, or authorize execution; route scope decisions to the authorized scope owner.

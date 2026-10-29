@@ -1,0 +1,644 @@
+schema_version: 2
+canonical_decision_schema:
+  supported_current_version: 2
+  version_1: historical_legacy_identifiable_not_implicitly_upgraded
+  generation_and_SESSION_V1_normalization_require_current_version: true
+canonical_editable_surface:
+  worksheet: Approval Queue
+  human_fields: [reviewer_decision, override_value, reviewer_comment, deferral_reason, evidence_request]
+  secondary_domain_detail_prerequisite_mapping_and_exception_views: protected_read_only
+  secondary_views_may_display_existing_decision_information: true
+  competing_decision_inputs_without_reconciliation: prohibited
+  expected_generated_columns_missing: fail_validation
+  evidence_review_fields: [evidence_summary, evidence_status, evidence_caveat]
+  evidence_review_fields_editable: false
+explicit_legacy_session_migration:
+  implementation: migrate-legacy-approval-session.py
+  action_id: approval_decisions.migrate_legacy_session
+  action_class: PLAN
+  project_opt_in:
+    approval_policy_legacy_session_migration_enabled: true
+    allow_unknown_agent_provenance: explicit_true_required
+    historical_pilot_migrate_or_modify_false: deny_even_if_general_opt_in_true
+  required_input: [pack_id, pack_version, workbook_path, decisions_yaml_path, evidence_index_path, reviewer_id, reviewer_display_name, reviewer_type, review_session_id, decision_bindings]
+  pack_version_format: positive_integer
+  decision_binding_fields: [decision_id, decision_class, recommender_provenance, migration_reason]
+  supported_explicit_legacy_value: LEGACY_AGENT_RECOMMENDATION
+  preconditions:
+    - original_canonical_recommendation_exists
+    - exact_originating_Agent_identity_not_recorded
+    - marker_explicitly_selected_in_migration_input
+    - reviewer_and_decision_class_authorized_by_actual_active_project
+    - workbook_canonical_and_evidence_identity_and_version_reconcile
+    - all_saved_decision_ids_reconcile
+  never_infer: [identity, role, original_recommendation_timestamp, original_Excel_interaction_timestamp]
+  output_reviewer_model: LEGACY_SESSION_MIGRATED_V1
+  output_model_is_SESSION_V1: false
+  saved_choice: preserve_exact_workbook_bytes_and_record_literal_inputs_as_migration_evidence
+  canonical_human_decision: unchanged_not_normalized
+  migrated_decision_state: PENDING_REVIEW
+  unrelated_decisions: unchanged
+  recommendation_proposal_and_evidence_references: unchanged
+  recommender_marker_location: separate_decision_recommender_provenance_not_immutable_agent_recommendation
+  audit:
+    journal_path: manifest_output_policy_logs
+    journal: append_only_PREPARED_COMMITTED_or_FAILED_records
+    required_event_fields: [pack_id, pack_version, decision_id, migration_type, previous_provenance_state, new_review_session_binding, decision_class_binding, recommender_provenance_result, human_reviewer_identity, migration_timestamp, migration_reason, source_workbook_reference, source_workbook_sha256, source_decisions_sha256, source_evidence_sha256]
+    canonical_commit: lock_compare_hash_atomic_replace_readback
+    idempotency: same_request_same_committed_hashes_no_write
+    conflicting_session_or_bindings: fail
+    incomplete_transaction: fail_closed_manual_review_no_silent_replay
+  allowed_changes: [canonical_decisions_yaml, append_only_migration_journal]
+  protected_hashes: [workbook, evidence_index, scope, build_state, active_project, project_manifest]
+  normalize_approve_scope_or_execution_authority: prohibited
+  subsequent_normalization: separate_authorized_legacy_compatible_consumer_required_current_SESSION_V1_normalizer_still_rejects
+creation_time_provenance_gate:
+  implementation: approval_provenance.py
+  enforced_by: complete_pack_orchestrator_before_Excel_and_publication
+  trusted_policy_source: independently_resolved_active_project_manifest_not_input_projection
+  all_decisions_including_unselected:
+    - stable_unique_decision_id
+    - explicit_machine_readable_decision_class
+    - immutable_agent_recommendation
+    - recommender_id_resolved_in_agent_authorizations
+    - recommender_type_AGENT
+    - agent_role_matches_trusted_agent_roles
+    - timezone_qualified_recommended_at
+    - nonblank_recommendation_reference_to_originating_version
+    - valid_evidence_status_and_resolvable_references
+    - bound_HUMAN_review_session_authorized_for_actual_decision_class
+  missing_provenance: fail_before_human_review
+  role_name_alone_is_identity: false
+  historical_pilot_versions: immutable_no_migration_no_normalization
+  processing_timestamp: normalized_at_not_Excel_interaction_time
+  registered_agent_identity:
+    registry: agent-identities.json
+    binding_basis: existing_canonical_Agent_definition_filename_and_declared_role
+    real_person_identity: false
+    new_recommendation_fields: [recommender_id, recommender_type, recommender_role, recommendation_created_at, recommendation_reference, governing_agent_reference]
+    compatible_field_aliases: {recommender_role: agent_role, recommendation_created_at: recommended_at}
+    conflicting_aliases: reject
+    historical_authorship_backfill: prohibited
+  project_decision_class_mapping:
+    source: approval_policy.products_proposal_model
+    timing: before_new_pack_READY
+    authorization: explicit_approval_policy_decision_class_authorizations_to_existing_reviewer_grants
+    runtime_inference_or_wildcard: prohibited
+reviewer_session_model:
+  default: SESSION_V1
+  legacy: ROW_V1_explicit_only_no_automatic_migration_or_normalization
+  generation_contract:
+    pack_reviewer_model: SESSION_V1
+    pack_review_session:
+      session_id: required_nonempty_pack_bound_session_identifier
+      reviewer_id: required_stable_project_authorized_human_identity
+      display_name: required_exact_project_authorized_name
+      reviewer_type: HUMAN
+      authority_source: required_actual_manifest_reference
+      session_status: BOUND
+    authorization_projection_is_authority: false
+  workbook:
+    identity_surface: START_HERE_B14_bound_identity_protected_visible_once
+    protected_session_id: START_HERE_B13
+    manual_per_row_identity: prohibited
+    manual_per_row_timestamp: prohibited
+    selection_authenticates_identity: false
+    unbound_identity_generation: fail_before_Excel
+  project_policy:
+    location: active_project_approval_policy
+    executable_shape: reviewer-authorization-schema.json
+    reviewer_authorizations: identity_to_HUMAN_principal_and_explicit_decision_classes
+    agent_authorizations: required_stable_agent_ids_with_principal_type_AGENT_and_explicit_agent_roles
+    unknown_identity_or_class: deny_normalization
+    wildcard_grants: prohibited
+    agent_self_approval: prohibited
+    missing_authorization: manual_review_without_inferred_grant
+  normalization:
+    implementation: normalize_review_session.py
+    pure_API_returns_planning_record_without_writes: true
+    caller_requires: validated_workbook_identity_protected_content_hash_and_trusted_identity_provenance
+    identity_assertion_source: authorized_human_or_identity_provider_not_workbook_cells
+    timestamp_field: normalized_at
+    timestamp_assignment: timezone_aware_UTC_successful_normalization_processing_time
+    timestamp_is_Excel_interaction_time: false
+    reviewer_timestamp_entry_required: false
+    evidence_and_snapshot_binding: required
+    original_recommendation_and_proposal: immutable
+    decision_history: append_only_with_previous_state_inputs_identity_and_timestamp
+    repeat_submission: idempotent_no_duplicate_history
+    blank_decision: unchanged_unresolved
+    execution_authority: false
+    creates_scope: false
+workbook_specification:
+  purpose: Human review interface for a Human Approval Pack; not an execution authorization.
+  canonical_decision_record: approval-decisions-yaml
+  generator: .github/approval-pack/generate-approval-workbook.py
+  generation_input: UTF-8 JSON structured pack data; decision values are supplied by the active project, not hard-coded in the generator.
+  immutable_versioning:
+    output_must_be_new: true
+    overwrite_existing_by_default: false
+    generation_failure_may_mark_pack_ready_for_review: false
+  review_modes:
+    - EXCEPTIONS_ONLY
+    - DECISIONS_AND_EVIDENCE
+    - OKULAR_BESIKTNING
+  evidence_retention:
+    retain_full_evidence: true
+    independent_of_review_mode: true
+
+workbook_generation:
+  writer_api: Microsoft Excel Object Model through Windows COM automation
+  maintained_writer_required: true
+  fail_if_writer_unavailable: true
+  direct_ooxml_zip_or_xml_editing: prohibited
+  relationship_ids_assigned_by_excel: true
+  worksheet_xml_elements_inserted_manually: false
+  data_validation_xml_written_manually: false
+  supported_api_requirements:
+    - worksheets
+    - native_unicode_cell_values
+    - styles
+    - worksheet_protection
+    - filters
+    - freeze_panes
+    - dropdown_and_custom_validation
+    - row_and_column_dimensions
+    - formulas_when_required
+  excel_compatibility_acceptance:
+    reopen_in_excel_normal_load_mode: required
+    successful_save_alone_is_sufficient: false
+    generation_excel_quit_com_release_and_process_exit: required
+    exclusive_file_access_after_generation_shutdown: required
+    reopen_in_different_excel_process: required
+    reopen_call: Workbooks.Open(full_path)
+    reopen_optional_parameters: none
+    fresh_readback_excel_clean_shutdown: required
+    recovery_or_repair: fail
+    exact_input_text_readback: required
+    validate_sheet_names_and_count: required
+    validate_dropdown_ranges_and_rules: required
+    validate_protected_and_editable_fields: required
+    validate_unique_decision_ids: required
+    excel_open_is_final_acceptance_criterion: true
+    zip_or_generic_xml_validation_is_sufficient: false
+
+validation_authority:
+  excel_list_validation: Controls reviewer-decision values using the declared controlled options.
+  excel_custom_formulas: Provide immediate cross-field reviewer guidance; not approval or normalization authority.
+  framework_before_normalization: Authoritative validation of completeness, reviewer identity, authorization, provenance, pack identity, and valid state transitions.
+  workbook_formulas_replace_framework_checks: false
+  blank_reviewer_decision: UNRESOLVED
+  custom_validation_failure:
+    workbook_acceptance: fail_closed
+    remove_framework_validation: prohibited
+    silently_change_formula_or_validation_type: prohibited
+    convert_custom_rules_to_list_validation: prohibited
+
+inline_list_localization:
+  applies_to: every_inline_list_including_domain_tabs_and_explicit_dropdown_ranges
+  logical_options: retain_as_separate_strings_until_Excel_Validation_Add
+  list_separator_source: running_Excel_Application.International(xlListSeparator_5)
+  formula1: join_logical_options_with_detected_Excel_list_separator_at_COM_application
+  hard_coded_comma_semicolon_or_locale: prohibited
+  options_containing_separator_or_newlines: fail_closed_without_silent_conversion
+  diagnostics: [worksheet, field, exact_range, logical_options, detected_list_separator, actual_formula1]
+  persistence:
+    fresh_instance_reopen: required
+    validation_type: LIST_3
+    exact_formula1_readback: required
+    split_using_fresh_Excel_reported_separator: required
+    compare_each_logical_choice_and_count: required
+    joined_string_as_single_reviewer_choice: fail
+    reviewer_choice_count: 5
+    reviewer_choices: [APPROVE, APPROVE_WITH_CHANGE, REJECT, DEFER, REQUEST_EVIDENCE]
+  existing_pack_boundary:
+    products_v3: Structurally valid but unsuitable for human approval because its inline reviewer list renders as one option.
+    repair_or_modify_existing_versions: prohibited
+    normalize_human_decisions_from_v3: prohibited
+  custom_boolean_and_framework_semantics: unchanged
+
+custom_formula_localization:
+  conceptual_formula_syntax: invariant_english_functions_with_A1_references
+  canonical_rules_remain_invariant: true
+  conversion_owner: running_Excel_installation
+  supported_mechanism: Assign invariant Range.Formula on a disposable worksheet cell, then read Range.FormulaLocal.
+  scratch_worksheet_retained_in_output: false
+  applied_com_formula1: exact_Excel_returned_FormulaLocal
+  custom_validation_add:
+    type: 7
+    alert_style: 1
+    operator: omitted_using_COM_Type_Missing
+  manual_separator_replacement: prohibited
+  manual_function_name_translation: prohibited
+  hard_coded_locale_or_regional_separator: prohibited
+  persistence_comparison: exact_saved_localized_Formula1_and_custom_type_after_fresh_instance_reopen
+  framework_before_normalization_remains_authoritative: true
+
+custom_validation_diagnostics:
+  immediately_before_each_custom_add:
+    - worksheet
+    - field
+    - exact_range
+    - validation_type
+    - alert_style
+    - operator
+    - exact_formula1
+    - invariant_formula
+    - localized_formula_returned_by_Excel
+    - excel_version_and_build
+    - available_com_language_and_country_settings
+    - reference_style
+    - list_separator
+    - decimal_separator
+  unavailable_locale_properties: Record the property as unavailable and its COM error; do not infer a locale.
+  failure_context:
+    - worksheet_field_range_and_formula1
+    - exception_type_and_message
+    - com_hresult
+    - last_successful_validation_entry
+    - all_successfully_added_validations
+  record_success_after_each_add: required
+  preserve_diagnostic_log_on_failure: required
+  stop_at_first_failure_without_retry: required
+
+custom_validation_acceptance:
+  legacy_six_rule_fixture: retained_ROW_V1_regression_only
+  session_fixture: protected_bound_START_HERE_identity_plus_row_metadata_free_queue
+  session_custom_rule_count: 4
+  mode: isolated_temporary_workbook_only
+  sheets: [Unicode Test, Approval Queue]
+  approval_queue_decision_row: 4
+  reviewer_decision_list_first:
+    range: K4:K4
+    validation_type: 3
+    options: [APPROVE, APPROVE_WITH_CHANGE, REJECT, DEFER, REQUEST_EVIDENCE]
+  custom_rules_in_order:
+    - field: reviewer
+      range: N4:N4
+      formula1: '=OR($K4="",$N4<>"")'
+    - field: reviewed_timestamp
+      range: O4:O4
+      formula1: '=OR($K4="",$O4<>"")'
+    - field: override_value
+      range: L4:L4
+      formula1: '=OR($K4<>"APPROVE_WITH_CHANGE",$L4<>"")'
+    - field: reviewer_comment
+      range: M4:M4
+      formula1: '=OR(AND($K4<>"APPROVE_WITH_CHANGE",$K4<>"REJECT"),$M4<>"")'
+    - field: deferral_reason
+      range: P4:P4
+      formula1: '=OR($K4<>"DEFER",OR($P4<>"",$J4<>""))'
+    - field: evidence_request
+      range: Q4:Q4
+      formula1: '=OR($K4<>"REQUEST_EVIDENCE",$Q4<>"")'
+  custom_validation_type: 7
+  alert_style: 1
+  operator: omitted_using_COM_Type_Missing
+  formula1_examples_above: invariant_conceptual_rules_localized_by_Excel_before_Add
+  persistence:
+    save_normally_then_close_excel_instance: required
+    release_COM_and_confirm_first_process_exit: required
+    exclusive_file_access_before_fresh_instance_creation: required
+    reopen_in_new_excel_instance_normal_load: required
+    reopen_call: Workbooks.Open(full_path)
+    optional_reopen_parameters: none
+    exact_custom_type_and_formula1_readback_by_active_reviewer_model: required
+    SESSION_V1_required_fields: [override_value, reviewer_comment, deferral_reason, evidence_request]
+    SESSION_V1_rule_count: 4
+    legacy_ROW_V1_rule_count: 6
+    legacy_row_rules_required_for_SESSION_V1: false
+    formula1_readback_compares_to: captured_Excel_localized_formula_not_invariant_source
+    reviewer_list_type_and_options_readback: required
+    reviewer_options_are_five_separate_choices_using_Excel_separator: required
+    unicode_protection_and_editability_checks: required
+  note: Six fixed formulas apply only to the isolated ROW_V1 regression fixture. SESSION_V1 requires exactly four named row rules, plus trusted pack/session identity and normalizer-assigned normalized_at. Framework normalization still enforces every reviewer_decision_rule, including APPROVE prohibiting an override.
+
+visual_semantics:
+  protected_read_only: Verified/source facts and generated/calculated evidence use protected neutral styling; cells are read-only.
+  agent_recommendation: Protected recommendation styling; never conflated with a human decision.
+  reviewer_input: Human-editable decision cells use a clearly highlighted editable style and validation.
+  unresolved: Warning style; blank reviewer-decision cells remain unresolved and are never styled or calculated as approval.
+  approved: Positive style may visually indicate a validated human decision, but is not authority.
+  rejected: Negative style may visually indicate a validated human decision, but is not authority.
+  style_authority: Color, style, cell position, workbook events, and formatting never represent approval authority.
+  navigation: Use frozen headers, filters, stable decision IDs, and links between queue, domain detail, and evidence.
+  protection_notice: Worksheet protection prevents accidental edits only; it is not an access-control or authorization boundary.
+
+unicode_text_integrity:
+  required: true
+  supported_character_examples: [å, ä, ö, Å, Ä, Ö]
+  preservation_path:
+    - source_evidence
+    - agent_recommendation
+    - excel_workbook
+    - reviewer_override
+    - normalized_approval_yaml
+    - later_planning_artifacts
+  workbook_generation:
+    writer_api_must_preserve_native_unicode: true
+    write_unicode_natively: true
+    transliteration: prohibited
+    ascii_approximation_replacement: prohibited
+    silent_diacritic_normalization: prohibited
+    round_trip_validation_required: true
+    validate_representative_non_ascii_strings_after_generation: true
+    validate_exact_workbook_readback: true
+    test_strings:
+      - "\u00e5 \u00e4 \u00f6 \u00c5 \u00c4 \u00d6"
+      - Fellowmind ergonomiskt tangentbord
+      - Fellowmind b\u00e5gformad mus
+      - Fellowmind aktiv h\u00f6gtalare
+      - Svart
+      - Vit
+      - Bl\u00e5
+      - Gr\u00f6n
+      - Lila
+      - R\u00f6d
+  failure_behavior:
+    text_corruption: MANUAL_REVIEW
+    validation_failure_reason: UNICODE_TEXT_CORRUPTION
+    corrupted_text_is_valid_mapping: false
+    examples_that_must_fail:
+      - source: bågformad
+        corrupted: b?gformad
+      - source: högtalare
+        corrupted: h?gtalare
+      - source: blå
+        corrupted: bl?
+      - source: grön
+        corrupted: gr?n
+
+localized_reference_data:
+  model:
+    source_value: protected_source_fact
+    proposed_target_value: protected_agent_proposal
+    human_approved_target_value: read_only_projection_enter_overrides_in_Approval_Queue
+  applicable_domains: [units_of_measure, display_translations, categories, naming_conventions]
+  source_reuse_implies_source_value_preservation: false
+  preserve_source_lineage_and_meaning: true
+  silent_localized_value_substitution: prohibited
+  require_source_to_target_traceability: true
+
+evidence_summary_contract:
+  canonical_type: mapping
+  required_per_decision: true
+  required_fields:
+    summary: string_or_null
+    status: [AVAILABLE, PARTIAL, UNAVAILABLE]
+    evidence_refs: list
+  optional_fields:
+    caveat: string_or_null
+  evidence_refs_type: list_of_evidence_reference_ids
+  unavailable_persisted_evidence:
+    represent_status_as: UNAVAILABLE
+    describe_limitations_in: caveat
+    fabricate_artifacts: false
+  invalid_input_behavior:
+    list_or_scalar_instead_of_mapping: fail_input_validation
+    include_decision_id: true
+    report_received_type: true
+    report_expected_structure: true
+    call_mapping_methods_before_validation: false
+    silently_convert_arbitrary_lists: false
+
+unit_decision_model:
+  purpose: Reusable localized unit-of-measure and unit-relationship review structure.
+  source_lineage_preserved_when_target_unit_localized: true
+  source_relationship_mechanically_transformed: false
+  fields:
+    - decision_id
+    - source_unit
+    - source_meaning
+    - source_relationship
+    - proposed_target_unit
+    - proposed_target_meaning
+    - conversion_factor
+    - target_observation
+    - agent_recommendation
+    - reviewer_decision
+    - approved_target_unit
+    - reviewer_comment
+    - evidence_reference
+  transformation_decisions_required_for_relationships:
+    - whether_the_scenario_should_exist
+    - target_units_to_use
+    - whether_factor_retains_same_business_meaning
+    - whether_target_prerequisites_exist
+  validation_rules:
+    - Keep source_unit/source_meaning/source_relationship distinct from proposed_target_unit/proposed_target_meaning/approved_target_unit.
+    - Preserve source relationship and factor as lineage evidence; do not mechanically change either endpoint or factor.
+    - A localized target value requires a human decision; source reuse is not approval to preserve or localize it.
+    - Verify target observations and prerequisites with referenced evidence; absent or ambiguous evidence remains unresolved.
+    - Do not define a global localized unit default; proposed target values are project-specific decisions.
+  illustrative_project_level_example:
+    source_unit: ea
+    proposed_target_unit: st
+    status: illustrative_only
+    global_default: false
+    approved_for_any_project: false
+  illustrative_relationship_review:
+    source_relationship: PL -> ea
+    conversion_factor: 25
+    mechanically_transform_to_localized_pair: false
+    separate_decisions_required: [scenario_existence, target_units, factor_business_meaning, target_prerequisite_existence]
+
+allowed_values:
+  reviewer_decisions:
+    - APPROVE
+    - APPROVE_WITH_CHANGE
+    - REJECT
+    - DEFER
+    - REQUEST_EVIDENCE
+  machine_states:
+    - PROPOSED
+    - PENDING_REVIEW
+    - APPROVED
+    - APPROVED_WITH_CHANGE
+    - REJECTED
+    - DEFERRED
+    - EVIDENCE_REQUESTED
+    - MANUAL_REVIEW
+
+shared_validation_rules:
+  - Blank reviewer decisions remain unresolved.
+  - Every decision supplies evidence_summary as a mapping with summary, status, and evidence_refs; caveat is optional and may be omitted.
+  - evidence_summary.evidence_refs is the list of evidence references; it is not itself the evidence_summary mapping.
+  - Invalid evidence_summary types fail input validation with the decision_id, received type, and expected structure before workbook generation or Excel startup.
+  - Workbook save, open, move, formatting, filters, or sheet protection never constitute approval.
+  - Reviewer identity must be validated against project-authorized reviewer policy.
+  - Reviewer must not be the agent/recommender for that decision.
+  - Workbook pack ID and version must match the canonical decision YAML before normalization.
+  - Evidence references must resolve to the retained evidence index; review mode cannot remove full evidence.
+  - Reviewer changes are recorded as overrides; they do not overwrite the original Agent recommendation.
+  - Invalid or incomplete reviewer input is rejected during normalization and remains unresolved.
+  - Validate Unicode text integrity by exact round-trip comparison from source evidence through workbook generation/readback, reviewer override, normalized approval YAML, and later planning artifacts.
+  - Any representative non-ASCII text mismatch or corruption fails validation and routes the affected decision to MANUAL_REVIEW.
+  - Dropdown values must be restricted to the declared reviewer-decision values; invalid values are rejected and remain unresolved.
+  - Protected evidence fields must remain read-only; reviewers may not edit source facts, provenance, readback, or reconciliation evidence.
+  - Validate reviewer-input required fields for the selected decision before normalization.
+  - Unit transformations require the unit_decision_model fields and all separately required relationship decisions.
+  - Preserve source-to-target traceability for every localized reference-data value.
+  - Never silently substitute a localized target value for the source value; record proposal and human-approved value separately.
+  - Workbook generation uses the maintained writer API only; direct ZIP/XML package edits are prohibited.
+  - A generated workbook must be reopened in Excel normal-load mode; any repair/recovery or text mismatch fails generation and blocks READY_FOR_REVIEW.
+
+reviewer_decision_rules:
+  APPROVE:
+    required_fields: []
+    override_value: prohibited
+  APPROVE_WITH_CHANGE:
+    required_fields: [override_value, reviewer_comment]
+  REJECT:
+    required_fields: [reviewer_comment]
+  DEFER:
+    required_fields: [deferral_reason_or_dependency]
+  REQUEST_EVIDENCE:
+    required_fields: [evidence_request]
+  all_nonblank_choices:
+    required_session_metadata: [project_authorized_reviewer_identity, verified_identity_provenance, pack_bound_session]
+    process_assigned_metadata: [normalized_at]
+
+tabs:
+  - name: START HERE
+    purpose: Explain pack identity, review mode, limits, review steps, and submission/normalization process.
+    protected_fields: [pack_id, pack_version, project_id, review_mode, pack_status, generated_timestamp, execution_boundary]
+    editable_reviewer_fields: []
+    dropdown_values: {}
+    generated_session_fields: [session_id, reviewer_id, display_name, reviewer_type, authority_source, session_status]
+    validation_rules:
+      - Display that workbook review does not authorize execution.
+      - Acknowledgement, if used, does not alter any decision state.
+    filters_navigation: [links_to_Decision_Summary, Approval_Queue, Evidence_Index, Full_Mapping_Detail]
+
+  - name: Decision Summary
+    purpose: Summarize decision counts and statuses by domain, risk, and unresolved reason.
+    protected_fields: [all_summary_metrics, domain_rollups, pack_status]
+    editable_reviewer_fields: []
+    dropdown_values: {}
+    validation_rules:
+      - Calculated totals must reconcile to Approval Queue rows.
+      - Blank reviewer decisions count as unresolved.
+    filters_navigation: [links_to_filtered_Approval_Queue, links_to_Domain_Details]
+
+  - name: Approval Queue
+    purpose: Primary human decision list and controlled reviewer input surface.
+    protected_fields:
+      - decision_id
+      - domain
+      - subject
+      - decision
+      - machine_state
+      - agent_recommendation
+      - rationale
+      - evidence_summary
+      - risk
+      - dependency
+    editable_reviewer_fields:
+      - reviewer_decision
+      - override_value
+      - reviewer_comment
+      - deferral_reason
+      - evidence_request
+    required_fields:
+      - decision_id
+      - domain
+      - subject
+      - decision
+      - machine_state
+      - agent_recommendation
+      - rationale
+      - evidence_summary
+      - risk
+      - dependency
+      - reviewer_decision
+      - override_value
+      - reviewer_comment
+    dropdown_values:
+      reviewer_decision: [APPROVE, APPROVE_WITH_CHANGE, REJECT, DEFER, REQUEST_EVIDENCE]
+    validation_rules:
+      - decision_id must be unique and stable within the pack.
+      - machine_state must be one of the defined decision states and must not be inferred from reviewer_decision blanks.
+      - APPROVE_WITH_CHANGE requires override_value and reviewer_comment.
+      - REJECT requires reviewer_comment.
+      - DEFER requires a deferral reason or dependency.
+      - REQUEST_EVIDENCE requires an explicit evidence request.
+      - APPROVE prohibits override_value; identity is session-bound and normalized_at is process-assigned.
+      - Reviewer must differ from the recommendation author.
+      - Reviewer fields must remain blank until a human supplies a valid decision; blank is unresolved.
+      - Render evidence_summary.summary as the concise evidence summary; preserve status, evidence_refs, and optional caveat through the evidence/detail views.
+    filters_navigation: [filters_by_domain_state_risk_dependency_reviewer, sort_by_risk_and_status, freeze_header, links_by_decision_id_to_Domain_Details_and_Evidence_Index]
+
+  - name: Domain Details
+    purpose: Show domain-specific context, source value, proposed target value, approved target value, and rationale without creating a second decision authority.
+    protected_fields: [decision_id, domain_context, source_facts, source_value, source_meaning, source_relationship, proposed_values, agent_recommendation, rationale, evidence_references]
+    editable_reviewer_fields: []
+    dropdown_values: {}
+    validation_rules:
+      - Reviewer inputs must map to exactly one Approval Queue decision_id and canonical decision record.
+      - Apply reviewer_decision_rules without weakening required fields.
+      - Do not edit source facts or evidence to implement a reviewer override.
+      - Keep source_value, proposed_target_value, and human_approved_target_value separate for localized reference data.
+      - Apply exact Unicode round-trip validation to all source, proposal, reviewer, and normalized text.
+      - Do not silently substitute a localized target value for the source value.
+    filters_navigation: [filter_by_domain_decision_id_and_machine_state, links_to_Approval_Queue_and_Evidence_Index]
+
+  - name: Units and Conversions
+    purpose: Review source units and relationships separately from proposed and human-approved localized target units.
+    protected_fields: [decision_id, source_unit, source_meaning, source_relationship, conversion_factor, target_observation, agent_recommendation, evidence_reference]
+    editable_reviewer_fields: []
+    dropdown_values: {}
+    validation_rules:
+      - Include every unit_decision_model field in the canonical decision record or a traceable linked record.
+      - Keep source unit/meaning/relationship/factor immutable as evidence; proposed target unit/meaning and approved target unit are distinct values.
+      - APPROVE_WITH_CHANGE requires a nonblank approved_target_unit or other explicit override value and a comment.
+      - A localized target unit cannot be assumed from source reuse or from a language/region label.
+      - For a source relationship, separately decide scenario existence, target units, factor business meaning, and target prerequisite existence.
+      - Never mechanically transform a source relationship to another unit pair.
+      - Target observation and prerequisites require linked evidence; unknown remains unresolved/manual review.
+      - Apply Unicode round-trip validation and source-to-target traceability to unit labels and meanings.
+      - No unit abbreviation is a reusable global default unless separately governed by framework policy.
+    filters_navigation: [filter_by_decision_id_source_unit_proposed_target_unit_reviewer_decision, links_to_Approval_Queue_and_Evidence_Index]
+
+  - name: Prerequisites
+    purpose: Present verified prerequisite facts, dependencies, and unresolved prerequisite decisions.
+    protected_fields: [prerequisite_id, observed_fact, source_reference, evidence_version, linked_decision_ids, dependency_status]
+    editable_reviewer_fields: []
+    dropdown_values: {}
+    validation_rules:
+      - Facts are evidence, not approval questions; only actual choices have decision IDs.
+      - Scope or ownership ambiguity remains unresolved and routes to the authorized human owner.
+      - Apply reviewer_decision_rules to any decision row.
+    filters_navigation: [filter_by_blocking_status_owner_and_dependency, links_to_related_decisions_and_Evidence_Index]
+
+  - name: Exceptions and Risks
+    purpose: Surface conflicts, material risks, evidence gaps, and manual-review items.
+    protected_fields: [exception_id, description, severity, source_reference, evidence_references, linked_decision_ids]
+    editable_reviewer_fields: []
+    dropdown_values: {}
+    validation_rules:
+      - An exception cannot be closed by formatting, hiding, or removing its row.
+      - Disposition must link to an authorized decision or remain unresolved.
+      - Apply reviewer_decision_rules to any decision row.
+    filters_navigation: [filter_by_severity_state_owner_and_linked_decision, links_to_Approval_Queue_and_Evidence_Index]
+
+  - name: Evidence Index
+    purpose: Locate and trace evidence retained in the complete evidence bundle.
+    protected_fields: [evidence_id, evidence_type, tier, reference, source, captured_timestamp, version, sha256, related_decision_ids]
+    editable_reviewer_fields: []
+    dropdown_values: {}
+    validation_rules:
+      - Each decision must support SUMMARY, SUPPORTING, and FULL evidence references where applicable.
+      - Evidence references and hashes must resolve against the retained bundle index.
+      - Review mode may filter visibility but cannot delete or weaken full evidence retention.
+    filters_navigation: [filter_by_decision_id_tier_type_source_and_version, links_to_domain_detail_and_full_evidence_reference]
+
+  - name: Full Mapping Detail
+    purpose: Provide detailed mapping, transformation preview, expected target state, readback, reconciliation, and evidence trace.
+    protected_fields: [mapping_id, source_value, transformation, proposed_target_value, expected_target_state, readback, reconciliation, provenance, evidence_references]
+    editable_reviewer_fields: []
+    dropdown_values: {}
+    validation_rules:
+      - Mapping and evidence fields are read-only; a reviewer change is recorded only as an override on a linked decision.
+      - Readback and reconciliation status must not be fabricated or edited by the reviewer.
+      - Apply reviewer_decision_rules to any decision row.
+    filters_navigation: [filter_by_decision_id_domain_mapping_status_and_reconciliation, links_to_Approval_Queue_and_Evidence_Index]

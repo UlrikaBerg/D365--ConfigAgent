@@ -6,7 +6,23 @@ This workspace includes specialized agents for implementing Dynamics 365 Finance
 
 `.github/copilot-instructions.md` is the canonical source for active-project resolution, project authority, instruction precedence, scope gating, disabled-capability handling, and manual-review behavior. Before project-specific planning, delegation, or execution, resolve `active-project.yaml`, verify its project ID against the referenced manifest, and load the manifest and approved scope. Take project paths, outputs, scope, enabled capabilities, environment roles, validation policy, and other project-specific values from the active project's files, not fixed workspace-root assumptions. Follow the canonical policy; this guide, workbooks, skills, reference material, and samples do not authorize execution or define approved scope.
 
-## Available Agents
+## Stable recommendation identity binding
+
+The role-agent identifier `solution-architect` is bound to the existing
+`.github/agents/solution-architect.agent.md` definition (declared name **Solution Architect**)
+in `.github/approval-pack/agent-identities.json`. This identifies a governed Agent
+role—not a human or model instance—and does not modify or activate the Agent.
+Only newly authored recommendations may carry this binding. Never backfill it into
+historical recommendations to assert unverified authorship.
+
+Approval proposals require separate project `approval_policy.agent_authorizations`
+for ANALYZE/PLAN and the specific proposal kind, plus current action authorization.
+Use `recommendation_identity.new_recommendation()` at recommendation creation to
+record the stable ID/type/role, actual creation timestamp, originating version
+reference and governing definition. This registry confers no human approval,
+scope change, build-state change, D365 or Azure DevOps execution authority.
+
+## Available Agent definitions
 
 ### Project Manager
 **File:** `.github/agents/project-manager.agent.md`  
