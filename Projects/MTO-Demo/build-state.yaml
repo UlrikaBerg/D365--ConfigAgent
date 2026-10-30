@@ -63,5 +63,20 @@ build_state:
         DIM, COLOR, and CAT prerequisites. No product, prerequisite, variant,
         release, or conversion is authorized by this design.
       specification_reference: Output/Reports/MTO-PRD-MASTER-001-Implementation-Specification.md
+    - scope_id: MTO-PRD-VARIANT-001
+      design_prerequisite_status: RESOLVED_WITH_IMPLEMENTATION_VALIDATION
+      implementation_status: NOT_STARTED
+      execution_authorization: false
+      implementation_validation: >-
+        Read-only Standard/MTO1 checks found no C0001, C0003, or D0010 master
+        records and no matching rows for the nine approved blank-dimension and
+        Color natural keys in shared or MTO1 released variants; absent masters
+        are expected pre-implementation. Before separately authorized variant
+        creation, verify master and Color-only dimension readiness, shared
+        technical color/Swedish labels, and target variant-number/name behavior.
+        The MASTER design checkpoint is committed at HEAD; shared target master
+        records still require separate implementation and readback. No variants
+        are created or authorized here.
+      specification_reference: Output/Reports/MTO-PRD-VARIANT-001-Implementation-Specification.md
   manual_review: []
   last_updated:
