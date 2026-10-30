@@ -67,8 +67,97 @@ environments:
   target:
     role: implementation_target
     access: read_write
-    environment_name: PENDING
+    environment_name: https://fment-standard.operations.eu.dynamics.com/
     base_legal_entity: MTO1
+
+  product_source:
+    label: Source Products
+    connector: dynamics365-product-source
+    environment_url: https://fellowmind-edu.sandbox.operations.eu.dynamics.com/
+    role: demo_data_product_source
+    access_mode: read_only
+    legal_entity: USMF
+    purpose: selected product structure reconnaissance and approved source reuse
+
+environment_access_policy:
+  declared_environments_only: true
+  enforce_declared_role_and_access_mode: true
+  access_value_resolution:
+    use_declared_access_mode_when_present: true
+    otherwise_use_existing_declared_access_field: true
+  role_policies:
+    implementation_target:
+      reads: permitted_only_when_capability_registry_allows
+      writes: require_separate_scope_and_action_authorization
+      read_write_grants_write_authority: false
+    configuration_reference:
+      access_mode: read_only
+      permitted_use: analysis_and_reference_only
+      writes: prohibited
+    demo_data_product_source:
+      access_mode: read_only
+      permitted_use: source_reconnaissance_only
+      writes: prohibited
+  role_access_mismatch: deny
+  unresolved_environment_identity: manual_review
+  connector_or_tool_availability_is_authorization: false
+
+source_permission_policy:
+  read_only_reconnaissance:
+    explicitly_declared_project_source_only: true
+    permitted_only_when_all_conditions_hold:
+      - active_project_identity_is_valid
+      - source_role_resolves_from_project_yaml
+      - connector_identity_matches_declared_source
+      - environment_url_matches_declared_source
+      - access_mode_is_read_only_for_reference_and_source_roles
+      - requested_legal_entity_matches_declared_source
+      - capability_registry_permits_exact_read_action
+    required_registry_action: d365.read_demo_data_product_source
+  demo_data_product_source:
+    permitted_reconnaissance_domains:
+      - legal_entity_metadata
+      - shared_products
+      - product_masters
+      - product_variants
+      - product_dimensions
+      - released_products
+      - product_categories
+      - product_attributes
+      - units_and_unit_conversions
+      - product_names
+      - product_descriptions
+      - product_translations
+      - directly_relevant_product_relationships_for_selected_product_structure
+    excluded_domains:
+      - customers
+      - suppliers_and_vendors
+      - workers
+      - contacts
+      - bank_and_cash_data
+      - tax_registrations
+      - sales_or_purchase_prices
+      - trade_agreements
+      - inventory_balances
+      - sales_orders
+      - purchase_orders
+      - journals
+      - open_transactions
+      - historical_transactions
+    all_other_domains: excluded
+  readability_approves_source_reuse: false
+  source_suitability_establishes_project_scope: false
+  separate_governance_required_for:
+    - source_reuse
+    - transformation
+    - synthetic_generation
+    - target_loading
+    - imports
+    - transactions
+  silent_legal_entity_substitution: prohibited
+  silent_environment_substitution: prohibited
+  retain_read_trace_and_evidence: required
+  missing_or_ambiguous_source_permission: manual_review
 
 project_files:
   approved_scope: scope.yaml

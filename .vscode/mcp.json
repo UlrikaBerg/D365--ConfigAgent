@@ -5,11 +5,15 @@
 			"url": "https://learn.microsoft.com/api/mcp"
 		},
 		"dynamics365": {
-			"url": "https://fment-standard-temp.operations.eu.dynamics.com/mcp",
+			"url": "https://fment-standard.operations.eu.dynamics.com/mcp",
 			"type": "http"
 		},
 		"dynamics365-cmp-sandbox": {
 			"url": "https://fellowmind-cmp.sandbox.operations.eu.dynamics.com/mcp",
+			"type": "http"
+		},
+		"dynamics365-product-source": {
+			"url": "https://fellowmind-edu.sandbox.operations.eu.dynamics.com/mcp",
 			"type": "http"
 		},
 		"ado": {
