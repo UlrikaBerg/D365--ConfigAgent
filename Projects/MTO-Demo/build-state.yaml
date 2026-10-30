@@ -51,5 +51,17 @@ build_state:
         and applicable hierarchy role, then reuse/create shared categories
         idempotently. No hierarchy/category identifier is inferred.
       specification_reference: Output/Reports/MTO-PRD-CAT-001-Implementation-Specification.md
+    - scope_id: MTO-PRD-MASTER-001
+      design_prerequisite_status: RESOLVED_WITH_IMPLEMENTATION_VALIDATION
+      implementation_status: NOT_STARTED
+      execution_authorization: false
+      implementation_validation: >-
+        Read-only Standard/MTO1 collision recheck for exactly C0001, C0003,
+        and D0010 returned no rows in either shared ProductMasters or MTO1
+        ReleasedProductMastersV2. Before any separately authorized master
+        creation, recheck both identities and validate/reuse the LANG, UOM,
+        DIM, COLOR, and CAT prerequisites. No product, prerequisite, variant,
+        release, or conversion is authorized by this design.
+      specification_reference: Output/Reports/MTO-PRD-MASTER-001-Implementation-Specification.md
   manual_review: []
   last_updated:
