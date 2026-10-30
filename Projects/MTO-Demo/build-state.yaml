@@ -12,5 +12,17 @@ build_state:
       implementation_status: NOT_STARTED
       execution_authorization: false
       specification_reference: Output/Reports/MTO-PRD-UOM-001-Implementation-Specification.md
+    - scope_id: MTO-PRD-DIM-001
+      design_prerequisite_status: RESOLVED_WITH_IMPLEMENTATION_VALIDATION
+      implementation_status: NOT_STARTED
+      execution_authorization: false
+      implementation_validation: >-
+        Standard/MTO1 binding verified. Product Dimension Group entity and
+        enabled-dimension flags are not exposed by the bounded target entity
+        search. Immediately before any separately authorized write, verify an
+        existing shared Color-only predefined-variant group and any mandatory
+        dimensions; reuse one suitable group or route incompatibility to manual
+        review. No group identifier is inferred.
+      specification_reference: Output/Reports/MTO-PRD-DIM-001-Implementation-Specification.md
   manual_review: []
   last_updated:
