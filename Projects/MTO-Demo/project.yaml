@@ -214,6 +214,148 @@ output_policy:
     path: Output/Exceptions
     purpose: manual_review_support
 
+approval_policy:
+  enabled: true
+  default_review_mode: DECISIONS_AND_EVIDENCE
+  blank_decision_behavior: UNRESOLVED
+  retain_full_evidence: true
+  partial_approval: true
+  workbook_is_execution_authority: false
+  agent_self_approval: false
+  agent_authorizations:
+    solution-architect:
+      principal_type: AGENT
+      agent_roles: [Solution Architect]
+      identity_registry_reference: .github/approval-pack/agent-identities.json
+      governing_agent_reference: .github/agents/solution-architect.agent.md
+      allowed_action_classes: [ANALYZE, PLAN]
+      allowed_proposal_kinds: [recommendations, approval_pack_proposals]
+      human_approval: false
+      scope_change: false
+      d365_execution: false
+      azure_devops_execution: false
+      build_state_change: false
+      execution_authority: false
+      capability_registry_and_scope_controls_remain_authoritative: true
+  decision_class_authorizations:
+    product_selection: product_selection
+    product_branding: product_branding
+    product_translation: translations
+    product_dimension_translation: localization
+    product_identifier_strategy: identifier_strategy
+    product_unit_localization: unit_localization
+    product_category_strategy: category_mapping
+    prerequisite_scope_proposal: prerequisite_proposals
+    product_conversion_scenario: data_mapping
+  products_proposal_model:
+    reviewer_id: ulrika.bergstrom
+    reviewer_model: SESSION_V1
+    recommender_id: solution-architect
+    decision_classes_by_domain:
+      Products: product_selection
+      Demo Branding: product_branding
+      Names and Translations: product_translation
+      Dimensions and Variants: product_dimension_translation
+      Identifier Strategy: product_identifier_strategy
+      Units and Conversions: product_unit_localization
+      Categories: product_category_strategy
+      Prerequisites: prerequisite_scope_proposal
+    decision_class_overrides:
+      PRD-D0010-CONVERSION: product_conversion_scenario
+      D0010-PL-TARGET-UNIT: product_conversion_scenario
+      D0010-FACTOR-MEANING: product_conversion_scenario
+    classification_timing: proposal_creation_before_READY_FOR_REVIEW
+    unknown_domain_or_class: manual_review_no_READY
+    infer_class_during_normalization: false
+    historical_pilot_versions:
+      pack_id: MTO-DEMO-PRODUCTS-001
+      versions: [1, 2, 3, 4]
+      status: PRE_SESSION_MODEL_UX_PILOTS
+      canonical_normalization_eligible: false
+      preserve_saved_human_choices: true
+      migrate_or_modify: false
+  reviewer_authorizations:
+    ulrika.bergstrom:
+      reviewer_id: ulrika.bergstrom
+      display_name: Ulrika Bergström
+      reviewer_type: HUMAN
+      principal_type: HUMAN
+      decision_classes:
+        - demo_data
+        - product_selection
+        - product_identity
+        - product_branding
+        - translations
+        - localization
+        - unit_localization
+        - identifier_strategy
+        - category_mapping
+        - data_mapping
+        - company_variations
+        - prerequisite_proposals
+      allowed_reviewer_decisions:
+        - APPROVE
+        - APPROVE_WITH_CHANGE
+        - REJECT
+        - DEFER
+        - REQUEST_EVIDENCE
+  reviewer_authority_boundaries:
+    decision_review_only: true
+    execution_authority: false
+    scope_authority: false
+    build_state_authority: false
+    excluded_authorities:
+      - d365_execution_authorization
+      - azure_devops_execution_authorization
+      - destructive_actions
+      - NEVER_EXECUTE_actions
+      - privileged_security_changes
+      - licence_assignment
+      - software_deployment
+      - production_or_background_job_control
+      - imports_or_package_deployment
+      - transaction_execution_prohibited_by_validation_policy
+      - uat_prohibited_by_validation_policy
+    approval_automatically_permits:
+      create_or_change_scope_yaml: false
+      update_build_state_yaml: false
+      create_d365_configuration: false
+      create_master_data: false
+      create_transactions: false
+      update_azure_devops: false
+      bypass_capability_action_registry_controls: false
+    capability_registry_and_validation_policy_remain_authoritative: true
+    identity_selection_is_authentication: false
+    verified_identity_provenance_required_before_normalization: true
+    unknown_or_unauthorized_identity_or_decision_class: deny_normalization
+  session_review:
+    reviewer_model: SESSION_V1
+    identity_selected_once_per_review_session: true
+    repeated_row_reviewer_identity_required: false
+    manual_excel_reviewer_timestamp_required: false
+    normalized_at_assigned_by: successful_normalization_process
+    normalized_at_semantics: normalization_processing_time_not_excel_dropdown_interaction_time
+    previous_decision_reattribution_without_explicit_provenance: prohibited
+    blank_reviewer_decision: UNRESOLVED
+  allowed_reviewer_decisions:
+    - APPROVE
+    - APPROVE_WITH_CHANGE
+    - REJECT
+    - DEFER
+    - REQUEST_EVIDENCE
+  required_reviewer_fields:
+    APPROVE_WITH_CHANGE: [override_value, comment]
+    REJECT: [comment]
+    DEFER: [reason_or_dependency]
+    REQUEST_EVIDENCE: [explicit_evidence_request]
+  paths:
+    approval_pack_root: Output/Approvals
+    approval_pack_products: Output/Approvals/Products
+    approval_decision_output: Output/Approvals/Products
+    approval_evidence: Output/Evidence
+    approval_exceptions: Output/Exceptions
+    approval_reports: Output/Reports
+
 build_phases:
   platform_preparation:
     enabled: true
