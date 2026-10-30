@@ -1,2 +1,473 @@
 scope:
-  items: []
+  items:
+    - scope_id: MTO-PRD-LANG-001
+      title: Product language and translation prerequisites
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: >-
+        Validate target language readiness for sv-SE and en-US before product
+        translation work. Preserve original English source names and descriptions
+        as en-US lineage where available; do not invent missing descriptions.
+      evidence_references:
+        - EV-TGT-LANGUAGES
+        - EV-TGT-TRANSLATIONS
+        - EV-UNAVAILABLE-FULL-READ-TRACES
+      validation_readback: >-
+        Read back language readiness and representative en-US/sv-SE translation
+        records; retain source lineage and exact Unicode. Unavailable source
+        content remains unresolved.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-UOM-001
+      title: Swedish product unit foundations and approved ea to st localization
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies:
+        - MTO-PRD-LANG-001
+      design_intent: >-
+        Establish required product units and implement the approved source ea
+        to proposed Swedish target st localization as distinct source and target
+        values. Confirm unit definitions and mappings during implementation.
+      evidence_references:
+        - EV-SRC-D0010-UOM
+        - EV-UNIT-LOCALIZATION-PROPOSAL
+        - EV-TGT-UOM-CONVERSION
+      validation_readback: >-
+        Read back source ea and target st separately and reconcile unit meaning
+        and target readiness; do not infer a conversion from localization.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-DIM-001
+      title: Product dimension prerequisites
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies:
+        - MTO-PRD-LANG-001
+      design_intent: >-
+        Validate and establish the product dimension prerequisites needed for
+        the approved first-wave product variants. No dimension-group readiness
+        is presumed from reconnaissance.
+      evidence_references:
+        - EV-TGT-DIMENSION-GROUP
+        - EV-TGT-TRANSLATIONS
+      validation_readback: >-
+        Read back the selected product dimension setup and reconcile it to the
+        approved variant design before creating variants.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-COLOR-001
+      title: Required source technical colors and Swedish display translations
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies:
+        - MTO-PRD-LANG-001
+        - MTO-PRD-DIM-001
+      design_intent: >-
+        Establish the required source technical color IDs Black, White, Blue,
+        Green, Purple, and Red, with Swedish display labels Svart, Vit, Blå,
+        Grön, Lila, and Röd respectively. Preserve technical IDs; labels are
+        display translations, not replacements.
+      evidence_references:
+        - EV-SRC-COLOR-PROPOSALS
+        - EV-TGT-COLORS
+        - EV-TGT-LANGUAGES
+      validation_readback: >-
+        Read back each technical color ID and Swedish display label, verify
+        exact Unicode, and reconcile that technical IDs remain unchanged.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-CAT-001
+      title: MTO product-category design for first-wave products
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: >-
+        Design MTO computer-accessory and audio category treatment for the
+        first-wave products. Do not copy source category hierarchies
+        automatically. Resolve exact target category names and ownership during
+        implementation review; no suitable target category was verified.
+      evidence_references:
+        - EV-SRC-CATEGORY-COMPUTER
+        - EV-TGT-CATEGORIES
+      validation_readback: >-
+        Read back the approved MTO category design and product assignments;
+        verify no source hierarchy was copied without explicit authorization.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-MASTER-001
+      title: Shared product masters for C0001, C0003, and D0010
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies:
+        - MTO-PRD-LANG-001
+        - MTO-PRD-UOM-001
+        - MTO-PRD-DIM-001
+        - MTO-PRD-COLOR-001
+        - MTO-PRD-CAT-001
+      products:
+        - C0001
+        - C0003
+        - D0010
+      design_intent: >-
+        Include C0001 keyboard and C0003 mouse as CORE first-wave shared
+        product masters. Include D0010 active speaker with its unit-conversion
+        demo scenario. Preserve source product/master traceability. The
+        Fellowmind Swedish customer-facing identity is design input, not
+        execution authority. Do not copy unrelated Contoso business data.
+      evidence_references:
+        - EV-SRC-PRODUCT-C0001
+        - EV-SRC-PRODUCT-C0003
+        - EV-SRC-PRODUCT-D0010
+        - EV-TGT-COLLISIONS
+      validation_readback: >-
+        Before creation, read back target identifiers and confirm no observed
+        collision still applies; after approved creation, reconcile shared
+        product masters to source lineage and approved design.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-VARIANT-001
+      title: Approved variants for first-wave product masters
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies:
+        - MTO-PRD-MASTER-001
+        - MTO-PRD-DIM-001
+        - MTO-PRD-COLOR-001
+      design_intent: >-
+        Implement only variants confirmed by source lineage and approved
+        product design for C0001, C0003, and D0010. Preserve master-to-variant
+        traceability and technical color IDs. Do not infer missing variant
+        assignments from summary-only evidence.
+      evidence_references:
+        - EV-SRC-PRODUCT-C0001
+        - EV-SRC-PRODUCT-C0003
+        - EV-SRC-PRODUCT-D0010
+        - EV-UNAVAILABLE-FULL-READ-TRACES
+      validation_readback: >-
+        Read back every created variant, its product master, dimensions, and
+        technical color IDs; route unsupported or unreconciled variants to
+        manual review.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-RELEASE-001
+      title: Release approved products to MTO1
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      legal_entity: MTO1
+      dependencies:
+        - MTO-PRD-MASTER-001
+        - MTO-PRD-VARIANT-001
+        - MTO-PRD-CAT-001
+      design_intent: >-
+        Release only the approved C0001, C0003, and D0010 product design to
+        legal entity MTO1 after prerequisites and product records are validated.
+        Scope inclusion alone does not authorize release execution.
+      evidence_references:
+        - EV-TGT-COLLISIONS
+        - EV-TGT-CATEGORIES
+      validation_readback: >-
+        Read back released-product records in MTO1 and reconcile identifiers,
+        product/variant links, dimensions, units, categories, and localization.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-LOCALIZATION-001
+      title: Fellowmind Swedish product identity and en-US preservation
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies:
+        - MTO-PRD-LANG-001
+        - MTO-PRD-MASTER-001
+        - MTO-PRD-RELEASE-001
+      design_intent: >-
+        Apply the approved Fellowmind Swedish customer-facing identity and
+        proposed Swedish names: Fellowmind ergonomiskt tangentbord, Fellowmind
+        bågformad mus, and Fellowmind aktiv högtalare. Preserve original
+        English names and descriptions as en-US source/translation lineage
+        where available. Do not invent Swedish descriptions or missing source
+        content; Swedish descriptions remain deferred until supplied.
+      evidence_references:
+        - EV-SRC-SWEDISH-PROPOSALS
+        - EV-SRC-PRODUCT-C0001
+        - EV-SRC-PRODUCT-C0003
+        - EV-SRC-PRODUCT-D0010
+        - EV-TGT-TRANSLATIONS
+      validation_readback: >-
+        Read back Swedish names and en-US lineage separately, verify exact
+        Unicode, and confirm absent descriptions remain absent rather than
+        fabricated.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-D0010-UOM-CONV-001
+      title: D0010 unit-conversion demo scenario
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies:
+        - MTO-PRD-UOM-001
+        - MTO-PRD-MASTER-001
+        - MTO-PRD-LOCALIZATION-001
+      design_intent: >-
+        Include the approved D0010 unit-conversion demonstration as a separate
+        functional scenario. Preserve source evidence: inventory unit ea,
+        purchase unit ea, sales unit PL, and source PL to ea factor 25. Deliberate
+        target implementation and validation are required; do not mechanically
+        transform the source factor or imply that the source relationship is
+        already a valid target conversion.
+      evidence_references:
+        - EV-SRC-D0010-UOM
+        - EV-UNIT-SOURCE-RELATIONSHIP
+        - EV-UNIT-LOCALIZATION-PROPOSAL
+        - EV-TGT-UOM-CONVERSION
+      validation_readback: >-
+        Read back target units and conversion direction/factor, then reconcile
+        the implemented scenario to the source evidence and approved functional
+        meaning. No conversion transaction is authorized by this scope entry.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-READBACK-001
+      title: Product configuration readback and reconciliation
+      owning_e2e_skill: Design-to-Retire
+      status: IN_SCOPE
+      execution_status: NOT_STARTED
+      dependencies:
+        - MTO-PRD-LANG-001
+        - MTO-PRD-UOM-001
+        - MTO-PRD-DIM-001
+        - MTO-PRD-COLOR-001
+        - MTO-PRD-CAT-001
+        - MTO-PRD-MASTER-001
+        - MTO-PRD-VARIANT-001
+        - MTO-PRD-RELEASE-001
+        - MTO-PRD-LOCALIZATION-001
+        - MTO-PRD-D0010-UOM-CONV-001
+      design_intent: >-
+        Validate and reconcile the approved product design and any separately
+        authorized implementation output. This item grants no execution,
+        transaction, UAT, scope-change, build-state, or Azure DevOps authority.
+      evidence_references:
+        - EV-UNAVAILABLE-FULL-READ-TRACES
+      validation_readback: >-
+        Perform configuration readback and reconciliation required by the
+        project validation policy; capture evidence and route mismatches or
+        unavailable evidence to manual review.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-DEFER-D0013
+      title: Defer D0013 from the first product wave
+      owning_e2e_skill: Design-to-Retire
+      status: FUTURE
+      execution_status: DEFERRED
+      dependencies: []
+      design_intent: D0013 remains outside the approved first wave pending fuller source inspection and category evidence.
+      validation_readback: Not applicable until a later human scope decision.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-DEFER-4401
+      title: Defer product 4401 from the first product wave
+      owning_e2e_skill: Design-to-Retire
+      status: FUTURE
+      execution_status: DEFERRED
+      dependencies: []
+      design_intent: Product 4401 is excluded from this first wave.
+      validation_readback: Not applicable until a later human scope decision.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-DEFER-4402
+      title: Defer product 4402 from the first product wave
+      owning_e2e_skill: Design-to-Retire
+      status: FUTURE
+      execution_status: DEFERRED
+      dependencies: []
+      design_intent: Product 4402 is excluded from this first wave.
+      validation_readback: Not applicable until a later human scope decision.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-DEFER-4403
+      title: Defer product 4403 from the first product wave
+      owning_e2e_skill: Design-to-Retire
+      status: FUTURE
+      execution_status: DEFERRED
+      dependencies: []
+      design_intent: Product 4403 is excluded from this first wave.
+      validation_readback: Not applicable until a later human scope decision.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-DEFER-D0004
+      title: Defer D0004 from the first product wave
+      owning_e2e_skill: Design-to-Retire
+      status: FUTURE
+      execution_status: DEFERRED
+      dependencies: []
+      design_intent: Product D0004 is excluded from this first wave.
+      validation_readback: Not applicable until a later human scope decision.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-DEFER-D0005
+      title: Defer D0005 from the first product wave
+      owning_e2e_skill: Design-to-Retire
+      status: FUTURE
+      execution_status: DEFERRED
+      dependencies: []
+      design_intent: Product D0005 is excluded from this first wave.
+      validation_readback: Not applicable until a later human scope decision.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-DEFER-D0006
+      title: Defer D0006 from the first product wave
+      owning_e2e_skill: Design-to-Retire
+      status: FUTURE
+      execution_status: DEFERRED
+      dependencies: []
+      design_intent: Product D0006 is excluded from this first wave.
+      validation_readback: Not applicable until a later human scope decision.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-CUSTOMERS
+      title: Customers
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Explicitly excluded from the MTO Products first wave.
+      validation_readback: No configuration or data creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-VENDORS
+      title: Vendors
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Explicitly excluded from the MTO Products first wave.
+      validation_readback: No configuration or data creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-PRICES
+      title: Prices and trade agreements
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Prices and trade agreements are explicitly excluded from the MTO Products first wave.
+      validation_readback: No configuration or data creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-INVENTORY-BALANCES
+      title: Inventory balances
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Inventory balances are explicitly excluded from the MTO Products first wave.
+      validation_readback: No data creation or transactions; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-HISTORICAL-OPEN-TRANSACTIONS
+      title: Historical and open transactions
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Historical and open transactions are explicitly excluded from the MTO Products first wave.
+      validation_readback: No transaction execution; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-SALES-ORDERS
+      title: Sales orders
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Sales orders are explicitly excluded from the MTO Products first wave.
+      validation_readback: No order creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-PURCHASE-ORDERS
+      title: Purchase orders
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Purchase orders are explicitly excluded from the MTO Products first wave.
+      validation_readback: No order creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-JOURNALS
+      title: Journals
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Journals are explicitly excluded from the MTO Products first wave.
+      validation_readback: No journal creation or posting; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-BANK-CASH
+      title: Bank and cash data
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Bank and cash data are explicitly excluded from the MTO Products first wave.
+      validation_readback: No data access or creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-TAX-REGISTRATIONS
+      title: Tax registrations
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Tax registrations are explicitly excluded from the MTO Products first wave.
+      validation_readback: No configuration or data access; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-WORKERS
+      title: Workers
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Workers are explicitly excluded from the MTO Products first wave.
+      validation_readback: No worker data access or creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-PROJECTS
+      title: Projects
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Project data is explicitly excluded from the MTO Products first wave.
+      validation_readback: No project configuration or transactions; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-SERVICE
+      title: Service data
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Service data is explicitly excluded from the MTO Products first wave.
+      validation_readback: No service data access or creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
+
+    - scope_id: MTO-PRD-OUT-RENTAL
+      title: Rental data
+      owning_e2e_skill: Design-to-Retire
+      status: OUT_OF_SCOPE
+      execution_status: NOT_STARTED
+      dependencies: []
+      design_intent: Rental data is explicitly excluded from the MTO Products first wave.
+      validation_readback: No rental data access or creation; verify exclusion if scope is reconciled.
+      execution_authorization: false
