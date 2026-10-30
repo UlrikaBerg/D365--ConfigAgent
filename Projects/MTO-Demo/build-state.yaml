@@ -1,6 +1,11 @@
 build_state:
   project_id: MTO-Demo
   current_phase: NOT_STARTED
-  items: []
+  items:
+    - scope_id: MTO-PRD-LANG-001
+      design_prerequisite_status: RESOLVED
+      implementation_status: NOT_STARTED
+      execution_authorization: false
+      specification_reference: Output/Reports/MTO-PRD-LANG-001-Implementation-Specification.md
   manual_review: []
   last_updated:
