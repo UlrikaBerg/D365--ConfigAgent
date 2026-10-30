@@ -39,5 +39,17 @@ build_state:
         route the translation mechanism to manual review. Preserve technical
         source IDs and do not duplicate IDs per product.
       specification_reference: Output/Reports/MTO-PRD-COLOR-001-Implementation-Specification.md
+    - scope_id: MTO-PRD-CAT-001
+      design_prerequisite_status: RESOLVED_WITH_IMPLEMENTATION_VALIDATION
+      implementation_status: NOT_STARTED
+      execution_authorization: false
+      implementation_validation: >-
+        Bounded Standard/MTO1 reads found no suitable computer-accessory or
+        audio/speaker categories; Procurement matches are hire, leasing, or
+        repair services and are excluded. Before any separately authorized
+        write, verify the proposed reusable Swedish hierarchy/category design
+        and applicable hierarchy role, then reuse/create shared categories
+        idempotently. No hierarchy/category identifier is inferred.
+      specification_reference: Output/Reports/MTO-PRD-CAT-001-Implementation-Specification.md
   manual_review: []
   last_updated:
