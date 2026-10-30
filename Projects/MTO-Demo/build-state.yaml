@@ -24,5 +24,20 @@ build_state:
         dimensions; reuse one suitable group or route incompatibility to manual
         review. No group identifier is inferred.
       specification_reference: Output/Reports/MTO-PRD-DIM-001-Implementation-Specification.md
+    - scope_id: MTO-PRD-COLOR-001
+      design_prerequisite_status: RESOLVED_WITH_IMPLEMENTATION_VALIDATION
+      implementation_status: NOT_STARTED
+      execution_authorization: false
+      implementation_validation: >-
+        Standard/MTO1 bounded queries returned no rows for the six approved
+        technical color IDs in ProductColors/ProductColorV2, group-line
+        membership, ProductColorGroupLineTranslations, or
+        ProductMasterColorTranslations. No shared color group was verified.
+        Immediately before any separately authorized write, verify/reuse a
+        suitable shared group and the approved language ID; use group-line
+        translations only if the shared group serves all three masters, else
+        route the translation mechanism to manual review. Preserve technical
+        source IDs and do not duplicate IDs per product.
+      specification_reference: Output/Reports/MTO-PRD-COLOR-001-Implementation-Specification.md
   manual_review: []
   last_updated:
