@@ -1,0 +1,26 @@
+schema_version: 1
+schema_name: worker_result
+classifications:
+  - BASELINE ACCEPTABLE
+  - SCENARIO NOT INSTANTIATED
+  - CLEAR CONFIGURATION GAP
+  - FINANSTANT DECISION REQUIRED
+  - EVIDENCE / INTERFACE GAP — BLOCKING
+  - EVIDENCE / INTERFACE GAP — NON-BLOCKING
+  - AUTOMATION NOT ECONOMIC
+lifecycle_states: [QUEUED, RUNNING, WAITING_FOR_DEPENDENCY, WAITING_FOR_FINANSTANT, READY_FOR_EXECUTION, EXECUTING, VALIDATING, COMPLETE, PARKED, FAILED, CANCELLED]
+root:
+  type: object
+  required: [worker_id, capability, lifecycle_status, classification, summary, evidence_references, dependency_status, decisions, metrics, checkpoint_reference, timestamp]
+  properties:
+    worker_id: {type: string, min_length: 1}
+    capability: {type: string, min_length: 1}
+    lifecycle_status: {type: string, enum: [QUEUED, RUNNING, WAITING_FOR_DEPENDENCY, WAITING_FOR_FINANSTANT, READY_FOR_EXECUTION, EXECUTING, VALIDATING, COMPLETE, PARKED, FAILED, CANCELLED]}
+    classification: {type: string, enum: [BASELINE ACCEPTABLE, SCENARIO NOT INSTANTIATED, CLEAR CONFIGURATION GAP, FINANSTANT DECISION REQUIRED, EVIDENCE / INTERFACE GAP — BLOCKING, EVIDENCE / INTERFACE GAP — NON-BLOCKING, AUTOMATION NOT ECONOMIC]}
+    summary: {type: string}
+    evidence_references: {type: array}
+    dependency_status: {type: object}
+    decisions: {type: array}
+    metrics: {type: object}
+    checkpoint_reference: {type: string}
+    timestamp: {type: string}

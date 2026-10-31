@@ -1,0 +1,13 @@
+schema_version: 1
+schema_name: decision_queue
+statuses: [OPEN, ANSWERED, DEFERRED, SUPERSEDED]
+root:
+  type: object
+  required: [schema_version, mission_id, checkpoint_id, max_per_checkpoint, items, deferred_ids]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    mission_id: {type: string}
+    checkpoint_id: {type: string}
+    max_per_checkpoint: {type: integer, minimum: 1, maximum: 5}
+    items: {type: array, items: {type: object, required: [decision_id, capability, question, affected_worker_ids, affected_record_count, evidence_references, recommendation, consequence, status, priority], properties: {decision_id: {type: string}, capability: {type: string}, question: {type: string}, affected_worker_ids: {type: array}, affected_record_count: {type: integer, minimum: 0}, evidence_references: {type: array}, recommendation: {type: [string, 'null']}, consequence: {type: string}, status: {type: string, enum: [OPEN, ANSWERED, DEFERRED, SUPERSEDED]}, priority: {type: integer}, human_resolution: {type: object, required: [response, recorded_by, identity_provenance, recorded_at]}}}}
+    deferred_ids: {type: array}

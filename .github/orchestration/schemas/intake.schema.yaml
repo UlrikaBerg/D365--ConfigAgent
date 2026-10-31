@@ -1,0 +1,14 @@
+schema_version: 1
+schema_name: intake
+root:
+  type: object
+  required: [selected_missions, free_text, answers]
+  properties:
+    selected_missions:
+      type: array
+      min_items: 1
+      items:
+        type: string
+        enum: [configure_environment, azure_devops, demo_data, company_copy, compare_environments, something_else, resume]
+    free_text: {type: [string, 'null']}
+    answers: {type: object}

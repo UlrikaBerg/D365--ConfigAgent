@@ -1,0 +1,51 @@
+fixture_id: mto-demo-phase1-migration
+fixture_only: true
+project_id: MTO-Demo
+scope:
+  authority: direct_finanstant_decision
+  discovery_file: null
+  bpc_reference: Projects/MTO-Demo/bpc-reference.yaml
+  gl_deliverables: {total: 70, in_scope: 66, later: 4}
+  mto_classification_counts: {FOUNDATION: 20, CAPABILITY: 34, CROSS-CUTTING: 16}
+  ado_control_fields:
+    scope: Custom.MTOScope
+    classification: Custom.MTOClassification
+    design: Custom.MTODesignStatus
+    configuration: Custom.MTOConfigurationStatus
+    validation: Custom.MTOValidationStatus
+  ado_status_snapshot:
+    source: GL-004 historical ADO batch readback summary
+    freshness: HISTORICAL_NOT_REVERIFIED
+    observed_values: {design: UNCLEAR, configuration: UNCLEAR, validation: UNCLEAR}
+    note: Do not substitute GL-008B recommendations for persisted ADO values.
+  do_not_reopen_gl: true
+block_a:
+  assessable_items_validated: 6
+  d365_configuration_changes_required: 0
+  non_blocking_evidence_gaps: [5464, 5471]
+remaining_general_ledger:
+  assessed_items: 58
+  baseline_acceptable: 6
+  scenario_not_instantiated: 46
+  clear_configuration_gap: 0
+  finanstant_decision_records: 5
+  non_blocking_evidence_gaps: 1
+  blocking_evidence_gaps: 0
+  parked_capability_question: fiscal_books_local_fiscal_integration
+rules:
+  optional_scenario_without_approved_use: SCENARIO NOT INSTANTIATED
+  unreadable_form_without_proven_required_setting: NON-BLOCKING
+  cmp_is_golden_copy: false
+  no_live_import: true
+connector_fixture:
+  connector_id: target
+  declared:
+    server_identity: dynamics365
+    environment_url: https://fment-standard.operations.eu.dynamics.com/
+    environment_role: TARGET
+    legal_entities: [MTO1]
+  observed:
+    server_identity: dynamics365
+    environment_url: https://fment-standard.operations.eu.dynamics.com/
+    environment_role: TARGET
+    legal_entities: [MTO1]

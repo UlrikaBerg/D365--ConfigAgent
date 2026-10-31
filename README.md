@@ -66,3 +66,23 @@ These agents validate readiness and implement the configuration plan based on th
 - Always verify legal entity context before any configuration activity.
 - Use `Output/` as the active destination for generated deliverables.
 - Data import execution remains manual outside agent automation; agents prepare configuration and data-load readiness.
+
+## 5. Phase 1 mission orchestrator (local/read-only MVP)
+
+The repository includes a CLI for guided intake, validated mission persistence, local worker scheduling, resume, and a capability-level cockpit. It does not call live MCP or Azure DevOps services and cannot write D365 configuration.
+
+From the repository root:
+
+- `python -m mto_orchestrator new` — guided mission intake and draft persistence
+- `python -m mto_orchestrator validate <mission-id>` — schema and readiness validation
+- `python -m mto_orchestrator run <mission-id>` — local read-only worker lanes only
+- `python -m mto_orchestrator cockpit <mission-id>` — render cockpit
+- `python -m mto_orchestrator list` — list saved local missions
+- `python -m mto_orchestrator resume <mission-id>` — resume unfinished workers
+- `python -m mto_orchestrator pause <mission-id>` — preserve state for later resume
+- `python -m mto_orchestrator cancel <mission-id>` — cancel queued work and preserve completed evidence
+- `python -m mto_orchestrator resolve-decision <mission-id> <decision-id> --status answered --response "..." --recorded-by "..."` — record a local read-only decision response; not an authenticated execution approval
+- `python -m mto_orchestrator demo` — run the MTO migration-summary fixture demonstration; no live system access
+- `python -m mto_orchestrator demo-efficiency` — demonstrate the `AUTOMATION NOT ECONOMIC` stop using a local fixture
+
+Local mission and demonstration state is stored under the ignored `.orchestrator/` directory. See `.github/orchestration/ORCHESTRATOR_CONTRACT.md`. Phase 1 connector checks are stubs and are explicitly fixture-only; they do not prove live environment identity or authorize execution.

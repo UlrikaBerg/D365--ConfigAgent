@@ -1,0 +1,20 @@
+schema_version: 1
+schema_name: cockpit
+root:
+  type: object
+  required: [schema_version, mission_id, mission_name, mission_status, overall_progress, workers, classifications, decisions, warnings, drill_down]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    mission_id: {type: string}
+    mission_name: {type: string}
+    mission_status: {type: string}
+    overall_progress: {type: object, required: [complete, total, percent]}
+    workers: {type: object, required: [running, waiting, completed, parked, failed, cancelled]}
+    classifications: {type: object, required: [baseline_acceptable, scenario_not_instantiated, configuration_gaps, blocking_evidence_gaps, non_blocking_evidence_gaps, automation_not_economic]}
+    safe_changes_ready: {type: array}
+    executing_changes: {type: array}
+    validation_outcomes: {type: array}
+    technical_blockers: {type: array}
+    decisions: {type: array}
+    warnings: {type: array}
+    drill_down: {type: array}

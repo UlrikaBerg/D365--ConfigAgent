@@ -1,0 +1,109 @@
+schema_version: 1
+schema_name: mission
+root:
+  type: object
+  required: [schema_version, mission, connectors, azure_devops, scope, unresolved_values, files_and_folders, legal_entities, data_policy, decision_authority, permitted_actions, required_approvals, operating_rules, parallel_execution, human_decision_budget, efficiency, resume]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    mission:
+      type: object
+      required: [mission_id, name, project_id, selected_missions, outcomes, status, created_at]
+      properties:
+        mission_id: {type: string, min_length: 1}
+        name: {type: string, min_length: 1}
+        project_id: {type: string, min_length: 1}
+        selected_missions: {type: array, min_items: 1, items: {type: string}}
+        outcomes: {type: array, items: {type: string}}
+        status: {type: string, enum: [DRAFT, ACTIVE, PAUSED, COMPLETE, FAILED, CANCELLED]}
+        created_at: {type: string, min_length: 1}
+        created_by: {type: [string, 'null']}
+        requested_target_boundary: {type: [string, 'null'], enum: [READ_ONLY, REQUEST_WRITE_AUTHORIZATION, UNRESOLVED, null]}
+    connectors:
+      type: array
+      items:
+        type: object
+        required: [connector_id, server_identity, environment_url, environment_role, legal_entities, read_capability, write_capability, verification]
+        properties:
+          connector_id: {type: string, min_length: 1}
+          server_identity: {type: [string, 'null']}
+          environment_url: {type: [string, 'null']}
+          environment_role: {type: string, enum: [SOURCE, REFERENCE, TARGET]}
+          legal_entities: {type: array, items: {type: string}}
+          read_only_required: {type: [boolean, 'null']}
+          read_capability: {type: object, required: [declared, verified], properties: {declared: {type: boolean}, verified: {type: boolean}}}
+          write_capability: {type: object, required: [declared, verified], properties: {declared: {type: boolean}, verified: {type: boolean}}}
+          verification: {type: object, required: [status, evidence], properties: {status: {type: string, enum: [NOT_VERIFIED, VERIFIED, FAILED, STALE]}, evidence: {type: array}, verified_at: {type: [string, 'null']}, configuration_fingerprint: {type: [string, 'null']}, mode: {type: [string, 'null'], enum: [LIVE, FIXTURE, null]}}}
+    azure_devops:
+      type: object
+      required: [enabled, organization, organization_url, project, area_paths, permitted_actions, process_customization]
+      properties:
+        enabled: {type: boolean}
+        organization: {type: [string, 'null']}
+        organization_url: {type: [string, 'null']}
+        project: {type: [string, 'null']}
+        area_paths: {type: array}
+        bpc_reference: {type: [string, 'null']}
+        deliverable_sources: {type: array}
+        permitted_actions: {type: array}
+        process_customization: {type: object, required: [selected, permission_preflight], properties: {selected: {type: [boolean, 'null']}, permission_preflight: {type: string, enum: [NOT_REQUIRED, PENDING, PASSED, FAILED]}}}
+    scope:
+      type: object
+      required: [authority, sources, unresolved_scope, approval_status]
+      properties:
+        authority: {type: string, enum: [HUMAN]}
+        sources: {type: array}
+        direct_finanstant_decisions: {type: array}
+        unresolved_scope: {type: string, enum: [MANUAL_REVIEW, RESOLVED]}
+        approval_status: {type: string, enum: [UNRESOLVED, APPROVED]}
+      unresolved_values: {type: array, items: {type: string}}
+    files_and_folders: {type: array}
+    legal_entities:
+      type: object
+      required: [target, source]
+      properties: {target: {type: array, items: {type: string}}, source: {type: array, items: {type: string}}}
+    data_policy:
+      type: object
+      required: [copy_mode, recipes, included_domains, excluded_domains, transactions_allowed]
+      properties:
+        copy_mode: {type: string, enum: [AS_IS, STRUCTURE_ONLY, SELECTED, TRANSFORM, LOCALIZE, ANONYMIZE, SWEDISHIFY, SYNTHETIC, NONE]}
+        recipes: {type: array}
+        included_domains: {type: array}
+        excluded_domains: {type: array}
+        transactions_allowed: {type: boolean}
+    decision_authority:
+      type: object
+      required: [agent_may_derive, agent_may_recommend, human_approval_required, destructive_change, collision_policy]
+      properties:
+        agent_may_derive: {type: array}
+        agent_may_recommend: {type: array}
+        human_approval_required: {type: array}
+        destructive_change: {type: string, enum: [PROHIBITED, EXPLICIT_APPROVAL]}
+        collision_policy: {type: string, enum: [SKIP_IDENTICAL, STOP_ON_CONFLICT, APPROVED_REPLACE_ONLY]}
+    permitted_actions: {type: array}
+    required_approvals: {type: array}
+    operating_rules: {type: object, required: [optional_setup_without_scenario, unreadable_form_without_required_setting, source_is_golden_copy, write_call_is_completion]}
+    parallel_execution:
+      type: object
+      required: [enabled, max_workers, concurrency_groups, max_retries]
+      properties:
+        enabled: {type: boolean}
+        max_workers: {type: integer, minimum: 1}
+        concurrency_groups: {type: array}
+        max_retries: {type: integer, minimum: 0}
+    human_decision_budget:
+      type: object
+      required: [max_per_checkpoint, aggregate_by_capability]
+      properties:
+        max_per_checkpoint: {type: integer, minimum: 1, maximum: 5}
+        aggregate_by_capability: {type: boolean}
+    efficiency:
+      type: object
+      required: [manual_effort_estimate, automated_effort_estimate, human_intervention_estimate, materiality_threshold, stop_result]
+    resume:
+      type: object
+      required: [state_uri, last_checkpoint, state_version, resumable]
+      properties:
+        state_uri: {type: string, min_length: 1}
+        last_checkpoint: {type: [string, 'null']}
+        state_version: {type: integer, minimum: 1}
+        resumable: {type: boolean}

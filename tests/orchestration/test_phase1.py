@@ -1,0 +1,513 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+import tempfile
+import threading
+import time
+import unittest
+
+from mto_orchestrator.cockpit import build_cockpit, render_markdown
+from mto_orchestrator.cli import _set_mission_state
+from mto_orchestrator.decisions import aggregate_decisions, record_decision
+from mto_orchestrator.efficiency import evaluate_efficiency
+from mto_orchestrator.identity import FixtureConnectorVerifier, can_move_between, record_verification
+from mto_orchestrator.intake import collect_intake, conditional_questions, parse_selection
+from mto_orchestrator.manifest import manifest_from_intake, validate_mission_readiness
+from mto_orchestrator.scheduler import run_mission, validate_graph
+from mto_orchestrator.schema import SchemaValidationError, validate_document
+from mto_orchestrator.store import MissionStore, initial_state
+from mto_orchestrator.workers import read_mto_fixture
+
+
+NOW = datetime.now(timezone.utc).isoformat()
+
+
+def sample_manifest(mission_id="TEST-MISSION"):
+    return {
+        "schema_version": 1,
+        "mission": {"mission_id": mission_id, "name": "Test mission", "project_id": "TEST",
+                    "selected_missions": ["compare_environments"], "outcomes": ["Assess fixture"],
+                    "status": "DRAFT", "created_at": NOW, "created_by": None,
+                    "requested_target_boundary": "READ_ONLY"},
+        "connectors": [{"connector_id": "target", "server_identity": "stub-target",
+                         "environment_url": "https://target.example.invalid", "environment_role": "TARGET",
+                         "legal_entities": ["T001"], "read_capability": {"declared": True, "verified": False},
+                         "write_capability": {"declared": False, "verified": False},
+                         "verification": {"status": "NOT_VERIFIED", "evidence": [], "verified_at": None,
+                                          "configuration_fingerprint": None}}],
+        "azure_devops": {"enabled": False, "organization": None, "organization_url": None,
+                         "project": None, "area_paths": [], "bpc_reference": None,
+                         "deliverable_sources": [], "permitted_actions": [],
+                         "process_customization": {"selected": False, "permission_preflight": "NOT_REQUIRED"}},
+        "scope": {"authority": "HUMAN", "sources": [{"type": "approved design", "reference": "fixture", "precedence": 1}],
+                  "direct_finanstant_decisions": [], "unresolved_scope": "RESOLVED", "approval_status": "APPROVED"},
+        "unresolved_values": [],
+        "files_and_folders": [], "legal_entities": {"target": ["T001"], "source": []},
+        "data_policy": {"copy_mode": "NONE", "recipes": [], "included_domains": [],
+                        "excluded_domains": ["transactions"], "transactions_allowed": False},
+        "decision_authority": {"agent_may_derive": [], "agent_may_recommend": [],
+                                "human_approval_required": ["material design"],
+                                "destructive_change": "PROHIBITED", "collision_policy": "STOP_ON_CONFLICT"},
+        "permitted_actions": [], "required_approvals": [],
+        "operating_rules": {"optional_setup_without_scenario": "SCENARIO NOT INSTANTIATED",
+                            "unreadable_form_without_required_setting": "NON-BLOCKING",
+                            "source_is_golden_copy": False, "write_call_is_completion": False},
+        "parallel_execution": {"enabled": True, "max_workers": 3,
+                               "concurrency_groups": ["read_only_parallel"], "max_retries": 1},
+        "human_decision_budget": {"max_per_checkpoint": 5, "aggregate_by_capability": True},
+        "efficiency": {"manual_effort_estimate": {"value": 4, "unit": "hours", "confidence": "TEST"},
+                       "automated_effort_estimate": {"value": 1, "unit": "hours", "confidence": "TEST"},
+                       "human_intervention_estimate": {"value": 1, "unit": "hours", "confidence": "TEST"},
+                       "materiality_threshold": 1.0, "stop_result": "AUTOMATION NOT ECONOMIC"},
+        "resume": {"state_uri": f"missions/{mission_id}/state.yaml", "last_checkpoint": None,
+                   "state_version": 1, "resumable": True},
+    }
+
+
+def worker(worker_id, dependencies=None, **extra):
+    spec = {"worker_id": worker_id, "worker_type": "test_worker", "capability": worker_id,
+            "mode": "READ_ONLY", "dependencies": dependencies or [], "connector_requirements": [],
+            "permitted_actions": ["fixture.read"], "stop_conditions": [],
+            "output_contract": "worker-result.schema.yaml", "fixture_only": True,
+            "estimated_manual_effort": 10.0, "estimated_automated_effort": 1.0,
+            "estimated_human_effort": 1.0, "materiality_threshold": 1.0}
+    spec.update(extra)
+    return spec
+
+
+def result_for(spec, classification="BASELINE ACCEPTABLE", decisions=None):
+    stamp = datetime.now(timezone.utc).isoformat()
+    return {"schema_version": 1, "worker_id": spec["worker_id"], "capability": spec["capability"],
+            "lifecycle_status": "COMPLETE", "classification": classification,
+            "summary": "Fixture assessment complete.", "evidence_references": ["fixture:test"],
+            "dependency_status": {"ready": True, "dependencies": spec.get("dependencies", [])},
+            "decisions": decisions or [], "metrics": {"started_at": stamp, "finished_at": stamp,
+            "runtime_seconds": 0.001, "records_processed": 1, "actions_performed": 0,
+            "retry_count": 0, "evidence_count": 1}, "checkpoint_reference": "test:checkpoint",
+            "timestamp": stamp}
+
+
+class IntakeTests(unittest.TestCase):
+    def test_multi_select_and_all_above(self):
+        self.assertEqual(parse_selection("2,5"), ["azure_devops", "compare_environments"])
+        self.assertEqual(len(parse_selection("6")), 5)
+        with self.assertRaises(ValueError):
+            parse_selection("8,2")
+        with self.assertRaises(ValueError):
+            parse_selection("6,8")
+
+    def test_irrelevant_branches_are_skipped(self):
+        ado_questions = conditional_questions(["compare_environments"], {"source_needed": "no"})
+        keys = {item.key for item in ado_questions}
+        self.assertFalse(any(key.startswith("ado_") or key == "process_customization" for key in keys))
+        self.assertFalse(any(key.startswith("source_environment") or key == "source_type" for key in keys))
+        customization = conditional_questions(["azure_devops"], {"process_customization": "no"},
+                                               {"project_id": "P", "azure_devops": {"organization": "O", "project": "P"}})
+        self.assertNotIn("ado_permission_preflight", {item.key for item in customization})
+
+    def test_intake_schema_rejects_empty_selection(self):
+        with self.assertRaises(SchemaValidationError):
+            validate_document("intake", {"selected_missions": [], "free_text": None, "answers": {}})
+
+    def test_guided_intake_skips_unselected_branches_and_persists_manifest(self):
+        answers = iter(["5", "partial", "read_only", "none", "no",
+                        "approved design", "fixture-design", "approved",
+                        "low-risk classifications", "bounded read-only suggestions",
+                        "scope and material design", "prohibited", "stop_on_conflict",
+                        "2", "0.5", "0.5", "UNRESOLVED"])
+        prompts = []
+        display = []
+        context = {"project_id": "TEST", "azure_devops": {}, "connectors": [{
+            "connector_id": "target", "server_identity": "stub-target",
+            "environment_url": "https://target.example.invalid", "environment_role": "TARGET",
+            "legal_entities": ["T001"], "read_capability": {"declared": True, "verified": False},
+            "write_capability": {"declared": False, "verified": False},
+            "verification": {"status": "NOT_VERIFIED", "evidence": [], "verified_at": None,
+                             "configuration_fingerprint": None},
+        }]}
+        intake = collect_intake(lambda prompt: (prompts.append(prompt), next(answers))[1],
+                                display.append, context)
+        self.assertEqual(display[0], "Hi! In which areas can I help you?")
+        self.assertFalse(any("Azure DevOps organization URL" in prompt for prompt in prompts))
+        self.assertFalse(any("Source/reference environment URL" in prompt for prompt in prompts))
+        self.assertEqual(intake["selected_missions"], ["compare_environments"])
+        manifest = manifest_from_intake(intake, context)
+        self.assertEqual(manifest["mission"]["project_id"], "TEST")
+        self.assertEqual(manifest["scope"]["approval_status"], "APPROVED")
+        self.assertEqual(manifest["mission"]["requested_target_boundary"], "READ_ONLY")
+
+
+class ManifestAndIdentityTests(unittest.TestCase):
+    def test_manifest_persistence_and_schema_validation(self):
+        manifest = sample_manifest()
+        with tempfile.TemporaryDirectory() as temp:
+            store = MissionStore(Path(temp) / "missions")
+            path = store.save_mission(manifest)
+            self.assertTrue(path.is_file())
+            loaded = store.load_mission("TEST-MISSION")
+            self.assertEqual(loaded["mission"]["project_id"], "TEST")
+        invalid = sample_manifest()
+        del invalid["scope"]
+        with self.assertRaises(SchemaValidationError):
+            validate_document("mission", invalid)
+
+    def test_manifest_rejects_credential_bearing_environment_url(self):
+        intake = {"selected_missions": ["compare_environments"], "free_text": None,
+                  "answers": {"project_id": "TEST", "target_environment_url": "https://user:secret@target.invalid",
+                              "target_server_identity": "target", "target_legal_entities": "T001",
+                              "target_state": "partial", "target_access_request": "read_only",
+                              "approval_requirements": "none", "source_needed": "no",
+                              "scope_sources": "approved design", "scope_reference": "design.yaml",
+                              "scope_approval": "approved", "agent_may_derive": "baseline checks",
+                              "agent_may_recommend": "read-only findings", "human_approval_required": "design",
+                              "destructive_policy": "prohibited", "collision_policy": "stop_on_conflict",
+                              "manual_effort": "2", "automated_effort": "1", "human_effort": "0.5",
+                              "efficiency_threshold": "UNRESOLVED"}}
+        with self.assertRaisesRegex(ValueError, "must not embed credentials"):
+            manifest_from_intake(intake)
+
+    def test_manifest_rejects_inline_token_in_user_text(self):
+        intake = {"selected_missions": ["something_else"],
+                  "free_text": "Configure this, bearer=abc123", "answers": {"project_id": "TEST"}}
+        with self.assertRaisesRegex(ValueError, "credential"):
+            manifest_from_intake(intake)
+
+    def test_store_rejects_secret_key_before_persistence(self):
+        manifest = sample_manifest()
+        manifest["mission"]["api_token"] = "do-not-store"
+        with tempfile.TemporaryDirectory() as temp:
+            store = MissionStore(Path(temp) / "missions")
+            with self.assertRaisesRegex(ValueError, "secret-bearing fields"):
+                store.save_mission(manifest)
+            self.assertFalse(store.mission_path("TEST-MISSION").exists())
+
+    def test_unresolved_project_and_scope_fail_readiness(self):
+        manifest = sample_manifest()
+        manifest["mission"]["project_id"] = "UNRESOLVED"
+        manifest["scope"]["unresolved_scope"] = "MANUAL_REVIEW"
+        manifest["scope"]["approval_status"] = "UNRESOLVED"
+        issues = validate_mission_readiness(manifest)
+        self.assertTrue(any("project_id" in item for item in issues))
+        self.assertTrue(any("scope" in item for item in issues))
+        with tempfile.TemporaryDirectory() as temp:
+            store = MissionStore(Path(temp) / "missions")
+            store.save_mission(manifest)
+            store.save_state(initial_state(manifest, [worker("one")]))
+            manifest["mission"]["project_id"] = "TEST"
+            store.save_mission(manifest)
+            with self.assertRaisesRegex(ValueError, "scope authority"):
+                run_mission(store, "TEST-MISSION", fixture={})
+
+    def test_stub_verifier_detects_identity_mismatch(self):
+        declared = {"server_identity": "server-a", "environment_url": "https://a.invalid",
+                    "environment_role": "TARGET", "legal_entities": ["A001"]}
+        normalized = {**declared, "environment_url": "https://A.invalid/"}
+        self.assertEqual(FixtureConnectorVerifier().verify(declared, normalized)["status"], "VERIFIED")
+        observed = {**declared, "environment_url": "https://b.invalid"}
+        result = FixtureConnectorVerifier().verify(declared, observed)
+        self.assertEqual(result["status"], "FAILED")
+        self.assertTrue(result["fixture_only"])
+
+    def test_connector_verification_is_recorded_but_fixture_does_not_authorize_reads_or_writes(self):
+        manifest = sample_manifest()
+        connector = manifest["connectors"][0]
+        observed = {key: connector[key] for key in ("server_identity", "environment_url", "environment_role", "legal_entities")}
+        result = record_verification(manifest, "target", observed, FixtureConnectorVerifier())
+        self.assertEqual(result["status"], "VERIFIED")
+        self.assertEqual(connector["verification"]["mode"], "FIXTURE")
+        self.assertFalse(connector["read_capability"]["verified"])
+        self.assertFalse(connector["write_capability"]["verified"])
+
+    def test_unverified_or_fixture_identity_blocks_cross_environment_movement(self):
+        source = {"environment_role": "SOURCE", "legal_entities": ["S001"],
+                  "verification": {"status": "NOT_VERIFIED"}}
+        target = {"environment_role": "TARGET", "legal_entities": ["T001"],
+                  "verification": {"status": "VERIFIED", "mode": "FIXTURE"}}
+        allowed, reason = can_move_between(source, target)
+        self.assertFalse(allowed)
+        self.assertIn("source", reason)
+        source["verification"] = {"status": "VERIFIED", "mode": "FIXTURE"}
+        allowed, reason = can_move_between(source, target)
+        self.assertFalse(allowed)
+        self.assertIn("fixture-only", reason)
+
+
+class SchedulerTests(unittest.TestCase):
+    def _prepare(self, root, specs):
+        store = MissionStore(Path(root) / "missions")
+        manifest = sample_manifest()
+        store.save_mission(manifest)
+        store.save_state(initial_state(manifest, specs))
+        return store
+
+    def test_independent_workers_run_concurrently(self):
+        specs = [worker("one"), worker("two")]
+        store = self._prepare(tempfile.mkdtemp(), specs)
+        barrier = threading.Barrier(2)
+        lock = threading.Lock()
+        active = 0
+        max_active = 0
+
+        def handler(spec, mission, fixture):
+            nonlocal active, max_active
+            with lock:
+                active += 1
+                max_active = max(max_active, active)
+            barrier.wait(timeout=3)
+            time.sleep(0.01)
+            with lock:
+                active -= 1
+            return result_for(spec)
+
+        state = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=specs,
+                            max_workers=2, handler=handler)
+        self.assertEqual(max_active, 2)
+        self.assertEqual([w["status"] for w in state["workers"]], ["COMPLETE", "COMPLETE"])
+        self.assertTrue(all(w["started_at"] and w["finished_at"] for w in state["workers"]))
+        self.assertTrue(all(w["status"] != "EXECUTING" for w in state["workers"]))
+
+    def test_dependency_waits_then_resumes_without_rerunning_completed_worker(self):
+        specs = [worker("first"), worker("dependent", dependencies=["first"])]
+        with tempfile.TemporaryDirectory() as temp:
+            store = self._prepare(temp, specs)
+            calls = {"first": 0, "dependent": 0}
+
+            def handler(spec, mission, fixture):
+                calls[spec["worker_id"]] += 1
+                return result_for(spec)
+
+            first_state = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=specs,
+                                      handler=handler, max_batches=1)
+            self.assertEqual(first_state["workers"][0]["status"], "COMPLETE")
+            self.assertEqual(first_state["workers"][1]["status"], "WAITING_FOR_DEPENDENCY")
+            resumed_store = MissionStore(Path(temp) / "missions")
+            second_state = run_mission(resumed_store, "TEST-MISSION", fixture={}, worker_definitions=specs,
+                                       handler=handler)
+            self.assertEqual(calls, {"first": 1, "dependent": 1})
+            self.assertEqual(second_state["workers"][1]["status"], "COMPLETE")
+
+    def test_failure_does_not_erase_independent_worker_result(self):
+        specs = [worker("bad"), worker("good")]
+        with tempfile.TemporaryDirectory() as temp:
+            store = self._prepare(temp, specs)
+
+            def handler(spec, mission, fixture):
+                if spec["worker_id"] == "bad":
+                    raise ValueError("simulated permanent failure")
+                return result_for(spec)
+
+            state = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=specs,
+                                handler=handler, max_workers=2)
+            by_id = {w["worker_id"]: w for w in state["workers"]}
+            self.assertEqual(by_id["bad"]["status"], "FAILED")
+            self.assertEqual(by_id["good"]["status"], "COMPLETE")
+            self.assertTrue(by_id["good"]["result_reference"])
+
+    def test_cycle_detection(self):
+        with self.assertRaisesRegex(ValueError, "cycle"):
+            validate_graph([worker("a", dependencies=["b"]), worker("b", dependencies=["a"])])
+
+    def test_scheduler_blocks_cross_environment_worker_without_both_verified(self):
+        movement = worker("move", requires_cross_environment_movement=True,
+                          source_connector_id="source", target_connector_id="target")
+        with tempfile.TemporaryDirectory() as temp:
+            store = self._prepare(temp, [movement])
+            calls = []
+
+            def handler(spec, mission, fixture):
+                calls.append(spec["worker_id"])
+                return result_for(spec)
+
+            state = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=[movement], handler=handler)
+            self.assertEqual(calls, [])
+            self.assertEqual(state["workers"][0]["status"], "WAITING_FOR_DEPENDENCY")
+
+    def test_efficiency_stop_parks_expensive_lane_but_runs_independent_lane(self):
+        expensive = worker("expensive", estimated_manual_effort=1.0,
+                           estimated_automated_effort=2.0, estimated_human_effort=1.0,
+                           materiality_threshold=1.0)
+        cheap = worker("cheap")
+        with tempfile.TemporaryDirectory() as temp:
+            store = self._prepare(temp, [expensive, cheap])
+            calls = []
+
+            def handler(spec, mission, fixture):
+                calls.append(spec["worker_id"])
+                return result_for(spec)
+
+            state = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=[expensive, cheap],
+                                handler=handler)
+            by_id = {w["worker_id"]: w for w in state["workers"]}
+            self.assertEqual(by_id["expensive"]["status"], "PARKED")
+            self.assertEqual(by_id["cheap"]["status"], "COMPLETE")
+            self.assertEqual(calls, ["cheap"])
+            cockpit = build_cockpit(store, "TEST-MISSION")
+            self.assertEqual(cockpit["overall_progress"]["percent"], 100)
+            self.assertEqual(cockpit["workers"]["parked"], 1)
+
+    def test_retry_limit_is_bounded_and_checkpointed(self):
+        spec = worker("flaky")
+        with tempfile.TemporaryDirectory() as temp:
+            store = self._prepare(temp, [spec])
+            manifest = store.load_mission("TEST-MISSION")
+            manifest["parallel_execution"]["max_retries"] = 2
+            store.save_mission(manifest)
+            attempts = 0
+
+            def handler(worker_spec, mission, fixture):
+                nonlocal attempts
+                attempts += 1
+                if attempts < 3:
+                    from mto_orchestrator.scheduler import TransientWorkerError
+                    raise TransientWorkerError("try again")
+                return result_for(worker_spec)
+
+            state = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=[spec], handler=handler)
+            self.assertEqual(attempts, 3)  # first attempt plus two configured retries
+            self.assertEqual(state["workers"][0]["status"], "COMPLETE")
+            self.assertEqual(state["workers"][0]["attempts"], 3)
+
+    def test_changed_required_evidence_marks_completed_result_stale_and_requeues(self):
+        spec = worker("evidence-worker", evidence_requirements=["design.yaml"])
+        with tempfile.TemporaryDirectory() as temp:
+            store = self._prepare(temp, [spec])
+            manifest = store.load_mission("TEST-MISSION")
+            manifest["files_and_folders"] = [{"uri": "design.yaml", "purpose": "design",
+                                               "authority": "APPROVED_DESIGN", "fingerprint": "old"}]
+            store.save_mission(manifest)
+            state = store.load_state("TEST-MISSION")
+            state["evidence_snapshots"]["design.yaml"] = "old"
+            state["workers"][0]["status"] = "COMPLETE"
+            state["workers"][0]["checkpoints"].append({"at": NOW, "state": "COMPLETE", "detail": "prior evidence result"})
+            store.save_state(state)
+            calls = []
+
+            def handler(worker_spec, mission, fixture):
+                calls.append(worker_spec["worker_id"])
+                return result_for(worker_spec)
+
+            resumed = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=[spec], handler=handler,
+                                  current_evidence_fingerprints={"design.yaml": "new"})
+            self.assertEqual(calls, ["evidence-worker"])
+            self.assertEqual(resumed["workers"][0]["status"], "COMPLETE")
+            self.assertTrue(any(row["type"] == "evidence_fingerprint_changed" for row in resumed["stale"]))
+
+    def test_interrupted_running_read_only_worker_is_requeued_on_resume(self):
+        spec = worker("interrupted")
+        with tempfile.TemporaryDirectory() as temp:
+            store = self._prepare(temp, [spec])
+            state = store.load_state("TEST-MISSION")
+            state["workers"][0]["status"] = "RUNNING"
+            state["workers"][0]["started_at"] = NOW
+            store.save_state(state)
+            calls = []
+
+            def handler(worker_spec, mission, fixture):
+                calls.append(worker_spec["worker_id"])
+                return result_for(worker_spec)
+
+            resumed = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=[spec], handler=handler)
+            self.assertEqual(calls, ["interrupted"])
+            self.assertEqual(resumed["workers"][0]["status"], "COMPLETE")
+            self.assertTrue(any("recovered interrupted" in checkpoint["detail"]
+                                for checkpoint in resumed["workers"][0]["checkpoints"]))
+
+
+class DecisionCockpitEfficiencyTests(unittest.TestCase):
+    def test_decisions_deduplicate_and_cap_at_five_without_loss(self):
+        specs = [worker("w1"), worker("w2")]
+        shared = {"capability": "Allocations", "dedupe_key": "allocation-scenario",
+                  "question": "Define the allocation scenario?", "affected_record_count": 2,
+                  "evidence_references": ["e1"], "recommendation": "Only configure approved use.",
+                  "consequence": "Controls allocation behavior.", "priority": 10}
+        decisions = [shared] + [{"capability": f"Capability {n}", "dedupe_key": f"q{n}",
+                                 "question": f"Question {n}?", "affected_record_count": 1,
+                                 "evidence_references": [], "consequence": "Affects setup.", "priority": n + 20}
+                                for n in range(1, 6)]
+        results = [result_for(specs[0], decisions=decisions), result_for(specs[1], decisions=[shared])]
+        queue = aggregate_decisions("M", results, max_per_checkpoint=5)
+        self.assertEqual(len(queue["items"]), 5)
+        self.assertEqual(len(queue["deferred_items"]), 1)
+        allocation = next(item for item in queue["items"] if item["capability"] == "Allocations")
+        self.assertEqual(allocation["affected_record_count"], 4)
+        self.assertEqual(len(allocation["affected_worker_ids"]), 2)
+
+    def test_decision_response_persists_unverified_provenance_and_releases_readonly_lane(self):
+        spec = worker("decision-worker")
+        decision = {"capability": "Optional capability", "dedupe_key": "scenario",
+                    "question": "Instantiate this scenario?", "affected_record_count": 2,
+                    "evidence_references": ["fixture:scenario"], "consequence": "Controls optional setup.",
+                    "priority": 10}
+        result = result_for(spec, classification="FINANSTANT DECISION REQUIRED", decisions=[decision])
+        result["lifecycle_status"] = "WAITING_FOR_FINANSTANT"
+        with tempfile.TemporaryDirectory() as temp:
+            store = MissionStore(Path(temp) / "missions")
+            manifest = sample_manifest()
+            store.save_mission(manifest)
+            state = initial_state(manifest, [spec])
+            result_path = store.save_result("TEST-MISSION", result)
+            state["workers"][0]["status"] = "WAITING_FOR_FINANSTANT"
+            state["workers"][0]["result_reference"] = result_path.relative_to(store.mission_dir("TEST-MISSION")).as_posix()
+            state["pending_decisions"] = ["pending"]
+            store.save_state(state)
+            queue = aggregate_decisions("TEST-MISSION", [result])
+            store.save_decisions(queue)
+            decision_id = queue["items"][0]["decision_id"]
+            updated = record_decision(store, "TEST-MISSION", decision_id, "ANSWERED", "defer until later", "Finanstant")
+            self.assertEqual(updated["items"][0]["human_resolution"]["identity_provenance"], "UNVERIFIED_USER_ENTRY")
+            saved_state = store.load_state("TEST-MISSION")
+            self.assertEqual(saved_state["workers"][0]["status"], "COMPLETE")
+            self.assertEqual(saved_state["pending_decisions"], [])
+
+    def test_cockpit_is_capability_level_and_schema_valid(self):
+        specs = [worker("one")]
+        with tempfile.TemporaryDirectory() as temp:
+            store = MissionStore(Path(temp) / "missions")
+            manifest = sample_manifest()
+            store.save_mission(manifest)
+            store.save_state(initial_state(manifest, specs))
+            state = run_mission(store, "TEST-MISSION", fixture={}, worker_definitions=specs,
+                                handler=lambda spec, mission, fixture: result_for(spec))
+            cockpit = build_cockpit(store, "TEST-MISSION")
+            self.assertEqual(cockpit["classifications"]["baseline_acceptable"], 1)
+            markdown = render_markdown(cockpit)
+            self.assertIn("Capability outcomes", markdown)
+            self.assertNotIn("raw record inventory", markdown)
+
+    def test_efficiency_threshold(self):
+        self.assertFalse(evaluate_efficiency({"estimated_manual_effort": 1, "estimated_automated_effort": 2,
+                                              "estimated_human_effort": 0, "materiality_threshold": 1})["economic"])
+        self.assertIsNone(evaluate_efficiency({"estimated_manual_effort": None, "estimated_automated_effort": 2,
+                                               "estimated_human_effort": 0, "materiality_threshold": "UNRESOLVED"})["economic"])
+
+    def test_safe_cancellation_preserves_completed_and_marks_queued(self):
+        specs = [worker("done"), worker("pending")]
+        with tempfile.TemporaryDirectory() as temp:
+            store = MissionStore(Path(temp) / "missions")
+            manifest = sample_manifest()
+            store.save_mission(manifest)
+            state = initial_state(manifest, specs)
+            state["workers"][0]["status"] = "COMPLETE"
+            state["workers"][0]["result_reference"] = "results/done-attempt-01.yaml"
+            store.save_state(state)
+            cancelled = _set_mission_state(store, "TEST-MISSION", "CANCEL")
+            by_id = {w["worker_id"]: w["status"] for w in cancelled["workers"]}
+            self.assertEqual(by_id, {"done": "COMPLETE", "pending": "CANCELLED"})
+            self.assertTrue(store.state_path("TEST-MISSION").is_file())
+
+    def test_mto_migration_fixture_is_self_consistent_without_live_import(self):
+        fixture = read_mto_fixture()
+        self.assertTrue(fixture["fixture_only"])
+        self.assertTrue(fixture["rules"]["no_live_import"])
+        self.assertEqual(fixture["scope"]["gl_deliverables"]["total"], 70)
+        self.assertEqual(fixture["scope"]["gl_deliverables"]["in_scope"] + fixture["scope"]["gl_deliverables"]["later"], 70)
+        self.assertIn("Custom.MTOScope", fixture["scope"]["ado_control_fields"].values())
+        self.assertIn("Custom.MTOValidationStatus", fixture["scope"]["ado_control_fields"].values())
+        self.assertEqual(fixture["scope"]["ado_status_snapshot"]["freshness"], "HISTORICAL_NOT_REVERIFIED")
+        self.assertEqual(fixture["scope"]["ado_status_snapshot"]["observed_values"]["design"], "UNCLEAR")
+        self.assertTrue(fixture["scope"]["do_not_reopen_gl"])
+
+
+if __name__ == "__main__":
+    unittest.main()
