@@ -55,6 +55,12 @@ root:
         direct_finanstant_decisions: {type: array}
         unresolved_scope: {type: string, enum: [MANUAL_REVIEW, RESOLVED]}
         approval_status: {type: string, enum: [UNRESOLVED, APPROVED]}
+        scope_authority: {type: string}
+        project_exception: {type: string}
+        future_default: {type: string}
+        capability_catalogue_reference: {type: string}
+        workforce_boundary: {type: string}
+        optional_scenario_rule: {type: string}
       unresolved_values: {type: array, items: {type: string}}
     files_and_folders: {type: array}
     legal_entities:

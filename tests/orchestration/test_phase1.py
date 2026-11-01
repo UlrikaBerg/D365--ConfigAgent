@@ -21,6 +21,9 @@ from mto_orchestrator.schema import SchemaValidationError, validate_document
 from mto_orchestrator.store import MissionStore, initial_state
 from mto_orchestrator.workers import read_mto_fixture
 from mto_orchestrator.phase2_workers import reference_comparison_worker
+from mto_orchestrator.production_planner import (build_capability_catalogue,
+    load_mission_plan, plan_production_target_wave)
+from mto_orchestrator.yamlio import load_yaml
 
 
 NOW = datetime.now(timezone.utc).isoformat()
@@ -154,6 +157,9 @@ class ManifestAndIdentityTests(unittest.TestCase):
         del invalid["scope"]
         with self.assertRaises(SchemaValidationError):
             validate_document("mission", invalid)
+        self.assertEqual(manifest["scope"]["authority"], "HUMAN")
+        self.assertEqual(manifest["scope"]["unresolved_scope"], "RESOLVED")
+        self.assertEqual(manifest["scope"]["approval_status"], "APPROVED")
 
     def test_manifest_rejects_credential_bearing_environment_url(self):
         intake = {"selected_missions": ["compare_environments"], "free_text": None,
@@ -577,6 +583,29 @@ class ConnectorWaveTests(unittest.TestCase):
         self.assertEqual(len(waves), 1)
         self.assertEqual(len(waves[0]["queued_worker_ids"]), 3)
 
+    def test_completed_connector_wave_does_not_suppress_later_batch(self):
+        first = self._connected_worker("first-batch-worker")
+        store, first_waves = self._prepare_waves([first])
+        continue_wave(store, "TEST-MISSION", self._identity())
+        completed_wave = store.load_state("TEST-MISSION")["connector_waves"][0]
+        import_wave_result(store, "TEST-MISSION", self._package(store, completed_wave))
+
+        second = self._connected_worker("second-batch-worker")
+        state = store.load_state("TEST-MISSION")
+        second_state = initial_state(store.load_mission("TEST-MISSION"), [second])["workers"][0]
+        state["workers"].append(second_state)
+        state["dependency_graph"]["nodes"].append(second["worker_id"])
+        state["efficiency_metrics"]["worker_count"] += 1
+        store.save_state(state)
+
+        planned = plan_connector_waves(store, "TEST-MISSION", [first, second])
+        persisted = store.load_state("TEST-MISSION")["connector_waves"]
+        self.assertEqual(len(planned), 1)
+        self.assertNotEqual(planned[0]["wave_id"], first_waves[0]["wave_id"])
+        self.assertEqual(planned[0]["queued_worker_ids"], ["second-batch-worker"])
+        self.assertEqual(next(row for row in persisted if row["wave_id"] == first_waves[0]["wave_id"])["status"], "COMPLETE")
+        self.assertEqual(next_waiting_wave(store.load_state("TEST-MISSION"))["wave_id"], planned[0]["wave_id"])
+
     def test_dependent_worker_is_excluded_until_dependency_complete(self):
         specs = [self._connected_worker("root"), self._connected_worker("child", deps=["root"])]
         store, waves = self._prepare_waves(specs)
@@ -798,6 +827,229 @@ class ConnectorWaveTests(unittest.TestCase):
         fixture = read_mto_fixture()
         self.assertTrue(fixture["scope"]["do_not_reopen_gl"])
         self.assertFalse(any("general-ledger" in spec["worker_id"] for spec in []))
+
+
+class ProductionPlannerTests(unittest.TestCase):
+    def _scope(self, count=8):
+        return [{"scope_id": f"MTO-CAP-{index:03d}", "title": f"Capability {index}",
+                 "status": "IN_SCOPE", "dependencies": [],
+                 "design_intent": f"Assess approved capability {index}.",
+                 "validation_readback": "Bounded read-only evidence.",
+                 "evidence_references": [f"EV-TGT-CAP-{index:03d}"]}
+                for index in range(count)]
+
+    def _plan(self, scope, state=None, decisions=None, preferred_size=8):
+        manifest = sample_manifest()
+        manifest["connectors"][0].update({"connector_id": "dynamics365", "environment_role": "TARGET",
+            "environment_url": "https://target.example.invalid", "legal_entities": ["T001"]})
+        state = state or {"mission_id": "TEST-MISSION", "workers": []}
+        return plan_production_target_wave(manifest, state, scope, decisions, preferred_size)
+
+    def test_planner_discovers_multiple_in_capabilities_without_worker_names(self):
+        plan = self._plan(self._scope(8))
+        self.assertEqual(len(plan["selected_capabilities"]), 8)
+        self.assertEqual(len(plan["selected_worker_specs"]), 8)
+        self.assertTrue(all(row["connector_id"] == "dynamics365" for row in plan["selected_worker_specs"]))
+
+    def test_worker_factory_is_scope_driven_not_user_named(self):
+        plan = self._plan(self._scope(6))
+        self.assertEqual([row["approved_scope_id"] for row in plan["selected_worker_specs"]],
+                         [row.capability_id for row in plan["selected_capabilities"]])
+        self.assertTrue(all(row["mode"] == "READ_ONLY" for row in plan["selected_worker_specs"]))
+
+    def test_completed_capability_is_excluded_from_current_evidence(self):
+        scope = self._scope(3)
+        state = {"mission_id": "TEST-MISSION", "workers": [{"worker_id": "done",
+            "status": "COMPLETE", "evidence_status": "CURRENT", "spec": {"approved_scope_id": scope[0]["scope_id"]}}]}
+        plan = self._plan(scope, state)
+        self.assertNotIn(scope[0]["scope_id"], [row.capability_id for row in plan["selected_capabilities"]])
+        self.assertIn(scope[0]["scope_id"], [row["capability_id"] for row in plan["completed_exclusions"]])
+
+    def test_out_and_later_capabilities_are_excluded(self):
+        scope = self._scope(2) + [
+            {"scope_id": "OUT-1", "title": "Excluded", "status": "OUT_OF_SCOPE", "dependencies": [], "evidence_references": ["EV-TGT-OUT"]},
+            {"scope_id": "LATER-1", "title": "Later", "status": "FUTURE", "dependencies": [], "evidence_references": ["EV-TGT-LATER"]},
+        ]
+        plan = self._plan(scope)
+        excluded = {row["capability_id"]: row["reason"] for row in plan["excluded"]}
+        self.assertEqual(excluded["OUT-1"], "OUT_OF_SCOPE")
+        self.assertEqual(excluded["LATER-1"], "LATER_NOT_REQUESTED")
+
+    def test_blocked_dependency_is_excluded_with_exact_dependency_reason(self):
+        scope = self._scope(1) + [{"scope_id": "CHILD", "title": "Dependent", "status": "IN_SCOPE",
+            "dependencies": ["MISSING-PARENT"], "evidence_references": ["EV-TGT-CHILD"]}]
+        plan = self._plan(scope)
+        child = next(row for row in plan["excluded"] if row["capability_id"] == "CHILD")
+        self.assertEqual(child["reason"], "BLOCKED_DEPENDENCY")
+        self.assertEqual(child["blockers"][0]["dependency"], "MISSING-PARENT")
+
+    def test_unrelated_open_finanstant_decision_does_not_block_independent_capability(self):
+        scope = self._scope(2)
+        state = {"mission_id": "TEST-MISSION", "workers": [{"worker_id": "decision-worker",
+            "status": "COMPLETE", "spec": {"approved_scope_id": scope[0]["scope_id"]}}]}
+        decisions = {"items": [{"status": "OPEN", "affected_worker_ids": ["decision-worker"]}], "deferred_items": []}
+        plan = self._plan(scope, state, decisions)
+        self.assertEqual([row.capability_id for row in plan["selected_capabilities"]], [scope[1]["scope_id"]])
+        self.assertEqual(plan["pending_decisions_not_blocking"], 1)
+
+    def test_known_configuration_gap_does_not_block_unrelated_capability(self):
+        scope = self._scope(2)
+        state = {"mission_id": "TEST-MISSION", "workers": [{"worker_id": "gap-worker",
+            "status": "COMPLETE", "evidence_status": "CURRENT",
+            "spec": {"approved_scope_id": scope[0]["scope_id"]}}]}
+        plan = self._plan(scope, state)
+        self.assertEqual([row.capability_id for row in plan["selected_capabilities"]], [scope[1]["scope_id"]])
+
+    def test_workers_are_grouped_under_one_target_connector(self):
+        plan = self._plan(self._scope(7))
+        self.assertEqual({row["connector_id"] for row in plan["selected_worker_specs"]}, {"dynamics365"})
+        self.assertEqual({row["required_role"] for row in plan["selected_worker_specs"]}, {"TARGET"})
+
+    def test_preferred_six_to_eight_batch_when_eligible(self):
+        plan = self._plan(self._scope(9))
+        self.assertEqual(plan["selected_worker_count"], 8)
+        self.assertEqual(len(plan["workers_deferred"]), 1)
+        self.assertEqual(plan["workers_per_connector_switch"], 8)
+
+    def test_underfilled_preview_lists_explicit_exclusions_and_does_not_gate(self):
+        scope = self._scope(2) + [{"scope_id": "OUT-1", "title": "Excluded", "status": "OUT_OF_SCOPE",
+            "dependencies": [], "evidence_references": ["EV-TGT-OUT"]}]
+        plan = self._plan(scope)
+        self.assertTrue(plan["underfilled"])
+        self.assertFalse(plan["should_create_connector_gate"])
+        self.assertEqual(plan["estimated_user_actions"], 0)
+        self.assertTrue(plan["underfilled_reason"])
+
+    def test_low_priority_singleton_waits_without_unnecessary_connector_gate(self):
+        plan = self._plan(self._scope(1))
+        self.assertEqual(plan["selected_worker_count"], 1)
+        self.assertFalse(plan["should_create_connector_gate"])
+        self.assertIn("wait", plan["underfilled_reason"].lower())
+
+    def test_high_priority_singleton_can_use_documented_small_wave_exception(self):
+        scope = self._scope(1)
+        scope[0]["priority_class"] = "HIGH"
+        scope[0]["blocks_downstream_scope_ids"] = ["CHILD"]
+        scope.append({"scope_id": "CHILD", "title": "Dependent", "status": "IN_SCOPE",
+            "dependencies": [scope[0]["scope_id"]], "evidence_references": ["EV-TGT-CHILD"]})
+        plan = self._plan(scope)
+        self.assertEqual(plan["selected_worker_count"], 1)
+        self.assertTrue(plan["should_create_connector_gate"])
+        self.assertTrue(plan["exception_reason"])
+
+    def test_persisted_completion_state_is_respected(self):
+        scope = self._scope(2)
+        state = {"mission_id": "TEST-MISSION", "workers": [{"worker_id": "done", "status": "COMPLETE",
+            "evidence_status": "CURRENT", "spec": {"approved_scope_id": scope[0]["scope_id"]}}]}
+        plan = self._plan(scope, state)
+        self.assertEqual(plan["selected_worker_count"], 1)
+        self.assertEqual(plan["selected_capabilities"][0].capability_id, scope[1]["scope_id"])
+
+    def test_stale_completed_result_is_eligible_for_reassessment(self):
+        scope = self._scope(1)
+        state = {"mission_id": "TEST-MISSION", "workers": [{"worker_id": "stale", "status": "WAITING_FOR_CONNECTOR",
+            "evidence_status": "STALE", "spec": {"approved_scope_id": scope[0]["scope_id"]}}]}
+        plan = self._plan(scope, state)
+        self.assertEqual(plan["selected_worker_count"], 1)
+        self.assertEqual(plan["selected_worker_specs"][0]["approved_scope_id"], scope[0]["scope_id"])
+
+    def test_general_ledger_and_completed_product_work_are_not_reopened(self):
+        from pathlib import Path
+        from mto_orchestrator.store import MissionStore
+        from mto_orchestrator.production_planner import load_mission_plan
+        root = Path(__file__).resolve().parents[2]
+        store = MissionStore(root / ".orchestrator" / "missions")
+        plan = load_mission_plan(root, store, "MTO-TARGET-WAVE-PROOF-001")
+        selected_ids = {row.capability_id for row in plan["selected_capabilities"]}
+        self.assertNotIn("MTO-PRD-LANG-001", selected_ids)
+        self.assertNotIn("MTO-PRD-CAT-001", selected_ids)
+        self.assertNotIn("MTO-PRD-UOM-001", selected_ids)
+        self.assertNotIn("MTO-PRD-DIM-001", selected_ids)
+        self.assertNotIn("MTO-PRD-COLOR-001", selected_ids)
+        self.assertFalse(any("GL" in row.display_name.upper() or "GENERAL LEDGER" in row.display_name.upper()
+                             for row in plan["selected_capabilities"]))
+
+    def test_active_mto_preview_is_underfilled_for_dependency_reasons_not_worker_defect(self):
+        from pathlib import Path
+        from mto_orchestrator.store import MissionStore
+        from mto_orchestrator.production_planner import load_mission_plan, render_preview
+        root = Path(__file__).resolve().parents[2]
+        store = MissionStore(root / ".orchestrator" / "missions")
+        plan = load_mission_plan(root, store, "MTO-TARGET-WAVE-PROOF-001")
+        self.assertEqual(plan["selected_worker_count"], 0)
+        self.assertFalse(plan["should_create_connector_gate"])
+        self.assertTrue(plan["underfilled"])
+        self.assertIn("MTO-PRD-MASTER-001", set(plan["considered_in_scope"]))
+        self.assertIn("WAITING_FOR_FINANSTANT", render_preview(plan))
+        excluded = {row["capability_id"]: row for row in plan["excluded"]}
+        self.assertEqual(excluded["MTO-PRD-MASTER-001"]["reason"], "BLOCKED_DEPENDENCY")
+        self.assertIn("MTO-PRD-MASTER-001", plan["decision_blocked_capabilities"])
+
+    def test_persisted_finanstants_direct_catalogue_covers_scope_and_preserves_completed_work(self):
+        root = Path(__file__).resolve().parents[2]
+        store = MissionStore(root / ".orchestrator" / "missions")
+        manifest = store.load_mission("MTO-TARGET-WAVE-PROOF-001")
+        state = store.load_state("MTO-TARGET-WAVE-PROOF-001")
+        catalogue_doc = load_yaml(root / manifest["scope"]["capability_catalogue_reference"])
+        capabilities = catalogue_doc["capabilities"]
+        counts = {scope_state: sum(row["scope_state"] == scope_state for row in capabilities)
+                for scope_state in ("IN", "LATER", "OUT")}
+        self.assertEqual(manifest["scope"]["authority"], "HUMAN")
+        self.assertEqual(manifest["scope"]["scope_authority"], "Finanstant direct decision")
+        self.assertEqual(manifest["scope"]["project_exception"], "no discovery file exists for MTO-Demo")
+        self.assertEqual(counts["IN"], 48)
+        self.assertEqual(counts["LATER"], 4)
+        self.assertEqual(counts["OUT"], 14)
+        required_catalogue_fields = {"capability_id", "display_name", "functional_domain", "scope_state",
+            "scope_authority", "connector_role", "legal_entity_requirement", "dependencies",
+            "dependency_status", "worker_type", "target_read_feasibility", "optional_reference_role",
+            "priority_class", "completion_state_reference", "parallelism_group", "decision_dependencies"}
+        self.assertTrue(all(required_catalogue_fields.issubset(row) for row in capabilities))
+        self.assertEqual(catalogue_doc["scope_authority"], "Finanstant direct decision")
+        self.assertIn("no discovery file exists", catalogue_doc["project_exception"])
+        gl = next(row for row in capabilities if row["capability_id"] == "MTO-FIN-GL-001")
+        self.assertTrue(gl["preserved_completion"])
+        self.assertEqual(gl["rules"]["do_not_reopen"], True)
+        for worker in state["workers"]:
+            if worker["worker_id"] != "mto-target-color-foundation":
+                self.assertIn(worker["status"], {"COMPLETE"})
+        workforce = next(row for row in capabilities if row["capability_id"] == "MTO-WORKFORCE-001")
+        self.assertIn("workers", workforce["included_workforce_objects"])
+        self.assertIn("payroll", workforce["excluded_workforce_scenarios"])
+        cost = next(row for row in capabilities if row["capability_id"] == "MTO-FIN-COST-001")
+        self.assertIn("allocation_rules_without_scenario", cost["optional_scenario_examples"])
+        self.assertEqual(next(row for row in capabilities if row["capability_id"] == "MTO-PRD-CATALOG-001")["scope_state"], "IN")
+        self.assertEqual(next(row for row in capabilities if row["capability_id"] == "MTO-LATER-CASE-001")["scope_state"], "LATER")
+
+    def test_mto_catalogue_later_and_feasibility_are_not_scope_or_readiness_conflated(self):
+        root = Path(__file__).resolve().parents[2]
+        catalogue = load_yaml(root / "mto_orchestrator" / "fixtures" / "mto_production_capability_scope.yaml")["capabilities"]
+        later = [row for row in catalogue if row["scope_state"] == "LATER"]
+        self.assertEqual(len(later), 4)
+        self.assertTrue(all(row["target_read_feasibility"] == "NOT_ESTABLISHED" for row in later))
+        approved_but_unreadable = [row for row in catalogue if row["scope_state"] == "IN" and row["target_read_feasibility"] == "NOT_ESTABLISHED"]
+        self.assertTrue(approved_but_unreadable)
+        self.assertTrue(all(row["scope_state"] == "IN" for row in approved_but_unreadable))
+
+    def test_active_mto_mission_planner_preserves_all_completed_capabilities_and_reports_real_underfill(self):
+        root = Path(__file__).resolve().parents[2]
+        store = MissionStore(root / ".orchestrator" / "missions")
+        before = store.load_state("MTO-TARGET-WAVE-PROOF-001")
+        plan = load_mission_plan(root, store, "MTO-TARGET-WAVE-PROOF-001")
+        after = store.load_state("MTO-TARGET-WAVE-PROOF-001")
+        self.assertEqual(before, after)
+        self.assertEqual(plan["selected_worker_count"], 0)
+        self.assertFalse(plan["should_create_connector_gate"])
+        self.assertEqual(plan["pending_decisions_not_blocking"], 1)
+        self.assertTrue({"MTO-PRD-MASTER-001", "MTO-PRD-RELEASE-001"}.issubset(set(plan["decision_blocked_capabilities"])))
+        self.assertTrue({"MTO-FIN-AP-001", "MTO-FIN-AR-001", "MTO-FIN-CASH-001",
+                 "MTO-INV-001", "MTO-PROC-001", "MTO-PROJECT-001",
+                 "MTO-ASSET-001", "MTO-SECURITY-001"}.isdisjoint(set(plan["decision_blocked_capabilities"])))
+        ap = next(row for row in plan["excluded"] if row["capability_id"] == "MTO-FIN-AP-001")
+        self.assertEqual(ap["reason"], "TARGET_READ_FEASIBILITY_NOT_ESTABLISHED")
+        self.assertTrue({"MTO-FIN-AP-001", "MTO-FIN-AR-001", "MTO-FIN-CASH-001", "MTO-INV-001",
+                         "MTO-WHS-001", "MTO-PROC-001", "MTO-SALES-001", "MTO-PROJECT-001",
+                         "MTO-ASSET-001", "MTO-SECURITY-001"}.issubset(set(plan["excluded"][0].keys()) | {row["capability_id"] for row in plan["excluded"]}))
 
 
 if __name__ == "__main__":

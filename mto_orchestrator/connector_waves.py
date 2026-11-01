@@ -220,7 +220,8 @@ def plan_connector_waves(store: MissionStore, mission_id: str,
         identity = members[0][2]
         safe_connector = re.sub(r"[^A-Za-z0-9_-]", "-", connector_id)
         declaration_fingerprint = _declaration_fingerprint(_connector_for(manifest, connector_id))
-        wave_id = f"{mission_id}-{safe_connector}-{fingerprint[:8]}-{declaration_fingerprint[:8]}"
+        batch_fingerprint = hashlib.sha256(json.dumps(sorted(worker_ids), separators=(",", ":")).encode("utf-8")).hexdigest()[:8]
+        wave_id = f"{mission_id}-{safe_connector}-{fingerprint[:8]}-{declaration_fingerprint[:8]}-{batch_fingerprint}"
         prior = existing.get(wave_id)
         if (prior and prior.get("status") == "WAITING_FOR_CONNECTOR" and
             prior.get("identity_fingerprint") == fingerprint and
