@@ -8,13 +8,17 @@ import sys
 
 from .cockpit import build_cockpit, render_markdown, write_cockpit
 from .context import load_trusted_context
+from .connector_waves import (continue_wave, connector_action_text, import_wave_result,
+                              load_wave_result, next_waiting_wave, plan_connector_waves)
 from .demo import run_efficiency_demo, run_local_demo
 from .intake import collect_intake
 from .manifest import manifest_from_intake, validate_mission_readiness
 from .scheduler import run_mission
 from .decisions import record_decision
+from .decisions import aggregate_decisions
 from .store import MissionStore, atomic_yaml, initial_state
 from .workers import default_worker_definitions
+from .yamlio import load_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STORE = Path(".orchestrator/missions")
@@ -76,6 +80,47 @@ def _mission_command(args) -> int:
         md_path.write_text(markdown, encoding="utf-8")
         print(markdown)
         print(f"Cockpit files: {path} and {md_path}")
+        return 0
+
+    if args.command == "plan-waves":
+        waves = plan_connector_waves(store, args.mission_id)
+        if not waves:
+            print("No dependency-ready connector workers to queue.")
+            return 0
+        print(f"Connector waves planned: {len(waves)}")
+        wave = next_waiting_wave(store.load_state(args.mission_id))
+        if wave:
+            print(connector_action_text(wave))
+        return 0
+
+    if args.command == "continue":
+        identity_path = args.identity_evidence or (store.mission_dir(args.mission_id) / "session-identity.yaml")
+        if not identity_path.is_file():
+            raise ValueError(f"CONNECTOR WAVE RESULT PERSISTENCE BLOCKED: active host identity evidence is unavailable at {identity_path}")
+        handoff = continue_wave(store, args.mission_id, load_yaml(identity_path))
+        print(f"Verified connector wave handoff: {handoff['wave_id']}")
+        print(f"Host batch: {store.handoff_path(args.mission_id, handoff['wave_id'])}")
+        print("Super Agent host must execute the complete read-only batch and persist one wave result package.")
+        return 0
+
+    if args.command == "import-wave-result":
+        package = load_wave_result(args.result_package)
+        state = import_wave_result(store, args.mission_id, package)
+        mission = store.load_mission(args.mission_id)
+        results = [store.load_result(args.mission_id, row["result_reference"])
+                   for row in state["workers"] if row.get("result_reference")]
+        queue = aggregate_decisions(args.mission_id, results,
+                                    int(mission["human_decision_budget"]["max_per_checkpoint"]))
+        store.save_decisions(queue)
+        state["pending_decisions"] = [item["decision_id"] for item in queue["items"] + queue.get("deferred_items", [])
+                                      if item["status"] == "OPEN"]
+        store.save_state(state)
+        print(f"Wave checkpoint imported: {package['wave_id']}")
+        print(f"Decision aggregation complete: {len(queue['items'])} capability-level decision(s) pending.")
+        print(render_markdown(build_cockpit(store, args.mission_id)))
+        pending = next_waiting_wave(state)
+        if pending:
+            print(connector_action_text(pending))
         return 0
 
     if args.command == "list":
@@ -159,6 +204,14 @@ def build_parser() -> argparse.ArgumentParser:
     resume.add_argument("mission_id")
     cockpit = sub.add_parser("cockpit", help="render the capability-level cockpit")
     cockpit.add_argument("mission_id")
+    plan = sub.add_parser("plan-waves", help="group eligible read-only workers into durable connector waves")
+    plan.add_argument("mission_id")
+    cont = sub.add_parser("continue", help="verify host connector identity and prepare the active wave batch")
+    cont.add_argument("mission_id")
+    cont.add_argument("--identity-evidence", type=Path, help="host-produced active-session identity evidence; defaults to mission session-identity.yaml")
+    imp = sub.add_parser("import-wave-result", help="validate/import one complete read-only wave result package")
+    imp.add_argument("mission_id")
+    imp.add_argument("result_package", type=Path)
     sub.add_parser("list", help="list saved missions")
     pause = sub.add_parser("pause", help="pause and preserve a mission")
     pause.add_argument("mission_id")

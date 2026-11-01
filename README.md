@@ -86,3 +86,13 @@ From the repository root:
 - `python -m mto_orchestrator demo-efficiency` — demonstrate the `AUTOMATION NOT ECONOMIC` stop using a local fixture
 
 Local mission and demonstration state is stored under the ignored `.orchestrator/` directory. See `.github/orchestration/ORCHESTRATOR_CONTRACT.md`. Phase 1 connector checks are stubs and are explicitly fixture-only; they do not prove live environment identity or authorize execution.
+
+## Connector-wave handoff (Phase 2 contract)
+
+The CLI can group explicitly defined dependency-ready workers into durable connector waves, render one cockpit activation action, verify host-produced connector identity evidence on `continue`, and import one complete read-only result package:
+
+- `python -m mto_orchestrator plan-waves <mission-id>`
+- `python -m mto_orchestrator continue <mission-id>`
+- `python -m mto_orchestrator import-wave-result <mission-id> <package.yaml>`
+
+This repository still cannot invoke MCP or automatically persist results from the Super Agent host. The handoff/import contracts are not evidence of live execution; the host must execute the entire batch and persist one package. If host-side persistence is unavailable, live Phase 2 remains blocked. See `.github/orchestration/HOST_CONNECTOR_WAVE_CONTRACT.md`.

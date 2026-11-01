@@ -1,6 +1,8 @@
-# Super Agent Orchestrator — Phase 1 Contract
+# Super Agent Orchestrator — Phase 1 and Connector-Wave Contracts
 
 Phase 1 is a repository-based, fixture/local-only, read-only MVP. It does not call MCP, Azure DevOps, D365, CMP, or other networks. It never writes target configuration. A connector declaration or the project's `read_write` setting is not write authorization.
+
+Connector-wave planning and result-import contracts are implemented separately from the Phase 1 fixture scheduler. They do not provide an MCP client or repository-to-host bridge. Live execution is permitted only through the active Super Agent host after project authorization, identity verification, and the human connector gate; the repository accepts one bounded wave result package, never individual worker reports. See `HOST_CONNECTOR_WAVE_CONTRACT.md`.
 
 ## Intake and persistence
 
@@ -51,3 +53,12 @@ Override the local mission store with `--store <path>` before the command. Demo 
 ## Phase 1 exclusions
 
 No live module workers, ADO synchronization, target writes, governance runtime, destructive operation, or module discovery. Phase 3 execution requires a separately verified executor and enforced action authorization; the current repository does not establish either.
+
+## Connector-wave CLI boundary
+
+- `python -m mto_orchestrator plan-waves <mission-id>` groups dependency-ready workers by declared connector/environment/legal-entity identity and persists one pending action per wave.
+- `python -m mto_orchestrator continue <mission-id>` consumes host-produced `session-identity.yaml` evidence (or `--identity-evidence <path>`), verifies it, and writes one complete worker-batch handoff. It does not run the batch.
+- `python -m mto_orchestrator import-wave-result <mission-id> <package.yaml>` validates and checkpoints one complete host-produced wave result package; writes/actions must remain zero.
+- Cockpit renders one next connector action and connector-switch/economics metrics. Connector-independent local activity remains outside a waiting connector wave.
+
+The host integration must automatically provide identity evidence, execute the entire prepared batch, and persist the complete package. If that path is unavailable, live Phase 2 is blocked; do not ask users to launch workers or transfer per-worker results.

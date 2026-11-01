@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from .schema import validate_document
+from .connector_waves import automation_economics, connector_action_text, next_waiting_wave
 from .store import MissionStore
 from .yamlio import dump_yaml
 
@@ -37,7 +38,7 @@ def build_cockpit(store: MissionStore, mission_id: str) -> dict:
         "mission_status": state["status"],
         "overall_progress": {"complete": complete, "total": total, "percent": percent},
         "workers": {
-            "running": counts["RUNNING"], "waiting": counts["WAITING_FOR_DEPENDENCY"] + counts["WAITING_FOR_FINANSTANT"],
+            "running": counts["RUNNING"], "waiting": counts["WAITING_FOR_DEPENDENCY"] + counts["WAITING_FOR_FINANSTANT"] + counts["WAITING_FOR_CONNECTOR"],
             "completed": counts["COMPLETE"], "parked": counts["PARKED"],
             "failed": counts["FAILED"], "cancelled": counts["CANCELLED"],
         },
@@ -55,6 +56,17 @@ def build_cockpit(store: MissionStore, mission_id: str) -> dict:
         "technical_blockers": blockers,
         "decisions": decisions,
         "warnings": warnings,
+        "next_connector_action": connector_action_text(next_waiting_wave(state)) if next_waiting_wave(state) else None,
+        "connector_waves": [{"wave_id": wave["wave_id"], "connector_id": wave["connector_id"],
+                     "status": wave["status"], "workers": len(wave["queued_worker_ids"]),
+                     "capabilities": wave["capabilities"], "priority": wave["priority"]}
+                    for wave in state.get("connector_waves", [])],
+        "connector_wave_metrics": _wave_metrics(state),
+        "stale_evidence": [{"worker_id": worker["worker_id"],
+                    "connector_id": worker.get("connector_provenance", {}).get("connector_id"),
+                    "stale_result_reference": worker.get("stale_result_reference"),
+                    "status": worker.get("evidence_status")}
+                   for worker in state["workers"] if worker.get("evidence_status") == "STALE"],
         "drill_down": [
             {"worker_id": worker["worker_id"], "status": worker["status"], "result_reference": worker.get("result_reference")}
             for worker in state["workers"]
@@ -62,6 +74,18 @@ def build_cockpit(store: MissionStore, mission_id: str) -> dict:
     }
     validate_document("cockpit", cockpit)
     return cockpit
+
+
+def _wave_metrics(state: dict) -> dict:
+    metrics = state.get("connector_wave_metrics", {})
+    switches = int(metrics.get("mcp_switches_requested", 0))
+    workers = int(metrics.get("workers_batched", 0))
+    capabilities = int(metrics.get("capabilities_assessed", 0))
+    actions = int(metrics.get("user_interventions", 0))
+    return {**metrics,
+            "workers_per_connector_switch": round(workers / switches, 2) if switches else 0.0,
+            "user_actions_per_capability": round(actions / capabilities, 2) if capabilities else 0.0,
+            "economic_warning": automation_economics(metrics, capabilities)}
 
 
 def render_markdown(cockpit: dict) -> str:
@@ -75,6 +99,21 @@ def render_markdown(cockpit: dict) -> str:
         "",
         "## Workers",
     ]
+    if cockpit.get("next_connector_action"):
+        lines.extend(["", "## Next connector action", "```text", cockpit["next_connector_action"], "```"])
+    stale = cockpit.get("stale_evidence", [])
+    if stale:
+        lines.extend(["", "## Stale connector evidence"])
+        for item in stale:
+            lines.append(f"- {item['worker_id']} ({item.get('connector_id') or 'connector'}) — reassessment queued; prior result retained at {item.get('stale_result_reference') or 'history'}")
+    wave_metrics = cockpit.get("connector_wave_metrics", {})
+    if wave_metrics:
+        lines.extend(["", "## Connector-wave efficiency",
+                      f"- MCP switches requested: {wave_metrics.get('mcp_switches_requested', 0)}",
+                      f"- Workers per connector switch: {wave_metrics.get('workers_per_connector_switch', 0)}",
+                      f"- User actions per capability: {wave_metrics.get('user_actions_per_capability', 0)}"])
+        if wave_metrics.get("economic_warning"):
+            lines.append(f"- {wave_metrics['economic_warning']}")
     for key, value in cockpit["workers"].items():
         lines.append(f"- {key.replace('_', ' ').title()}: {value}")
     lines.extend(["", "## Capability outcomes"])

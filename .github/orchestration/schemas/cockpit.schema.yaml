@@ -18,3 +18,7 @@ root:
     decisions: {type: array}
     warnings: {type: array}
     drill_down: {type: array}
+    next_connector_action: {type: [string, 'null']}
+    connector_waves: {type: array}
+    connector_wave_metrics: {type: object}
+    stale_evidence: {type: array}

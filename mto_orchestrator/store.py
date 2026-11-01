@@ -57,6 +57,16 @@ class MissionStore:
     def decisions_path(self, mission_id: str) -> Path:
         return self.mission_dir(mission_id) / "decisions.yaml"
 
+    def wave_checkpoint_path(self, mission_id: str, wave_id: str) -> Path:
+        if not wave_id or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for ch in wave_id):
+            raise ValueError("Wave ID contains unsupported path characters")
+        return self.mission_dir(mission_id) / "wave-checkpoints" / f"{wave_id}.yaml"
+
+    def handoff_path(self, mission_id: str, wave_id: str) -> Path:
+        if not wave_id or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for ch in wave_id):
+            raise ValueError("Wave ID contains unsupported path characters")
+        return self.mission_dir(mission_id) / "handoffs" / f"{wave_id}.yaml"
+
     def save_mission(self, manifest: dict) -> Path:
         _reject_secrets(manifest)
         validate_document("mission", manifest)
@@ -125,15 +135,30 @@ class MissionStore:
 
 def initial_state(manifest: dict, worker_definitions: list[dict]) -> dict:
     mission_id = manifest["mission"]["mission_id"]
+    connector_lookup = {connector["connector_id"]: connector
+                        for connector in manifest.get("connectors", [])}
     workers = []
     for spec in worker_definitions:
+        connector_ids = list(spec.get("connector_requirements", []))
+        if spec.get("connector_id") and spec["connector_id"] not in connector_ids:
+            connector_ids.append(spec["connector_id"])
         workers.append({
             "worker_id": spec["worker_id"],
             "capability": spec["capability"],
             "worker_type": spec["worker_type"],
             "mode": "READ_ONLY",
             "dependencies": list(spec.get("dependencies", [])),
-            "connector_requirements": list(spec.get("connector_requirements", [])),
+            "connector_requirements": connector_ids,
+            "connector_requirement_details": [
+                {"connector_id": connector_id,
+                 "expected_role": spec.get("required_role") or connector_lookup.get(connector_id, {}).get("environment_role"),
+                 "expected_environment": spec.get("expected_environment") or connector_lookup.get(connector_id, {}).get("environment_url"),
+                 "expected_legal_entities": list(spec.get("expected_legal_entities") or
+                     connector_lookup.get(connector_id, {}).get("legal_entities", []))}
+                for connector_id in connector_ids],
+            "connector_provenance": None,
+            "evidence_status": None,
+            "stale_result_reference": None,
             "permitted_actions": list(spec.get("permitted_actions", [])),
             "stop_conditions": list(spec.get("stop_conditions", [])),
             "status": "QUEUED",
@@ -163,6 +188,14 @@ def initial_state(manifest: dict, worker_definitions: list[dict]) -> dict:
                       for worker in workers for dep in worker["dependencies"]],
         },
         "workers": workers,
+        "connector_waves": [],
+        "connector_wave_metrics": {"mcp_switches_requested": 0, "workers_batched": 0,
+                       "capabilities_assessed": 0, "records_assessed": 0,
+                       "elapsed_automated_runtime_seconds": 0.0,
+                       "user_interventions": 0, "retries": 0,
+                       "decisions_produced": 0, "gaps_produced": 0,
+                       "evidence_items": 0,
+                       "estimated_equivalent_manual_effort": 0.0},
         "pending_decisions": [],
         "efficiency_metrics": {"worker_runtime_seconds": 0.0, "worker_count": len(workers),
                                 "record_count": 0, "action_count": 0, "decision_count": 0,

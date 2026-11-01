@@ -1,6 +1,6 @@
 schema_version: 1
 schema_name: orchestration_state
-lifecycle_states: [QUEUED, RUNNING, WAITING_FOR_DEPENDENCY, WAITING_FOR_FINANSTANT, READY_FOR_EXECUTION, EXECUTING, VALIDATING, COMPLETE, PARKED, FAILED, CANCELLED]
+lifecycle_states: [QUEUED, WAITING_FOR_CONNECTOR, RUNNING, WAITING_FOR_DEPENDENCY, WAITING_FOR_FINANSTANT, READY_FOR_EXECUTION, EXECUTING, VALIDATING, COMPLETE, PARKED, FAILED, CANCELLED]
 root:
   type: object
   required: [schema_version, mission_id, state_version, status, dependency_graph, workers, pending_decisions, efficiency_metrics, cancellation, created_at, updated_at]
@@ -10,7 +10,7 @@ root:
     state_version: {type: integer, minimum: 1}
     status: {type: string, enum: [ACTIVE, PAUSED, COMPLETE, CANCELLED, FAILED]}
     dependency_graph: {type: object, required: [nodes, edges], properties: {nodes: {type: array}, edges: {type: array}}}
-    workers: {type: array, items: {type: object, required: [worker_id, capability, status, attempts, checkpoints, result_reference], properties: {worker_id: {type: string}, capability: {type: string}, status: {type: string, enum: [QUEUED, RUNNING, WAITING_FOR_DEPENDENCY, WAITING_FOR_FINANSTANT, READY_FOR_EXECUTION, EXECUTING, VALIDATING, COMPLETE, PARKED, FAILED, CANCELLED]}, attempts: {type: integer, minimum: 0}, checkpoints: {type: array}, result_reference: {type: [string, 'null']}}}}
+    workers: {type: array, items: {type: object, required: [worker_id, capability, status, attempts, checkpoints, result_reference], properties: {worker_id: {type: string}, capability: {type: string}, status: {type: string, enum: [QUEUED, WAITING_FOR_CONNECTOR, RUNNING, WAITING_FOR_DEPENDENCY, WAITING_FOR_FINANSTANT, READY_FOR_EXECUTION, EXECUTING, VALIDATING, COMPLETE, PARKED, FAILED, CANCELLED]}, attempts: {type: integer, minimum: 0}, checkpoints: {type: array}, result_reference: {type: [string, 'null']}, connector_requirements: {type: array}, connector_requirement_details: {type: array}, connector_provenance: {type: [object, 'null']}, evidence_status: {type: [string, 'null'], enum: [CURRENT, STALE, null]}, stale_result_reference: {type: [string, 'null']}, connector_wait: {type: object}}}}
     pending_decisions: {type: array}
     efficiency_metrics: {type: object}
     cancellation: {type: object, required: [requested, mode], properties: {requested: {type: boolean}, mode: {type: string, enum: [NONE, PAUSE, CANCEL]}}}
@@ -19,3 +19,5 @@ root:
     stale: {type: array}
     connector_snapshots: {type: object}
     evidence_snapshots: {type: object}
+    connector_waves: {type: array}
+    connector_wave_metrics: {type: object}

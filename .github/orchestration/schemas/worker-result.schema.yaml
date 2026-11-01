@@ -24,3 +24,4 @@ root:
     metrics: {type: object}
     checkpoint_reference: {type: string}
     timestamp: {type: string}
+    connector_provenance: {type: [object, 'null']}

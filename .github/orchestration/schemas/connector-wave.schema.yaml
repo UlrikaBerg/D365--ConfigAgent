@@ -1,0 +1,39 @@
+schema_version: 1
+schema_name: connector_wave
+statuses: [PLANNED, WAITING_FOR_CONNECTOR, READY, RUNNING, COMPLETE, PARTIAL, BLOCKED, CANCELLED]
+root:
+  type: object
+  required: [schema_version, wave_id, mission_id, connector_id, expected_role, expected_environment, expected_legal_entities, queued_worker_ids, dependency_status, total_records, capabilities, estimated_automated_effort, estimated_user_effort, priority, created_at, status]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    wave_id: {type: string, min_length: 1}
+    mission_id: {type: string, min_length: 1}
+    connector_id: {type: string, min_length: 1}
+    expected_role: {type: string, enum: [TARGET, REFERENCE, SOURCE, AZURE_DEVOPS]}
+    expected_environment: {type: string, min_length: 1}
+    expected_legal_entities: {type: array, items: {type: string}}
+    queued_worker_ids: {type: array, min_items: 1, items: {type: string}}
+    dependency_status: {type: object, required: [eligible, excluded_worker_ids], properties: {eligible: {type: boolean}, excluded_worker_ids: {type: array}}}
+    total_records: {type: integer, minimum: 0}
+    capabilities: {type: array, min_items: 1, items: {type: string}}
+    estimated_automated_effort: {type: [number, string]}
+    estimated_manual_effort: {type: [number, string]}
+    estimated_user_effort: {type: string, min_length: 1}
+    estimated_user_effort_hours: {type: [number, string]}
+    priority: {type: integer}
+    blocker_removal_value: {type: integer}
+    target_readiness_impact: {type: integer}
+    automation_value: {type: number}
+    connector_switch_economy: {type: integer}
+    staleness_hours: {type: number}
+    exception_reason: {type: [string, 'null']}
+    created_at: {type: string, min_length: 1}
+    readiness_at: {type: [string, 'null']}
+    status: {type: string, enum: [PLANNED, WAITING_FOR_CONNECTOR, READY, RUNNING, COMPLETE, PARTIAL, BLOCKED, CANCELLED]}
+    identity_fingerprint: {type: [string, 'null']}
+    connector_declaration_fingerprint: {type: string, min_length: 1}
+    handoff_reference: {type: [string, 'null']}
+    checkpoint_reference: {type: [string, 'null']}
+    evidence_status: {type: [string, 'null'], enum: [CURRENT, STALE, null]}
+    stale_at: {type: [string, 'null']}
+    stale_worker_ids: {type: array}

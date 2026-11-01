@@ -1,0 +1,15 @@
+schema_version: 1
+schema_name: wave_result
+root:
+  type: object
+  required: [schema_version, mission_id, wave_id, connector_id, identity_evidence, generated_at, write_count, evidence_references, workers]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    mission_id: {type: string, min_length: 1}
+    wave_id: {type: string, min_length: 1}
+    connector_id: {type: string, min_length: 1}
+    identity_evidence: {type: object, required: [connector_id, server_identity, environment_url, environment_role, legal_entities, read_only, captured_at, evidence_references]}
+    generated_at: {type: string, min_length: 1}
+    write_count: {type: integer, minimum: 0, maximum: 0}
+    evidence_references: {type: array, min_items: 1, items: {type: string}}
+    workers: {type: array, min_items: 1, items: {type: object, required: [worker_id, result]}}

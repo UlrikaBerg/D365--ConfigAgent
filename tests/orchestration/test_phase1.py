@@ -9,6 +9,8 @@ import unittest
 
 from mto_orchestrator.cockpit import build_cockpit, render_markdown
 from mto_orchestrator.cli import _set_mission_state
+from mto_orchestrator.connector_waves import (continue_wave, import_wave_result,
+    next_waiting_wave, plan_connector_waves)
 from mto_orchestrator.decisions import aggregate_decisions, record_decision
 from mto_orchestrator.efficiency import evaluate_efficiency
 from mto_orchestrator.identity import FixtureConnectorVerifier, can_move_between, record_verification
@@ -18,6 +20,7 @@ from mto_orchestrator.scheduler import run_mission, validate_graph
 from mto_orchestrator.schema import SchemaValidationError, validate_document
 from mto_orchestrator.store import MissionStore, initial_state
 from mto_orchestrator.workers import read_mto_fixture
+from mto_orchestrator.phase2_workers import reference_comparison_worker
 
 
 NOW = datetime.now(timezone.utc).isoformat()
@@ -507,6 +510,294 @@ class DecisionCockpitEfficiencyTests(unittest.TestCase):
         self.assertEqual(fixture["scope"]["ado_status_snapshot"]["freshness"], "HISTORICAL_NOT_REVERIFIED")
         self.assertEqual(fixture["scope"]["ado_status_snapshot"]["observed_values"]["design"], "UNCLEAR")
         self.assertTrue(fixture["scope"]["do_not_reopen_gl"])
+
+
+class ConnectorWaveTests(unittest.TestCase):
+    def _connected_worker(self, worker_id, connector="target", role="TARGET", deps=None, **extra):
+        spec = worker(worker_id, dependencies=deps or [], connector_id=connector,
+                      required_role=role, estimated_automated_effort=0.1,
+                      records_represented=2, permitted_actions=["d365.read_approved_capability_settings"],
+                      scope_slice={"approved_capability_id": worker_id},
+                      approved_scope_id="TEST-SCOPE", read_execution_authorized=True)
+        spec.update(extra)
+        return spec
+
+    def _prepare_waves(self, specs):
+        store = MissionStore(Path(tempfile.mkdtemp()) / "missions")
+        manifest = sample_manifest()
+        store.save_mission(manifest)
+        store.save_state(initial_state(manifest, specs))
+        waves = plan_connector_waves(store, "TEST-MISSION", specs)
+        return store, waves
+
+    def _identity(self, connector_id="target", **updates):
+        identity = {"connector_id": connector_id, "server_identity": "stub-target",
+                    "environment_url": "https://target.example.invalid/", "environment_role": "TARGET",
+                    "legal_entities": ["T001"], "read_only": True, "captured_at": NOW,
+                    "evidence_references": ["host-session:identity-check"]}
+        identity.update(updates)
+        return identity
+
+    def _package(self, store, wave, identity=None):
+        specs = {row["worker_id"]: row["spec"] for row in store.load_state("TEST-MISSION")["workers"]}
+        rows = []
+        refs = ["host-session:wave-evidence"]
+        for worker_id in wave["queued_worker_ids"]:
+            result = result_for(specs[worker_id])
+            result["evidence_references"] = refs.copy()
+            result["metrics"]["actions_performed"] = 0
+            rows.append({"worker_id": worker_id, "result": result})
+        return {"schema_version": 1, "mission_id": "TEST-MISSION", "wave_id": wave["wave_id"],
+                "connector_id": wave["connector_id"], "identity_evidence": identity or self._identity(),
+                "generated_at": NOW, "write_count": 0, "evidence_references": refs, "workers": rows}
+
+    def test_waiting_for_connector_lifecycle_is_persisted(self):
+        spec = self._connected_worker("alpha")
+        store, waves = self._prepare_waves([spec])
+        saved = store.load_state("TEST-MISSION")
+        self.assertEqual(saved["workers"][0]["status"], "WAITING_FOR_CONNECTOR")
+        self.assertEqual(saved["workers"][0]["connector_wait"]["required_connector_id"], "target")
+        self.assertEqual(waves[0]["status"], "WAITING_FOR_CONNECTOR")
+
+    def test_wave_schema_and_invalid_status(self):
+        _, waves = self._prepare_waves([self._connected_worker("alpha")])
+        validate_document("connector-wave", waves[0])
+        invalid = dict(waves[0], status="INVALID")
+        with self.assertRaises(SchemaValidationError):
+            validate_document("connector-wave", invalid)
+
+    def test_workers_are_grouped_by_connector_identity(self):
+        specs = [self._connected_worker("one"), self._connected_worker("two")]
+        _, waves = self._prepare_waves(specs)
+        self.assertEqual(len(waves), 1)
+        self.assertEqual(set(waves[0]["queued_worker_ids"]), {"one", "two"})
+
+    def test_multiple_workers_are_batched_into_one_wave(self):
+        _, waves = self._prepare_waves([self._connected_worker("a"), self._connected_worker("b"), self._connected_worker("c")])
+        self.assertEqual(len(waves), 1)
+        self.assertEqual(len(waves[0]["queued_worker_ids"]), 3)
+
+    def test_dependent_worker_is_excluded_until_dependency_complete(self):
+        specs = [self._connected_worker("root"), self._connected_worker("child", deps=["root"])]
+        store, waves = self._prepare_waves(specs)
+        self.assertEqual(waves[0]["queued_worker_ids"], ["root"])
+        self.assertEqual({row["worker_id"]: row["status"] for row in store.load_state("TEST-MISSION")["workers"]}["child"], "WAITING_FOR_DEPENDENCY")
+
+    def test_wave_prioritization_uses_priority_batch_and_blocker_value(self):
+        specs = [self._connected_worker("low", connector="target", required_role="TARGET", priority=1,
+                                       expected_environment="https://low.example.invalid"),
+                 self._connected_worker("high", connector="target", required_role="TARGET", priority=20,
+                                       expected_environment="https://high.example.invalid", blocker_removal_value=5)]
+        store, waves = self._prepare_waves(specs)
+        self.assertIn("high.example.invalid", next_waiting_wave(store.load_state("TEST-MISSION"))["expected_environment"])
+        self.assertEqual(len(waves), 2)
+
+    def test_connector_identity_mismatch_blocks_wave_and_preserves_workers(self):
+        store, waves = self._prepare_waves([self._connected_worker("alpha")])
+        mismatch = self._identity(environment_role="REFERENCE")
+        with self.assertRaisesRegex(ValueError, "CONNECTOR MISMATCH"):
+            continue_wave(store, "TEST-MISSION", mismatch)
+        state = store.load_state("TEST-MISSION")
+        self.assertEqual(state["connector_waves"][0]["status"], "BLOCKED")
+        self.assertEqual(state["workers"][0]["status"], "WAITING_FOR_CONNECTOR")
+
+    def test_matching_connector_activation_verifies_role_entity_and_readonly(self):
+        store, waves = self._prepare_waves([self._connected_worker("alpha")])
+        handoff = continue_wave(store, "TEST-MISSION", self._identity())
+        self.assertEqual(handoff["wave_id"], waves[0]["wave_id"])
+        self.assertTrue(handoff["verified_connector_expectations"]["read_only"])
+        self.assertTrue(store.handoff_path("TEST-MISSION", waves[0]["wave_id"]).is_file())
+
+    def test_connector_activation_does_not_replace_scope_authorization(self):
+        spec = self._connected_worker("alpha")
+        spec["read_execution_authorized"] = False
+        store, _ = self._prepare_waves([spec])
+        with self.assertRaisesRegex(PermissionError, "explicit approved read scope"):
+            continue_wave(store, "TEST-MISSION", self._identity())
+
+    def test_changed_connector_declaration_fingerprint_blocks_wave(self):
+        store, _ = self._prepare_waves([self._connected_worker("alpha")])
+        manifest = store.load_mission("TEST-MISSION")
+        manifest["connectors"][0]["environment_url"] = "https://different.example.invalid"
+        store.save_mission(manifest)
+        with self.assertRaisesRegex(ValueError, "declaration fingerprint is stale"):
+            continue_wave(store, "TEST-MISSION", self._identity())
+
+    def test_continue_command_is_registered_and_requires_mission_id(self):
+        from mto_orchestrator.cli import build_parser
+        args = build_parser().parse_args(["continue", "TEST-MISSION"])
+        self.assertEqual(args.command, "continue")
+        self.assertEqual(args.mission_id, "TEST-MISSION")
+
+    def test_wave_result_import_persists_one_checkpoint_and_results(self):
+        specs = [self._connected_worker("alpha"), self._connected_worker("beta")]
+        store, waves = self._prepare_waves(specs)
+        handoff = continue_wave(store, "TEST-MISSION", self._identity())
+        wave = store.load_state("TEST-MISSION")["connector_waves"][0]
+        state = import_wave_result(store, "TEST-MISSION", self._package(store, wave))
+        self.assertEqual(state["connector_waves"][0]["status"], "COMPLETE")
+        self.assertTrue(store.wave_checkpoint_path("TEST-MISSION", wave["wave_id"]).is_file())
+        self.assertEqual(sum(row["status"] == "COMPLETE" for row in state["workers"]), 2)
+
+    def test_invalid_wave_result_is_rejected(self):
+        store, waves = self._prepare_waves([self._connected_worker("alpha")])
+        continue_wave(store, "TEST-MISSION", self._identity())
+        wave = store.load_state("TEST-MISSION")["connector_waves"][0]
+        package = self._package(store, wave)
+        package["mission_id"] = "OTHER"
+        with self.assertRaisesRegex(ValueError, "mission ID mismatch"):
+            import_wave_result(store, "TEST-MISSION", package)
+
+    def test_phase_two_import_rejects_nonzero_writes_or_actions(self):
+        store, _ = self._prepare_waves([self._connected_worker("alpha")])
+        continue_wave(store, "TEST-MISSION", self._identity())
+        wave = store.load_state("TEST-MISSION")["connector_waves"][0]
+        package = self._package(store, wave)
+        package["write_count"] = 1
+        with self.assertRaises((SchemaValidationError, PermissionError)):
+            import_wave_result(store, "TEST-MISSION", package)
+        package = self._package(store, wave)
+        package["workers"][0]["result"]["metrics"]["actions_performed"] = 1
+        with self.assertRaisesRegex(PermissionError, "actions performed"):
+            import_wave_result(store, "TEST-MISSION", package)
+
+    def test_connector_wait_does_not_change_connector_independent_work(self):
+        connected = self._connected_worker("connected")
+        local = worker("local")
+        local["connector_independent"] = True
+        store, _ = self._prepare_waves([connected, local])
+        states = {row["worker_id"]: row["status"] for row in store.load_state("TEST-MISSION")["workers"]}
+        self.assertEqual(states, {"connected": "WAITING_FOR_CONNECTOR", "local": "QUEUED"})
+
+    def test_waiting_wave_and_pending_action_survive_store_restart(self):
+        store, waves = self._prepare_waves([self._connected_worker("alpha")])
+        restarted = MissionStore(store.root)
+        state = restarted.load_state("TEST-MISSION")
+        self.assertEqual(next_waiting_wave(state)["wave_id"], waves[0]["wave_id"])
+        self.assertEqual(next_waiting_wave(state)["status"], "WAITING_FOR_CONNECTOR")
+
+    def test_completed_workers_are_not_replanned(self):
+        spec = self._connected_worker("alpha")
+        store, waves = self._prepare_waves([spec])
+        continue_wave(store, "TEST-MISSION", self._identity())
+        wave = store.load_state("TEST-MISSION")["connector_waves"][0]
+        import_wave_result(store, "TEST-MISSION", self._package(store, wave))
+        before = store.load_state("TEST-MISSION")["workers"][0]
+        self.assertEqual(before["connector_provenance"]["identity_fingerprint"], wave["identity_fingerprint"])
+        self.assertEqual(before["evidence_status"], "CURRENT")
+        result_reference = before["result_reference"]
+        self.assertEqual(plan_connector_waves(store, "TEST-MISSION", [spec]), [])
+        after = store.load_state("TEST-MISSION")["workers"][0]
+        self.assertEqual(after["status"], "COMPLETE")
+        self.assertEqual(after["result_reference"], result_reference)
+
+    def test_changed_connector_fingerprint_stales_only_dependent_wave_evidence(self):
+        target_spec = self._connected_worker("target-worker")
+        unrelated_spec = worker("unrelated-worker")
+        unrelated_spec["connector_independent"] = True
+        specs = [target_spec, unrelated_spec]
+        store, waves = self._prepare_waves(specs)
+        self.assertEqual(len(waves), 1)
+        continue_wave(store, "TEST-MISSION", self._identity())
+        old_wave = store.load_state("TEST-MISSION")["connector_waves"][0]
+        import_wave_result(store, "TEST-MISSION", self._package(store, old_wave))
+
+        state = store.load_state("TEST-MISSION")
+        unrelated = next(row for row in state["workers"] if row["worker_id"] == "unrelated-worker")
+        unrelated_result = result_for(unrelated_spec)
+        unrelated_path = store.save_result("TEST-MISSION", unrelated_result)
+        unrelated["status"] = "COMPLETE"
+        unrelated["attempts"] = 1
+        unrelated["result_reference"] = unrelated_path.relative_to(store.mission_dir("TEST-MISSION")).as_posix()
+        store.save_state(state)
+        old_checkpoint_path = store.wave_checkpoint_path("TEST-MISSION", old_wave["wave_id"])
+        old_checkpoint = old_checkpoint_path.read_bytes()
+
+        manifest = store.load_mission("TEST-MISSION")
+        manifest["connectors"][0]["environment_url"] = "https://changed-target.example.invalid"
+        store.save_mission(manifest)
+        replacement_waves = plan_connector_waves(store, "TEST-MISSION", specs)
+
+        updated = store.load_state("TEST-MISSION")
+        target = next(row for row in updated["workers"] if row["worker_id"] == "target-worker")
+        unrelated_after = next(row for row in updated["workers"] if row["worker_id"] == "unrelated-worker")
+        historical = next(row for row in updated["connector_waves"] if row["wave_id"] == old_wave["wave_id"])
+        self.assertEqual(len(replacement_waves), 1)
+        self.assertNotEqual(replacement_waves[0]["wave_id"], old_wave["wave_id"])
+        self.assertEqual(target["status"], "WAITING_FOR_CONNECTOR")
+        self.assertEqual(target.get("evidence_status"), "STALE")
+        self.assertIsNone(target["result_reference"])
+        self.assertTrue(target.get("stale_result_reference"))
+        self.assertEqual(unrelated_after["status"], "COMPLETE")
+        self.assertEqual(unrelated_after["result_reference"], unrelated["result_reference"])
+        self.assertEqual(historical["status"], "COMPLETE")
+        self.assertEqual(historical.get("evidence_status"), "STALE")
+        self.assertIn("target-worker", historical["stale_worker_ids"])
+        self.assertEqual(old_checkpoint_path.read_bytes(), old_checkpoint)
+        self.assertTrue(any(event.get("type") == "connector_wave_result_stale" for event in updated["stale"]))
+        cockpit = build_cockpit(store, "TEST-MISSION")
+        self.assertIn("Enable connector:\ntarget", cockpit["next_connector_action"])
+        self.assertEqual(cockpit["stale_evidence"][0]["worker_id"], "target-worker")
+
+        stale_result_path = store.mission_dir("TEST-MISSION") / target["stale_result_reference"]
+        stale_result_bytes = stale_result_path.read_bytes()
+        next_wave = replacement_waves[0]
+        next_identity = self._identity(environment_url=next_wave["expected_environment"])
+        continue_wave(store, "TEST-MISSION", next_identity)
+        state = store.load_state("TEST-MISSION")
+        ready_wave = next(row for row in state["connector_waves"] if row["wave_id"] == next_wave["wave_id"])
+        replacement_package = self._package(store, ready_wave, identity=next_identity)
+        imported = import_wave_result(store, "TEST-MISSION", replacement_package)
+        reassessed = next(row for row in imported["workers"] if row["worker_id"] == "target-worker")
+        self.assertEqual(reassessed["attempts"], 2)
+        self.assertNotEqual(reassessed["result_reference"], target["stale_result_reference"])
+        self.assertEqual(stale_result_path.read_bytes(), stale_result_bytes)
+
+    def test_stale_connector_fingerprint_rejected(self):
+        store, _ = self._prepare_waves([self._connected_worker("alpha")])
+        stale = self._identity(server_identity="different-server")
+        with self.assertRaisesRegex(ValueError, "CONNECTOR MISMATCH"):
+            continue_wave(store, "TEST-MISSION", stale)
+
+    def test_cockpit_renders_one_next_connector_action(self):
+        store, _ = self._prepare_waves([self._connected_worker("alpha"), self._connected_worker("beta")])
+        cockpit = build_cockpit(store, "TEST-MISSION")
+        self.assertIn("Enable connector:\ntarget", cockpit["next_connector_action"])
+        self.assertIn("Queued workers:\n2", cockpit["next_connector_action"])
+        self.assertIn("type:\n\ncontinue", cockpit["next_connector_action"])
+
+    def test_workers_per_switch_telemetry(self):
+        store, _ = self._prepare_waves([self._connected_worker("alpha"), self._connected_worker("beta")])
+        continue_wave(store, "TEST-MISSION", self._identity())
+        cockpit = build_cockpit(store, "TEST-MISSION")
+        self.assertEqual(cockpit["connector_wave_metrics"]["workers_per_connector_switch"], 2.0)
+
+    def test_user_actions_per_capability_telemetry_after_import(self):
+        store, _ = self._prepare_waves([self._connected_worker("alpha"), self._connected_worker("beta")])
+        continue_wave(store, "TEST-MISSION", self._identity())
+        wave = store.load_state("TEST-MISSION")["connector_waves"][0]
+        import_wave_result(store, "TEST-MISSION", self._package(store, wave))
+        cockpit = build_cockpit(store, "TEST-MISSION")
+        self.assertEqual(cockpit["connector_wave_metrics"]["user_actions_per_capability"], 1.0)
+
+    def test_automation_not_economic_is_surfaced(self):
+        store, _ = self._prepare_waves([self._connected_worker("alpha")])
+        state = store.load_state("TEST-MISSION")
+        state["connector_wave_metrics"]["estimated_equivalent_manual_effort"] = 0
+        state["connector_wave_metrics"]["user_interventions"] = 1
+        state["connector_wave_metrics"]["capabilities_assessed"] = 1
+        state["connector_wave_metrics"]["estimated_user_effort_hours"] = 1
+        store.save_state(state)
+        self.assertEqual(build_cockpit(store, "TEST-MISSION")["connector_wave_metrics"]["economic_warning"], "AUTOMATION NOT ECONOMIC")
+
+    def test_reference_worker_is_only_spawned_for_material_target_finding(self):
+        self.assertIsNone(reference_comparison_worker("t", {"classification": "BASELINE ACCEPTABLE"}, "C1", {}))
+        self.assertIsNotNone(reference_comparison_worker("t", {"classification": "CLEAR CONFIGURATION GAP"}, "C1", {}))
+
+    def test_phase_two_contract_never_reopens_gl(self):
+        fixture = read_mto_fixture()
+        self.assertTrue(fixture["scope"]["do_not_reopen_gl"])
+        self.assertFalse(any("general-ledger" in spec["worker_id"] for spec in []))
 
 
 if __name__ == "__main__":
