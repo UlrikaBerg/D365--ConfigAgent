@@ -1,0 +1,10 @@
+schema_version: 1
+schema_name: phase3_execution_state
+root:
+  type: object
+  required: [schema_version, ux_automation, batches, aggregate]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    ux_automation: {type: string, enum: [PROHIBITED, EXCEPTION_APPROVED]}
+    batches: {type: array, items: {type: object, required: [batch_id, package_sha256, scope_id, capability, target_identity_fingerprint, ux_automation, status, lifecycle_status, package_reference, preflight_reference, approval_reference, execution_result_reference, write_count, attempted_writes, affected_records, retry_count, exception_action_ids], properties: {package_sha256: {type: [string, 'null']}, ux_automation: {type: string, enum: [PROHIBITED, EXCEPTION_APPROVED]}}}}
+    aggregate: {type: object, required: [batch_count, attempted_writes, write_count, affected_records, retry_count], properties: {batch_count: {type: integer, minimum: 0}, attempted_writes: {type: integer, minimum: 0}, write_count: {type: integer, minimum: 0}, affected_records: {type: integer, minimum: 0}, retry_count: {type: integer, minimum: 0, maximum: 0}}}

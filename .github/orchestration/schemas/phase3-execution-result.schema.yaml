@@ -1,0 +1,24 @@
+schema_version: 1
+schema_name: phase3_execution_result
+root:
+  type: object
+  required: [schema_version, mission_id, batch_id, package_sha256, target_identity_fingerprint, approval_reference, approval_count, status, outcomes, exceptions, exception_only_escalations, attempted_writes, write_count, affected_records, retry_count, economics, ux_automation, completed_at]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    mission_id: {type: string, min_length: 1}
+    batch_id: {type: string, min_length: 1}
+    package_sha256: {type: string, min_length: 64}
+    target_identity_fingerprint: {type: string, min_length: 64}
+    approval_reference: {type: [string, 'null']}
+    approval_count: {type: integer, minimum: 0, maximum: 1}
+    status: {type: string, enum: [COMPLETE, PARTIAL, BLOCKED]}
+    outcomes: {type: array, min_items: 1, items: {type: object, required: [action_id, operation, entity_set, natural_key, approved_payload, attempted_payload, target_identity, collision_result, response, readback, reconciliation, write_count, affected_records, approval_reference, evidence_references], properties: {operation: {type: string, enum: [CREATE, UPDATE]}, attempted_payload: {type: [object, 'null']}, response: {type: [object, 'null'], required: [response_status, attempt_count, retry_count, attempted_payload], properties: {response_status: {type: string, enum: [SUCCEEDED, REJECTED, AMBIGUOUS]}, attempt_count: {type: integer, enum: [1]}, retry_count: {type: integer, enum: [0]}}}, readback: {type: [object, 'null'], properties: {status: {type: string, enum: [FOUND, NOT_FOUND, FAILED, UNVERIFIABLE, PRECHECK_IDENTICAL]}}}, collision_result: {type: string, enum: [ABSENT, IDENTICAL, CONFLICT, UNVERIFIABLE, UPDATE BASELINE MATCHED, NOT_EXECUTED]}, write_count: {type: integer, minimum: 0, maximum: 1}, affected_records: {type: integer, minimum: 0, maximum: 1}, reconciliation: {type: string, enum: [NO CHANGE REQUIRED, CREATE SUCCESS, UPDATE SUCCESS, COLLISION — FINANSTANT REQUIRED, WRITE REJECTED — CONTRACT LEARNING REQUIRED, READBACK MISMATCH, READBACK FAILED, NOT FOUND AFTER CREATE, AUTOMATION NOT ECONOMIC, BLOCKED — TECHNICAL EXECUTION PATH]}}}}
+    exceptions: {type: array}
+    exception_only_escalations: {type: array}
+    attempted_writes: {type: integer, minimum: 0}
+    write_count: {type: integer, minimum: 0}
+    affected_records: {type: integer, minimum: 0}
+    retry_count: {type: integer, minimum: 0, maximum: 0}
+    economics: {type: object}
+    ux_automation: {type: string, enum: [PROHIBITED, EXCEPTION_APPROVED]}
+    completed_at: {type: string, min_length: 1}

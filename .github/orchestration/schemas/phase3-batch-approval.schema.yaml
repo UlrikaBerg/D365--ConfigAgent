@@ -1,0 +1,17 @@
+schema_version: 1
+schema_name: phase3_batch_approval
+root:
+  type: object
+  required: [schema_version, mission_id, batch_id, decision, approval_count, approval_reference, package_sha256, preflight_sha256, target_identity_fingerprint, approved_action_ids, recorded_at]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    mission_id: {type: string, min_length: 1}
+    batch_id: {type: string, min_length: 1}
+    decision: {type: string, enum: [APPROVE, REJECT]}
+    approval_count: {type: integer, enum: [1]}
+    approval_reference: {type: string, min_length: 1}
+    package_sha256: {type: string, min_length: 64}
+    preflight_sha256: {type: string, min_length: 64}
+    target_identity_fingerprint: {type: string, min_length: 64}
+    approved_action_ids: {type: array}
+    recorded_at: {type: string, min_length: 1}

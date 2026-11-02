@@ -1,0 +1,26 @@
+schema_version: 1
+schema_name: phase3_action_batch
+root:
+  type: object
+  required: [schema_version, mission_id, batch_id, scope_id, capability, target, execution_path, mechanism_status, mechanism_evidence, ux_automation, approval_policy, collision_policy, prerequisites, actions, readback_strategy, recovery, economics, created_at, package_sha256]
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    mission_id: {type: string, min_length: 1}
+    batch_id: {type: string, min_length: 1}
+    scope_id: {type: string, min_length: 1}
+    capability: {type: string, min_length: 1}
+    target: {type: object, required: [connector_id, server_identity, environment_url, environment_role, legal_entities, identity_fingerprint]}
+    execution_path: {type: string, enum: [ODATA, DMF, OTHER_PROGRAMMATIC, UX]}
+    mechanism_status: {type: string, enum: [SUPPORTED]}
+    mechanism_evidence: {type: array, min_items: 1}
+    ux_automation: {type: string, enum: [PROHIBITED, EXCEPTION_APPROVED]}
+    ux_exception_approval: {type: [object, 'null'], required: [status, approval_reference, approved_action_ids], properties: {status: {type: string, enum: [APPROVED]}, approval_reference: {type: string, min_length: 1}, approved_action_ids: {type: array, min_items: 1}}}
+    approval_policy: {type: object, required: [approval_count, approval_binding], properties: {approval_count: {type: integer, enum: [1]}}}
+    collision_policy: {type: object}
+    prerequisites: {type: array, min_items: 1, items: {type: object, required: [id, status], properties: {status: {type: string, enum: [SATISFIED]}}}}
+    actions: {type: array, min_items: 1, items: {type: object, required: [action_id, operation, entity_set, entity_type, scope_disposition, natural_key, payload, idempotency_key, readback_fields, dependencies, expected_before], properties: {operation: {type: string, enum: [CREATE, UPDATE]}, scope_disposition: {type: string, enum: [IN_SCOPE, ALREADY_SATISFIED]}, expected_before: {type: [object, 'null']}}}}
+    readback_strategy: {type: object, required: [method]}
+    recovery: {type: object, required: [non_destructive_plan]}
+    economics: {type: object, required: [classification], properties: {classification: {type: string, enum: [AUTOMATION ECONOMIC, AUTOMATION NOT ECONOMIC, NOT YET MEASURABLE]}}}
+    created_at: {type: string, min_length: 1}
+    package_sha256: {type: string, min_length: 64}
