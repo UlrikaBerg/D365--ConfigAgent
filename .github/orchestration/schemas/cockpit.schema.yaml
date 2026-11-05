@@ -19,6 +19,38 @@ root:
     warnings: {type: array}
     drill_down: {type: array}
     next_connector_action: {type: [string, 'null']}
+    next_engineering_action: {type: [string, 'null']}
+    next_engineering_action_scope: {type: [string, 'null']}
+    phase3_preflight: {type: object}
+    phase3_execution: {type: [object, 'null']}
     connector_waves: {type: array}
     connector_wave_metrics: {type: object}
     stale_evidence: {type: array}
+    read_feasibility_progress:
+      type: object
+      properties:
+        in_scope_capabilities: {type: integer, minimum: 0}
+        completed_capabilities: {type: integer, minimum: 0}
+        established: {type: integer, minimum: 0}
+        partial: {type: integer, minimum: 0}
+        not_established: {type: integer, minimum: 0}
+        feasibility_workers_queued: {type: integer, minimum: 0}
+        feasibility_workers_completed: {type: integer, minimum: 0}
+        baseline_workers_created: {type: integer, minimum: 0}
+        baseline_workers_completed: {type: integer, minimum: 0}
+        baseline_acceptable: {type: integer, minimum: 0}
+        scenario_not_instantiated: {type: integer, minimum: 0}
+        scenarios_parked: {type: integer, minimum: 0}
+        configuration_gaps: {type: integer, minimum: 0}
+        decisions_required: {type: integer, minimum: 0}
+        evidence_gaps: {type: integer, minimum: 0}
+        reference_workers_queued: {type: integer, minimum: 0}
+        total_workers_completed: {type: integer, minimum: 0}
+        decisions_visible: {type: integer, minimum: 0}
+        last_wave_workers_per_connector_switch: {type: number, minimum: 0}
+        last_wave_user_actions_per_capability: {type: number, minimum: 0}
+        last_wave_connector_switches: {type: integer, minimum: 0}
+        last_wave_user_actions: {type: integer, minimum: 0}
+        configuration_gaps_found: {type: integer, minimum: 0}
+        decisions_generated: {type: integer, minimum: 0}
+        next_human_action: {type: string}

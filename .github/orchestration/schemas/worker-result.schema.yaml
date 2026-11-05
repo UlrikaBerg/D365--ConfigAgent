@@ -8,6 +8,9 @@ classifications:
   - EVIDENCE / INTERFACE GAP — BLOCKING
   - EVIDENCE / INTERFACE GAP — NON-BLOCKING
   - AUTOMATION NOT ECONOMIC
+  - READ FEASIBILITY ESTABLISHED
+  - READ FEASIBILITY PARTIAL
+  - READ FEASIBILITY NOT ESTABLISHED
 lifecycle_states: [QUEUED, RUNNING, WAITING_FOR_DEPENDENCY, WAITING_FOR_FINANSTANT, READY_FOR_EXECUTION, EXECUTING, VALIDATING, COMPLETE, PARKED, FAILED, CANCELLED]
 root:
   type: object
@@ -16,7 +19,7 @@ root:
     worker_id: {type: string, min_length: 1}
     capability: {type: string, min_length: 1}
     lifecycle_status: {type: string, enum: [QUEUED, RUNNING, WAITING_FOR_DEPENDENCY, WAITING_FOR_FINANSTANT, READY_FOR_EXECUTION, EXECUTING, VALIDATING, COMPLETE, PARKED, FAILED, CANCELLED]}
-    classification: {type: string, enum: [BASELINE ACCEPTABLE, SCENARIO NOT INSTANTIATED, CLEAR CONFIGURATION GAP, FINANSTANT DECISION REQUIRED, EVIDENCE / INTERFACE GAP — BLOCKING, EVIDENCE / INTERFACE GAP — NON-BLOCKING, AUTOMATION NOT ECONOMIC]}
+    classification: {type: string, enum: [BASELINE ACCEPTABLE, SCENARIO NOT INSTANTIATED, CLEAR CONFIGURATION GAP, FINANSTANT DECISION REQUIRED, EVIDENCE / INTERFACE GAP — BLOCKING, EVIDENCE / INTERFACE GAP — NON-BLOCKING, AUTOMATION NOT ECONOMIC, READ FEASIBILITY ESTABLISHED, READ FEASIBILITY PARTIAL, READ FEASIBILITY NOT ESTABLISHED]}
     summary: {type: string}
     evidence_references: {type: array}
     dependency_status: {type: object}
@@ -25,3 +28,19 @@ root:
     checkpoint_reference: {type: string}
     timestamp: {type: string}
     connector_provenance: {type: [object, 'null']}
+    read_feasibility:
+      type: object
+      required: [capability_id, display_name, functional_domain, status, surfaces, bounded_filter_method, legal_entity_context, sufficiency_reason, next_assessment_worker, baseline_assessment_completed]
+      properties:
+        capability_id: {type: string, min_length: 1}
+        display_name: {type: string, min_length: 1}
+        functional_domain: {type: string, min_length: 1}
+        status: {type: string, enum: [ESTABLISHED, PARTIAL, NOT_ESTABLISHED]}
+        surfaces: {type: array}
+        bounded_filter_method: {type: string}
+        legal_entity_context: {type: string}
+        sufficiency_reason: {type: string}
+        next_assessment_worker: {type: string, enum: [READY, NOT_READY]}
+        baseline_assessment_completed: {type: boolean}
+        baseline_worker_id: {type: [string, 'null']}
+      reference_workers_queued: {type: array}

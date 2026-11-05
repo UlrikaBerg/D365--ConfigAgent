@@ -13,6 +13,7 @@ from .connector_waves import (continue_wave, connector_action_text, import_wave_
 from .demo import run_efficiency_demo, run_local_demo
 from .intake import collect_intake
 from .manifest import manifest_from_intake, validate_mission_readiness
+from .production_planner import prepare_read_feasibility_wave
 from .scheduler import run_mission
 from .decisions import record_decision
 from .decisions import aggregate_decisions
@@ -91,6 +92,24 @@ def _mission_command(args) -> int:
         wave = next_waiting_wave(store.load_state(args.mission_id))
         if wave:
             print(connector_action_text(wave))
+        return 0
+
+    if args.command == "plan-feasibility-wave":
+        prepared = prepare_read_feasibility_wave(ROOT, store, args.mission_id, args.limit)
+        gate = prepared["gate"]
+        if gate is None:
+            print("No eligible NOT_ESTABLISHED IN feasibility work remains.")
+            return 0
+        print(gate["title"])
+        print("\nEnable:\n" + gate["enable"])
+        print("\nExpected:\n" + gate["expected"])
+        print("\nFeasibility workers queued:\n" + str(gate["feasibility_workers_queued"]))
+        print("\nCapabilities:")
+        for capability in gate["capabilities"]:
+            print("- " + capability)
+        print("\nExpected user effort:\n" + gate["expected_user_effort"])
+        print("\n" + gate["instruction"])
+        print("\nNo live connector access has occurred. The wave remains human-gated.")
         return 0
 
     if args.command == "continue":
@@ -206,6 +225,9 @@ def build_parser() -> argparse.ArgumentParser:
     cockpit.add_argument("mission_id")
     plan = sub.add_parser("plan-waves", help="group eligible read-only workers into durable connector waves")
     plan.add_argument("mission_id")
+    feasibility_plan = sub.add_parser("plan-feasibility-wave", help="select and persist one human-gated MTO TARGET read-feasibility wave")
+    feasibility_plan.add_argument("mission_id")
+    feasibility_plan.add_argument("--limit", type=int, default=12, help="maximum feasibility workers to select (default: 12)")
     cont = sub.add_parser("continue", help="verify host connector identity and prepare the active wave batch")
     cont.add_argument("mission_id")
     cont.add_argument("--identity-evidence", type=Path, help="host-produced active-session identity evidence; defaults to mission session-identity.yaml")

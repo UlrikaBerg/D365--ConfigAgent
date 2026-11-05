@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import copy
 from pathlib import Path
 import tempfile
 import threading
@@ -22,8 +23,9 @@ from mto_orchestrator.store import MissionStore, initial_state
 from mto_orchestrator.workers import read_mto_fixture
 from mto_orchestrator.phase2_workers import reference_comparison_worker
 from mto_orchestrator.production_planner import (build_capability_catalogue,
-    load_mission_plan, plan_production_target_wave)
-from mto_orchestrator.yamlio import load_yaml
+    load_mission_plan, plan_production_target_wave, prepare_read_feasibility_wave,
+    select_read_feasibility_wave)
+from mto_orchestrator.yamlio import dump_yaml, load_yaml
 
 
 NOW = datetime.now(timezone.utc).isoformat()
@@ -845,6 +847,76 @@ class ProductionPlannerTests(unittest.TestCase):
         state = state or {"mission_id": "TEST-MISSION", "workers": []}
         return plan_production_target_wave(manifest, state, scope, decisions, preferred_size)
 
+    def _mto_planner_fixture(self):
+        root = Path(__file__).resolve().parents[2]
+        manifest = sample_manifest("MTO-TARGET-WAVE-PROOF-001")
+        manifest["mission"]["project_id"] = "MTO-Demo"
+        manifest["mission"]["status"] = "ACTIVE"
+        manifest["connectors"] = [{"connector_id": "dynamics365", "server_identity": "standard",
+            "environment_url": "https://standard.example.invalid", "environment_role": "TARGET",
+            "legal_entities": ["MTO1"]}]
+        catalogue = copy.deepcopy(load_yaml(
+            root / "mto_orchestrator" / "fixtures" / "mto_production_capability_scope.yaml")["capabilities"])
+        state = {"mission_id": "MTO-TARGET-WAVE-PROOF-001", "workers": [],
+                 "capability_read_feasibility": {}, "capability_catalogue_snapshot": []}
+        completed = {
+            "MTO-PRD-LANG-001": "mto-target-language-readiness",
+            "MTO-PRD-CAT-001": "mto-target-category-readiness",
+            "MTO-PRD-UOM-001": "mto-target-uom-foundation",
+            "MTO-PRD-DIM-001": "mto-target-dimension-foundation",
+            "MTO-PRD-COLOR-001": "mto-target-color-foundation",
+        }
+        for capability_id, worker_id in completed.items():
+            state["workers"].append({"worker_id": worker_id, "status": "COMPLETE",
+                "evidence_status": "CURRENT", "spec": {"approved_scope_id": capability_id,
+                "worker_type": "target_baseline_assessment"}})
+        decisions = {"items": [{"decision_id": "TEST-CATEGORY-DECISION", "status": "OPEN",
+            "affected_worker_ids": [completed["MTO-PRD-CAT-001"]]}], "deferred_items": []}
+        return root, manifest, catalogue, state, decisions
+
+    def _isolated_planner_fixture(self, entity="MTO1", completed=True):
+        """Synthetic authority and state only; never snapshot an active mission."""
+        fixture_root, _, _, fixture_state, _ = self._mto_planner_fixture()
+        temporary = tempfile.TemporaryDirectory(prefix="planner-fixture-")
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        catalogue = load_yaml(fixture_root / "mto_orchestrator" / "fixtures" /
+                              "mto_production_capability_scope.yaml")
+        for capability in catalogue["capabilities"]:
+            if capability.get("legal_entity_requirement"):
+                capability["legal_entity_requirement"] = entity
+        manifest = sample_manifest("FIXTURE-MISSION")
+        manifest["mission"]["project_id"] = "FIXTURE-PROJECT"
+        manifest["connectors"] = [{"connector_id": "dynamics365", "server_identity": "fixture-target",
+            "environment_url": "https://target.example.invalid", "environment_role": "TARGET",
+            "legal_entities": [entity],
+            "read_capability": {"declared": True, "verified": False},
+            "write_capability": {"declared": False, "verified": False},
+            "verification": {"status": "NOT_VERIFIED", "evidence": []}}]
+        manifest["legal_entities"]["target"] = [entity]
+        manifest["scope"].update({"capability_catalogue_reference": "catalogue.yaml",
+            "scope_authority": catalogue["scope_authority"],
+            "project_exception": catalogue["project_exception"]})
+        project = {"project": {"id": "FIXTURE-PROJECT"},
+            "environments": {"target": {"base_legal_entity": entity,
+                "environment_name": "https://target.example.invalid"}},
+            "legal_entities": {"base": {"id": entity}}}
+        (root / "active-project.yaml").write_bytes(dump_yaml({"active_project": {
+            "id": "FIXTURE-PROJECT", "manifest": "project.yaml"}}))
+        (root / "project.yaml").write_bytes(dump_yaml(project))
+        (root / "catalogue.yaml").write_bytes(dump_yaml(catalogue))
+        store = MissionStore(root / "isolated-missions")
+        store.save_mission(manifest)
+        state = initial_state(manifest, [])
+        if completed:
+            state["workers"] = copy.deepcopy(fixture_state["workers"])
+            for worker in state["workers"]:
+                worker.update({"capability": worker["spec"]["approved_scope_id"],
+                               "attempts": 1, "checkpoints": [], "result_reference": None})
+            state["dependency_graph"]["nodes"] = [row["worker_id"] for row in state["workers"]]
+        store.save_state(state)
+        return root, store, manifest, catalogue
+
     def test_planner_discovers_multiple_in_capabilities_without_worker_names(self):
         plan = self._plan(self._scope(8))
         self.assertEqual(len(plan["selected_capabilities"]), 8)
@@ -954,12 +1026,10 @@ class ProductionPlannerTests(unittest.TestCase):
         self.assertEqual(plan["selected_worker_specs"][0]["approved_scope_id"], scope[0]["scope_id"])
 
     def test_general_ledger_and_completed_product_work_are_not_reopened(self):
-        from pathlib import Path
-        from mto_orchestrator.store import MissionStore
-        from mto_orchestrator.production_planner import load_mission_plan
-        root = Path(__file__).resolve().parents[2]
-        store = MissionStore(root / ".orchestrator" / "missions")
-        plan = load_mission_plan(root, store, "MTO-TARGET-WAVE-PROOF-001")
+        root, store, manifest, _ = self._isolated_planner_fixture()
+        before = store.state_path(manifest["mission"]["mission_id"]).read_bytes()
+        plan = load_mission_plan(root, store, manifest["mission"]["mission_id"])
+        self.assertEqual(store.state_path(manifest["mission"]["mission_id"]).read_bytes(), before)
         selected_ids = {row.capability_id for row in plan["selected_capabilities"]}
         self.assertNotIn("MTO-PRD-LANG-001", selected_ids)
         self.assertNotIn("MTO-PRD-CAT-001", selected_ids)
@@ -970,12 +1040,9 @@ class ProductionPlannerTests(unittest.TestCase):
                              for row in plan["selected_capabilities"]))
 
     def test_active_mto_preview_is_underfilled_for_dependency_reasons_not_worker_defect(self):
-        from pathlib import Path
-        from mto_orchestrator.store import MissionStore
-        from mto_orchestrator.production_planner import load_mission_plan, render_preview
-        root = Path(__file__).resolve().parents[2]
-        store = MissionStore(root / ".orchestrator" / "missions")
-        plan = load_mission_plan(root, store, "MTO-TARGET-WAVE-PROOF-001")
+        from mto_orchestrator.production_planner import render_preview
+        _, manifest, catalogue, state, decisions = self._mto_planner_fixture()
+        plan = plan_production_target_wave(manifest, state, catalogue, decisions)
         self.assertEqual(plan["selected_worker_count"], 0)
         self.assertFalse(plan["should_create_connector_gate"])
         self.assertTrue(plan["underfilled"])
@@ -986,10 +1053,10 @@ class ProductionPlannerTests(unittest.TestCase):
         self.assertIn("MTO-PRD-MASTER-001", plan["decision_blocked_capabilities"])
 
     def test_persisted_finanstants_direct_catalogue_covers_scope_and_preserves_completed_work(self):
-        root = Path(__file__).resolve().parents[2]
-        store = MissionStore(root / ".orchestrator" / "missions")
-        manifest = store.load_mission("MTO-TARGET-WAVE-PROOF-001")
-        state = store.load_state("MTO-TARGET-WAVE-PROOF-001")
+        root, store, fixture_manifest, _ = self._isolated_planner_fixture()
+        mission_id = fixture_manifest["mission"]["mission_id"]
+        manifest = store.load_mission(mission_id)
+        state = store.load_state(mission_id)
         catalogue_doc = load_yaml(root / manifest["scope"]["capability_catalogue_reference"])
         capabilities = catalogue_doc["capabilities"]
         counts = {scope_state: sum(row["scope_state"] == scope_state for row in capabilities)
@@ -1031,12 +1098,145 @@ class ProductionPlannerTests(unittest.TestCase):
         self.assertTrue(approved_but_unreadable)
         self.assertTrue(all(row["scope_state"] == "IN" for row in approved_but_unreadable))
 
-    def test_active_mto_mission_planner_preserves_all_completed_capabilities_and_reports_real_underfill(self):
+    def test_feasibility_wave_selects_breadth_balanced_in_scope_batch_without_mutating_state(self):
         root = Path(__file__).resolve().parents[2]
-        store = MissionStore(root / ".orchestrator" / "missions")
-        before = store.load_state("MTO-TARGET-WAVE-PROOF-001")
-        plan = load_mission_plan(root, store, "MTO-TARGET-WAVE-PROOF-001")
-        after = store.load_state("MTO-TARGET-WAVE-PROOF-001")
+        catalogue_doc = load_yaml(root / "mto_orchestrator" / "fixtures" / "mto_production_capability_scope.yaml")
+        manifest = sample_manifest("MTO-TARGET-WAVE-PROOF-001")
+        manifest["connectors"] = [{"connector_id": "dynamics365", "server_identity": "standard",
+            "environment_url": "https://standard.example.invalid", "environment_role": "TARGET",
+            "legal_entities": ["MTO1"]}]
+        state = {"mission_id": "MTO-TARGET-WAVE-PROOF-001", "workers": [
+            {"worker_id": "mto-target-category-readiness", "status": "COMPLETE",
+             "spec": {"approved_scope_id": "MTO-PRD-CAT-001"}},
+            {"worker_id": "mto-target-language-readiness", "status": "COMPLETE",
+             "spec": {"approved_scope_id": "MTO-PRD-LANG-001"}},
+            {"worker_id": "mto-target-uom-foundation", "status": "COMPLETE",
+             "spec": {"approved_scope_id": "MTO-PRD-UOM-001"}},
+            {"worker_id": "mto-target-dimension-foundation", "status": "COMPLETE",
+             "spec": {"approved_scope_id": "MTO-PRD-DIM-001"}},
+            {"worker_id": "mto-target-color-foundation", "status": "COMPLETE",
+             "spec": {"approved_scope_id": "MTO-PRD-COLOR-001"}},
+        ], "capability_read_feasibility": {}}
+        decisions = {"items": [{"status": "OPEN", "affected_worker_ids": ["mto-target-category-readiness"]}],
+                     "deferred_items": []}
+        before = repr(state)
+        plan = select_read_feasibility_wave(manifest, state, catalogue_doc, decisions, limit=12)
+        selected_ids = {row["capability_id"] for row in plan["selected_capabilities"]}
+        excluded = {row["capability_id"]: row["reason"] for row in plan["excluded"]}
+        self.assertEqual(plan["workers_selected"], 12)
+        self.assertEqual(plan["expected_connector_switches"], 1)
+        self.assertEqual(plan["expected_user_actions"], 2)
+        self.assertEqual(len({row["functional_domain"] for row in plan["selected_capabilities"]}), 6)
+        self.assertTrue(all(row["scope_state"] == "IN" and row["target_read_feasibility"] == "NOT_ESTABLISHED"
+                            for row in plan["selected_capabilities"]))
+        self.assertTrue(all("target_read_feasibility_assessment" == row["worker_type"]
+                            for row in plan["worker_specs"]))
+        self.assertTrue(all(row["same_session_baseline_worker"] for row in plan["worker_specs"]))
+        self.assertNotIn("MTO-FIN-GL-001", selected_ids)
+        self.assertNotIn("MTO-PRD-CAT-001", selected_ids)
+        self.assertNotIn("MTO-PRD-MASTER-001", selected_ids)
+        self.assertEqual(excluded["MTO-LATER-CASE-001"], "LATER_NOT_REQUESTED")
+        self.assertEqual(excluded["MTO-PRD-OUT-CUSTOMERS"], "OUT_OF_SCOPE")
+        self.assertEqual(repr(state), before)
+
+    def test_previously_assessed_not_established_feasibility_is_not_repeated(self):
+        scope = [{"capability_id": "CAP-1", "display_name": "Capability", "functional_domain": "Finance",
+            "scope_state": "IN", "connector_role": "TARGET", "legal_entity_requirement": "MTO1",
+            "target_read_feasibility": "NOT_ESTABLISHED"}]
+        manifest = sample_manifest()
+        manifest["connectors"] = [{"connector_id": "dynamics365", "server_identity": "standard",
+            "environment_url": "https://standard.example.invalid", "environment_role": "TARGET",
+            "legal_entities": ["MTO1"]}]
+        state = {"mission_id": "TEST-MISSION", "workers": [], "capability_read_feasibility": {
+            "CAP-1": {"status": "NOT_ESTABLISHED", "result_reference": "results/feasibility.yaml"}}}
+        plan = select_read_feasibility_wave(manifest, state, {"capabilities": scope})
+        self.assertEqual(plan["workers_selected"], 0)
+        self.assertEqual(plan["excluded"][0]["reason"], "FEASIBILITY_ALREADY_ASSESSED")
+
+    def test_prepare_persists_one_human_gated_wave_without_connector_activation(self):
+        root, isolated, manifest, _ = self._isolated_planner_fixture(completed=False)
+        mission_id = manifest["mission"]["mission_id"]
+        prepared = prepare_read_feasibility_wave(root, isolated, mission_id, limit=12)
+        persisted = isolated.load_state(mission_id)
+        self.assertEqual(len(prepared["waves"]), 1)
+        self.assertEqual(len(prepared["waves"][0]["queued_worker_ids"]), 12)
+        self.assertEqual(prepared["waves"][0]["status"], "WAITING_FOR_CONNECTOR")
+        self.assertEqual(prepared["gate"]["enable"], "dynamics365")
+        self.assertEqual(prepared["gate"]["expected"], "TARGET / https://target.example.invalid / MTO1")
+        self.assertEqual(prepared["gate"]["feasibility_workers_queued"], 12)
+        self.assertEqual(persisted["connector_wave_metrics"]["feasibility_workers_queued"], 12)
+        self.assertEqual(sum(row["spec"].get("worker_type") == "target_read_feasibility_assessment"
+                             for row in persisted["workers"]), 12)
+        self.assertEqual(persisted["connector_waves"][-1]["status"], "WAITING_FOR_CONNECTOR")
+        self.assertEqual(isolated.load_mission(mission_id)["mission"]["status"], "ACTIVE")
+
+    def test_feasibility_context_is_supplied_by_mission_for_multiple_companies(self):
+        for entity in ("MTO1", "DE02"):
+            with self.subTest(entity=entity):
+                _, _, manifest, catalogue = self._isolated_planner_fixture(entity, completed=False)
+                state = initial_state(manifest, [])
+                plan = select_read_feasibility_wave(manifest, state, catalogue, limit=2)
+                self.assertEqual(plan["workers_selected"], 2)
+                self.assertEqual(plan["expected_legal_entities"], [entity])
+                for spec in plan["worker_specs"]:
+                    self.assertEqual(spec["expected_legal_entities"], [entity])
+                    self.assertIn(f"[{entity}]", spec["worker_instructions"])
+                    self.assertIn(f"[{entity}]", spec["same_session_baseline_worker"]["instructions"])
+                    if entity != "MTO1":
+                        self.assertNotIn("MTO1", spec["worker_instructions"])
+
+    def test_missing_target_legal_entity_blocks_without_persistence(self):
+        root, store, manifest, catalogue = self._isolated_planner_fixture(completed=False)
+        mission_id = manifest["mission"]["mission_id"]
+        for missing in ([], [""], ["   "]):
+            with self.subTest(entities=missing):
+                manifest["connectors"][0]["legal_entities"] = missing
+                store.save_mission(manifest)
+                before = store.state_path(mission_id).read_bytes()
+                plan = select_read_feasibility_wave(manifest, store.load_state(mission_id), catalogue)
+                self.assertEqual(plan["status"], "BLOCKED")
+                self.assertEqual(plan["blockers"][0]["reason"], "MISSING_TARGET_LEGAL_ENTITY")
+                self.assertEqual(plan["workers_selected"], 0)
+                prepared = prepare_read_feasibility_wave(root, store, mission_id)
+                self.assertIsNone(prepared["gate"])
+                self.assertEqual(prepared["waves"], [])
+                self.assertEqual(store.state_path(mission_id).read_bytes(), before)
+                self.assertEqual(store.load_mission(mission_id), manifest)
+
+    def test_gate_and_wave_identity_use_configured_company(self):
+        for entity in ("MTO1", "DE02"):
+            with self.subTest(entity=entity):
+                root, store, manifest, _ = self._isolated_planner_fixture(entity, completed=False)
+                prepared = prepare_read_feasibility_wave(root, store, manifest["mission"]["mission_id"], limit=2)
+                self.assertEqual(prepared["gate"]["expected"], f"TARGET / https://target.example.invalid / {entity}")
+                self.assertEqual(prepared["waves"][0]["expected_legal_entities"], [entity])
+
+    def test_gate_rejects_mission_project_company_conflict_without_mutation(self):
+        root, store, manifest, _ = self._isolated_planner_fixture(completed=False)
+        mission_id = manifest["mission"]["mission_id"]
+        manifest["connectors"][0]["legal_entities"] = ["DE02"]
+        store.save_mission(manifest)
+        before = store.state_path(mission_id).read_bytes()
+        prepared = prepare_read_feasibility_wave(root, store, mission_id)
+        self.assertEqual(prepared["plan"]["blockers"][0]["reason"], "TARGET_PROJECT_LEGAL_ENTITY_MISMATCH")
+        self.assertIsNone(prepared["gate"])
+        self.assertEqual(store.state_path(mission_id).read_bytes(), before)
+
+    def test_worker_context_rejects_undeclared_capability_company(self):
+        from mto_orchestrator.production_planner import TargetContextError, feasibility_worker_spec
+        capability = {"capability_id": "CAP-1", "display_name": "Fixture capability", "functional_domain": "Test",
+                      "legal_entity_requirement": "DE02"}
+        connector = {"connector_id": "dynamics365", "legal_entities": ["MTO1"],
+                     "environment_url": "https://target.example.invalid"}
+        with self.assertRaises(TargetContextError) as caught:
+            feasibility_worker_spec(capability, connector)
+        self.assertEqual(caught.exception.result["reason"], "TARGET_LEGAL_ENTITY_MISMATCH")
+
+    def test_active_mto_mission_planner_preserves_all_completed_capabilities_and_reports_real_underfill(self):
+        _, manifest, catalogue, state, decisions = self._mto_planner_fixture()
+        before = copy.deepcopy(state)
+        plan = plan_production_target_wave(manifest, state, catalogue, decisions)
+        after = copy.deepcopy(state)
         self.assertEqual(before, after)
         self.assertEqual(plan["selected_worker_count"], 0)
         self.assertFalse(plan["should_create_connector_gate"])
@@ -1051,6 +1251,98 @@ class ProductionPlannerTests(unittest.TestCase):
                          "MTO-WHS-001", "MTO-PROC-001", "MTO-SALES-001", "MTO-PROJECT-001",
                          "MTO-ASSET-001", "MTO-SECURITY-001"}.issubset(set(plan["excluded"][0].keys()) | {row["capability_id"] for row in plan["excluded"]}))
 
+
+class FeasibilityImportTests(unittest.TestCase):
+    def _identity(self, connector_id="target"):
+        return {"connector_id": connector_id, "server_identity": "stub-target",
+                "environment_url": "https://target.example.invalid/", "environment_role": "TARGET",
+                "legal_entities": ["T001"], "read_only": True, "captured_at": NOW,
+                "evidence_references": ["host-session:identity-check"]}
+
+    def _prepare_waves(self, specs):
+        store = MissionStore(Path(tempfile.mkdtemp()) / "missions")
+        manifest = sample_manifest()
+        store.save_mission(manifest)
+        store.save_state(initial_state(manifest, specs))
+        waves = plan_connector_waves(store, "TEST-MISSION", specs)
+        return store, waves
+
+    def _feasibility_spec(self, capability_id="CAP-FEAS-1"):
+        from mto_orchestrator.production_planner import feasibility_worker_spec
+        connector = {"connector_id": "target", "environment_url": "https://target.example.invalid",
+                     "legal_entities": ["T001"]}
+        capability = {"capability_id": capability_id, "display_name": "Feasibility capability",
+                      "functional_domain": "Finance", "legal_entity_requirement": "T001",
+                      "target_read_feasibility": "NOT_ESTABLISHED"}
+        return feasibility_worker_spec(capability, connector)
+
+    def _ready_feasibility_wave(self, spec):
+        store, waves = self._prepare_waves([spec])
+        continue_wave(store, "TEST-MISSION", self._identity())
+        return store, store.load_state("TEST-MISSION")["connector_waves"][0]
+
+    def _feasibility_package(self, store, wave, spec, status="ESTABLISHED", with_baseline=True):
+        refs = ["host-session:feasibility-surface", "host-session:bounded-baseline"]
+        feasibility_result = result_for(spec, f"READ FEASIBILITY {status.replace('_', ' ')}")
+        feasibility_result.update({"summary": f"Bounded feasibility {status}.", "evidence_references": refs[:1],
+            "read_feasibility": {"capability_id": spec["approved_scope_id"],
+                "display_name": spec["capability"], "functional_domain": spec["scope_slice"]["functional_domain"],
+                "status": status, "surfaces": [{"name": "Bounded entity", "row_limit": 3}],
+                "bounded_filter_method": "Legal entity and exact capability keys", "legal_entity_context": "T001",
+                "sufficiency_reason": "The bounded surface supports the capability read.",
+                "next_assessment_worker": "READY" if status == "ESTABLISHED" else "NOT_READY",
+                "baseline_assessment_completed": with_baseline,
+                "baseline_worker_id": spec["same_session_baseline_worker"]["worker_id"] if with_baseline else None}})
+        worker_row = {"worker_id": spec["worker_id"], "result": feasibility_result}
+        if with_baseline:
+            baseline_id = spec["same_session_baseline_worker"]["worker_id"]
+            baseline_result = result_for({"worker_id": baseline_id, "capability": spec["capability"], "dependencies": []})
+            baseline_result["evidence_references"] = refs[1:]
+            baseline_result["metrics"].update({"runtime_seconds": 0.002, "records_processed": 2})
+            worker_row["baseline_worker_result"] = baseline_result
+        return {"schema_version": 1, "mission_id": "TEST-MISSION", "wave_id": wave["wave_id"],
+            "connector_id": wave["connector_id"], "identity_evidence": self._identity(), "generated_at": NOW,
+            "write_count": 0, "evidence_references": refs, "workers": [worker_row]}
+
+    def test_same_session_baseline_is_one_package_and_persisted_as_dependent_child(self):
+        spec = self._feasibility_spec()
+        store, wave = self._ready_feasibility_wave(spec)
+        package = self._feasibility_package(store, wave, spec)
+        state = import_wave_result(store, "TEST-MISSION", package)
+        by_id = {row["worker_id"]: row for row in state["workers"]}
+        feasibility_worker = by_id[spec["worker_id"]]
+        baseline_worker = by_id[spec["same_session_baseline_worker"]["worker_id"]]
+        self.assertEqual(state["connector_waves"][0]["status"], "COMPLETE")
+        self.assertEqual(state["capability_read_feasibility"]["CAP-FEAS-1"]["status"], "ESTABLISHED")
+        self.assertEqual(feasibility_worker["status"], "COMPLETE")
+        self.assertEqual(baseline_worker["status"], "COMPLETE")
+        self.assertEqual(baseline_worker["dependencies"], [spec["worker_id"]])
+        self.assertEqual(len(state["connector_waves"]), 1)
+        self.assertTrue(store.wave_checkpoint_path("TEST-MISSION", wave["wave_id"]).is_file())
+        self.assertEqual(state["connector_wave_metrics"]["feasibility_workers_completed"], 1)
+        self.assertEqual(state["connector_wave_metrics"]["baseline_workers_created"], 1)
+        self.assertEqual(state["connector_wave_metrics"]["baseline_workers_completed"], 1)
+        self.assertEqual(state["connector_wave_metrics"]["records_assessed"], 3)
+        cockpit = build_cockpit(store, "TEST-MISSION")
+        self.assertEqual(cockpit["read_feasibility_progress"]["baseline_workers_completed"], 1)
+
+    def test_not_established_feasibility_persists_without_completing_baseline(self):
+        spec = self._feasibility_spec("CAP-FEAS-NO-SURFACE")
+        store, wave = self._ready_feasibility_wave(spec)
+        package = self._feasibility_package(store, wave, spec, status="NOT_ESTABLISHED", with_baseline=False)
+        state = import_wave_result(store, "TEST-MISSION", package)
+        self.assertEqual(state["capability_read_feasibility"]["CAP-FEAS-NO-SURFACE"]["status"], "NOT_ESTABLISHED")
+        self.assertEqual(len(state["workers"]), 1)
+        self.assertEqual(state["connector_wave_metrics"]["baseline_workers_created"], 0)
+        self.assertEqual(state["connector_wave_metrics"]["baseline_workers_completed"], 0)
+
+    def test_feasibility_result_cannot_create_human_decisions(self):
+        spec = self._feasibility_spec("CAP-FEAS-DECISION")
+        store, wave = self._ready_feasibility_wave(spec)
+        package = self._feasibility_package(store, wave, spec, status="NOT_ESTABLISHED", with_baseline=False)
+        package["workers"][0]["result"]["decisions"] = [{"question": "Do a functional decision"}]
+        with self.assertRaisesRegex(ValueError, "cannot create decisions"):
+            import_wave_result(store, "TEST-MISSION", package)
 
 if __name__ == "__main__":
     unittest.main()

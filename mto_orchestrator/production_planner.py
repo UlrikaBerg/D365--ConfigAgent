@@ -85,7 +85,7 @@ def _completion_index(state: dict) -> dict[str, list[dict]]:
     for worker in state.get("workers", []):
         spec = worker.get("spec", {})
         scope_id = spec.get("approved_scope_id")
-        if scope_id:
+        if scope_id and spec.get("worker_type") != "target_read_feasibility_assessment":
             by_scope.setdefault(scope_id, []).append(worker)
     return by_scope
 
@@ -165,6 +165,288 @@ def worker_spec_for(capability: CapabilityWork, connector: dict) -> dict:
     }
 
 
+class TargetContextError(ValueError):
+    """Fail closed with a machine-readable planning blocker, never a default company."""
+
+    def __init__(self, reason: str, message: str):
+        super().__init__(message)
+        self.result = {"status": "BLOCKED", "reason": reason, "message": message}
+
+
+def _configured_target_entities(connector: dict, capability: dict | None = None) -> list[str]:
+    entities = connector.get("legal_entities")
+    if not isinstance(entities, list) or not entities or any(
+            not isinstance(entity, str) or not entity.strip() or entity != entity.strip()
+            for entity in entities):
+        raise TargetContextError("MISSING_TARGET_LEGAL_ENTITY",
+                                 "Mission TARGET connector must declare nonempty legal_entities.")
+    required = (capability or {}).get("legal_entity_requirement")
+    if required and required not in entities:
+        raise TargetContextError("TARGET_LEGAL_ENTITY_MISMATCH",
+                                 "Capability legal entity is not declared by the mission TARGET connector.")
+    return [required] if required else list(entities)
+
+
+def _blocked_feasibility_plan(state: dict, error: TargetContextError) -> dict:
+    return {"mission_id": state["mission_id"], "status": "BLOCKED",
+            "blockers": [error.result], "worker_specs": [], "workers_selected": 0,
+            "selected_capabilities": [], "expected_connector_switches": 0,
+            "expected_user_actions": 0, "preview_only": True}
+
+
+def feasibility_worker_spec(capability: dict, connector: dict) -> dict:
+    """Build a bounded read-feasibility worker; proceed immediately to baseline if feasible."""
+    capability_id = capability["capability_id"]
+    display = capability["display_name"]
+    domain = capability["functional_domain"]
+    entities = _configured_target_entities(connector, capability)
+    entity_context = ", ".join(entities)
+    instructions = (
+        f"For approved capability {capability_id} ({display}) in {domain}, first discover whether a safe, bounded, "
+        f"read-only target surface in legal entities [{entity_context}] can support future baseline assessment. Identify at most three relevant "
+        "D365 entities/forms and metadata; test only exact bounded filters and at most ten configuration/reference "
+        "rows total. Do not inspect transactions, personnel/identity details, bulk populations, all configuration, "
+        "reference/source environments, ADO, or write. Report feasibility as ESTABLISHED, PARTIAL, or NOT_ESTABLISHED, the "
+        "surface, bounded-filter method, entity scope, sufficiency, and next-step readiness. If feasibility is "
+        "ESTABLISHED and the bounded evidence is already sufficient, immediately run the corresponding bounded "
+        "TARGET baseline assessment in this same active connector session; classify it using the seven Production "
+        "Mode results. If the surface is insufficient or unavailable, stop without inferring configuration absence. "
+        "Do not create a Finanstant decision from feasibility discovery alone. Optional setup without an approved "
+        "active scenario is SCENARIO NOT INSTANTIATED. A form being unreadable is not blocking unless a specific "
+        "required setting is proven necessary and unreadable."
+    )
+    safe_id = re.sub(r"[^a-z0-9-]+", "-", capability_id.lower()).strip("-")
+    baseline_worker_id = f"target-baseline-{safe_id}"
+    baseline_instructions = (
+        f"This is the same-session bounded baseline step for {capability_id} ({display}). "
+        f"Use only the configured target legal entities [{entity_context}]. "
+        "Run only after the parent feasibility result is ESTABLISHED and the exact read surface/filter is proven. "
+        "Inspect only the already discovered bounded configuration surface and return the standard Production "
+        "Mode classification, evidence, optional-scenario disposition, and only genuine capability decisions. "
+        "No transactions, broad inventory, record-level review, or writes."
+    )
+    return {
+        "worker_id": f"target-feasibility-{safe_id}",
+        "worker_type": "target_read_feasibility_assessment",
+        "capability": display,
+        "mode": "READ_ONLY", "fixture_only": False,
+        "connector_id": connector["connector_id"], "required_role": "TARGET",
+        "expected_environment": connector["environment_url"],
+        "expected_legal_entities": entities,
+        "dependencies": [], "approved_scope_id": capability_id,
+        "read_execution_authorized": True,
+        "priority": 60 if capability.get("priority_class") == "HIGH" else 45,
+        "scope_slice": {"capability_id": capability_id, "functional_domain": domain,
+                        "design_intent": capability.get("design_intent", ""),
+                        "evidence_references": capability.get("evidence_references", []),
+                        "max_surfaces": 3, "max_configuration_rows": 10,
+                        "transactions": False, "write": False},
+        "worker_instructions": instructions,
+        "permitted_actions": ["d365.read_target_configuration"],
+        "stop_conditions": ["connector identity mismatch", "retrieval cannot be bounded", "privacy-sensitive records required", "any transaction or write required"],
+        "output_contract": "worker-result.schema.yaml",
+        "evidence_requirements": ["verified connector identity", "surface and metadata references", "filter criteria", "read trace and result count"],
+        "records_represented": min(10, max(1, len(capability.get("evidence_references", [])))),
+        "read_feasibility_worker": True,
+        "same_session_baseline_if_established": True,
+        "same_session_baseline_worker": {"worker_id": baseline_worker_id,
+            "worker_type": "target_baseline_assessment", "instructions": baseline_instructions,
+            "mode": "READ_ONLY", "permitted_actions": ["d365.read_target_configuration"],
+            "depends_on_feasibility_worker": f"target-feasibility-{safe_id}"},
+    }
+
+
+def select_read_feasibility_wave(mission: dict, state: dict, catalogue_doc: dict,
+                                 decisions: dict | None = None, limit: int = 12) -> dict:
+    """Select an autonomous, breadth-balanced batch of approved IN feasibility work."""
+    if limit < 1:
+        raise ValueError("Feasibility wave limit must be positive")
+    capabilities = catalogue_doc.get("capabilities", [])
+    target = next((row for row in mission.get("connectors", [])
+                   if row.get("environment_role") == "TARGET" and row.get("connector_id") == "dynamics365"), None)
+    if not target:
+        raise ValueError("Persisted mission has no declared dynamics365 TARGET connector")
+    try:
+        _configured_target_entities(target)
+    except TargetContextError as error:
+        return _blocked_feasibility_plan(state, error)
+    completion = _completion_index(state)
+    open_decisions = _open_decision_scope_ids(state, decisions)
+    feasibility_state = state.get("capability_read_feasibility", {})
+    existing_workers = {row["worker_id"]: row for row in state.get("workers", [])}
+    completed, excluded, candidates = [], [], []
+    for capability in capabilities:
+        capability_id = capability["capability_id"]
+        if capability.get("scope_state") == "LATER":
+            excluded.append({"capability_id": capability_id, "reason": "LATER_NOT_REQUESTED"})
+            continue
+        if capability.get("scope_state") == "OUT":
+            excluded.append({"capability_id": capability_id, "reason": "OUT_OF_SCOPE"})
+            continue
+        if capability.get("scope_state") != "IN":
+            excluded.append({"capability_id": capability_id, "reason": "UNKNOWN_SCOPE"})
+            continue
+        if capability.get("preserved_completion") is True:
+            completed.append(capability_id)
+            excluded.append({"capability_id": capability_id, "reason": "PRESERVED_COMPLETED_CAPABILITY"})
+            continue
+        status, _ = _status_for_scope(completion.get(capability_id, []))
+        if status == "COMPLETE":
+            completed.append(capability_id)
+            excluded.append({"capability_id": capability_id, "reason": "COMPLETED_CURRENT_EVIDENCE"})
+            continue
+        if status == "STALE":
+            excluded.append({"capability_id": capability_id, "reason": "STALE_RESULT_REQUIRES_REASSESSMENT_FLOW"})
+            continue
+        if feasibility_state.get(capability_id, {}).get("status") in {"ESTABLISHED", "PARTIAL", "NOT_ESTABLISHED"}:
+            excluded.append({"capability_id": capability_id, "reason": "FEASIBILITY_ALREADY_ASSESSED"})
+            continue
+        if capability.get("target_read_feasibility") != "NOT_ESTABLISHED":
+            excluded.append({"capability_id": capability_id, "reason": "NOT_A_FEASIBILITY_CANDIDATE"})
+            continue
+        decision_dependencies = set(capability.get("decision_dependencies", [])) | set(capability.get("dependencies", []))
+        decision_blockers = sorted(decision_dependencies & open_decisions)
+        if decision_blockers:
+            excluded.append({"capability_id": capability_id, "reason": "WAITING_FOR_FINANSTANT",
+                             "decision_dependencies": decision_blockers})
+            continue
+        if capability.get("connector_role") != "TARGET" or (
+            capability.get("legal_entity_requirement") and
+            capability["legal_entity_requirement"] not in target["legal_entities"]):
+            excluded.append({"capability_id": capability_id, "reason": "UNSUPPORTED_TARGET_CONNECTOR_OR_ENTITY"})
+            continue
+        worker_id = f"target-feasibility-{re.sub(r'[^a-z0-9-]+', '-', capability_id.lower()).strip('-')}"
+        if worker_id in existing_workers:
+            excluded.append({"capability_id": capability_id, "reason": "FEASIBILITY_WORKER_ALREADY_QUEUED"})
+            continue
+        candidates.append(capability)
+
+    # Round-robin domains for breadth; catalogue order is stable within each domain.
+    by_domain: dict[str, list[dict]] = {}
+    for capability in candidates:
+        by_domain.setdefault(capability["functional_domain"], []).append(capability)
+    domain_order = list(by_domain)
+    balanced = []
+    while any(by_domain.values()):
+        for domain in domain_order:
+            if by_domain[domain]:
+                balanced.append(by_domain[domain].pop(0))
+    selected = balanced[:limit]
+    deferred = [{"capability_id": row["capability_id"], "reason": "FEASIBILITY_WAVE_SIZE_LIMIT"}
+                for row in balanced[limit:]]
+    specs = [feasibility_worker_spec(row, target) for row in selected]
+    return {"mission_id": state["mission_id"], "connector_id": target["connector_id"],
+            "expected_role": "TARGET", "expected_environment": target["environment_url"],
+            "expected_legal_entities": list(target["legal_entities"]),
+            "in_capabilities_total": sum(row.get("scope_state") == "IN" for row in capabilities),
+            "completed_capabilities_excluded": completed,
+            "waiting_for_finanstant_excluded": [row for row in excluded if row["reason"] == "WAITING_FOR_FINANSTANT"],
+            "excluded": excluded + deferred, "eligible_capabilities": candidates,
+            "selected_capabilities": selected, "worker_specs": specs,
+            "workers_selected": len(specs), "workers_deferred": deferred,
+            "expected_connector_switches": 1 if specs else 0,
+            "expected_user_actions": 2 if specs else 0,
+            "workers_per_connector_switch": len(specs) if specs else 0,
+            "pending_decisions_not_blocking": len(open_decisions),
+            "preview_only": True}
+
+
+def prepare_read_feasibility_wave(repository_root: Path, store: MissionStore,
+                                 mission_id: str, limit: int = 12) -> dict:
+    """Persist one human-gated TARGET feasibility wave; never access a connector."""
+    from .connector_waves import plan_connector_waves
+    from .store import initial_state
+
+    root = Path(repository_root).resolve(strict=True)
+    context = load_trusted_context(root)
+    manifest = store.load_mission(mission_id)
+    if manifest["mission"]["project_id"] != context["project_id"]:
+        raise ValueError("Mission project does not match the active project")
+    project_manifest = load_yaml(root / context["manifest_path"])
+    if project_manifest.get("project", {}).get("id") != manifest["mission"]["project_id"]:
+        raise ValueError("Active project ID does not match its project manifest")
+    state = store.load_state(mission_id)
+    target = next((row for row in manifest.get("connectors", [])
+                   if row.get("environment_role") == "TARGET" and row.get("connector_id") == "dynamics365"), {})
+    try:
+        entities = _configured_target_entities(target)
+        project_entities = {row.get("id") for row in project_manifest.get("legal_entities", {}).get("copies", [])}
+        project_entities.add(project_manifest.get("legal_entities", {}).get("base", {}).get("id"))
+        project_entities.add(project_manifest.get("environments", {}).get("target", {}).get("base_legal_entity"))
+        project_entities.discard(None)
+        if not project_entities:
+            raise TargetContextError("MISSING_PROJECT_TARGET_LEGAL_ENTITY",
+                                     "Active project must declare target legal entities before preparing a gate.")
+        if not set(entities).issubset(project_entities):
+            raise TargetContextError("TARGET_PROJECT_LEGAL_ENTITY_MISMATCH",
+                                     "Mission TARGET legal entities do not match the active project declaration.")
+        if not target.get("environment_url"):
+            raise TargetContextError("MISSING_TARGET_ENVIRONMENT",
+                                     "Mission TARGET connector must declare its environment URL.")
+    except TargetContextError as error:
+        return {"plan": _blocked_feasibility_plan(state, error), "waves": [], "gate": None}
+    catalogue_ref = manifest.get("scope", {}).get("capability_catalogue_reference")
+    if not catalogue_ref:
+        raise ValueError("Mission does not declare its approved capability catalogue")
+    catalogue_path = (root / catalogue_ref).resolve(strict=True)
+    if not catalogue_path.is_relative_to(root):
+        raise ValueError("Capability catalogue path escapes the repository")
+    catalogue_doc = load_yaml(catalogue_path)
+    decisions = store.load_decisions(mission_id) if store.decisions_path(mission_id).is_file() else None
+    plan = select_read_feasibility_wave(manifest, state, catalogue_doc, decisions, limit)
+    if not plan["worker_specs"]:
+        return {"plan": plan, "waves": [], "gate": None}
+
+    nonterminal = {"QUEUED", "WAITING_FOR_CONNECTOR", "RUNNING", "READY_FOR_EXECUTION", "EXECUTING"}
+    pending_target_workers = [row["worker_id"] for row in state["workers"]
+        if row.get("status") in nonterminal and ("dynamics365" in row.get("connector_requirements", []) or
+            row.get("spec", {}).get("connector_id") == "dynamics365" or
+            "dynamics365" in row.get("spec", {}).get("connector_requirements", []))]
+    if pending_target_workers:
+        raise ValueError("Cannot create a second TARGET gate while connector workers are pending: " +
+                         ", ".join(pending_target_workers))
+
+    planned_ids = {row["worker_id"] for row in plan["worker_specs"]}
+    new_workers = initial_state(manifest, plan["worker_specs"])["workers"]
+    if planned_ids & {row["worker_id"] for row in state["workers"]}:
+        raise ValueError("Selected feasibility worker IDs already exist in mission state")
+    state["workers"].extend(new_workers)
+    state["dependency_graph"]["nodes"].extend(row["worker_id"] for row in new_workers)
+    state["efficiency_metrics"]["worker_count"] = len(state["workers"])
+    state.setdefault("capability_catalogue_snapshot", [])
+    previous_snapshot = {row.get("capability_id"): row for row in state["capability_catalogue_snapshot"]}
+    state["capability_catalogue_snapshot"] = [
+        {"capability_id": row["capability_id"], "scope_state": row["scope_state"],
+         "target_read_feasibility": state.get("capability_read_feasibility", {}).get(
+             row["capability_id"], {}).get("status", row["target_read_feasibility"]),
+         **({"feasibility_result_reference": previous_snapshot[row["capability_id"]].get("feasibility_result_reference")}
+            if row["capability_id"] in previous_snapshot and previous_snapshot[row["capability_id"]].get("feasibility_result_reference") else {})}
+        for row in catalogue_doc.get("capabilities", [])]
+    metrics = state.setdefault("connector_wave_metrics", {})
+    metrics.setdefault("feasibility_workers_queued", 0)
+    metrics["feasibility_workers_queued"] += len(new_workers)
+    state["status"] = "ACTIVE"
+    manifest["mission"]["status"] = "ACTIVE"
+    store.save_mission(manifest)
+    store.save_state(state)
+
+    all_specs = [row.get("spec", {}) for row in store.load_state(mission_id)["workers"]]
+    waves = plan_connector_waves(store, mission_id, all_specs)
+    if len(waves) != 1 or set(waves[0]["queued_worker_ids"]) != planned_ids:
+        raise ValueError("Feasibility preparation did not produce exactly one wave containing all selected workers")
+    gate = {
+        "title": "ACTION REQUIRED",
+        "enable": "dynamics365",
+        "expected": f"{plan['expected_role']} / {plan['expected_environment']} / {', '.join(plan['expected_legal_entities'])}",
+        "feasibility_workers_queued": len(plan["worker_specs"]),
+        "capabilities": [f"{row['capability_id']} — {row['display_name']}" for row in plan["selected_capabilities"]],
+        "expected_user_effort": "One connector activation + continue",
+        "instruction": "Type continue when enabled.",
+        "wave_id": waves[0]["wave_id"],
+    }
+    return {"plan": plan, "waves": waves, "gate": gate}
+
+
 def plan_production_target_wave(mission: dict, state: dict, scope_items: list[dict],
                                 decisions: dict | None = None, preferred_size: int = 8,
                                 minimum_economic_size: int = 4) -> dict:
@@ -178,6 +460,11 @@ def plan_production_target_wave(mission: dict, state: dict, scope_items: list[di
     if not target:
         raise ValueError("Mission does not declare a TARGET connector")
     catalogue = build_capability_catalogue(scope_items, mission, target["connector_id"])
+    dynamic_feasibility = state.get("capability_read_feasibility", {})
+    dynamic_snapshot = {row.get("capability_id"): row.get("target_read_feasibility")
+                        for row in state.get("capability_catalogue_snapshot", [])}
+    catalogue = [replace(row, target_read_feasibility=dynamic_feasibility.get(row.capability_id, {}).get(
+        "status", dynamic_snapshot.get(row.capability_id, row.target_read_feasibility))) for row in catalogue]
     by_id = {row.capability_id: row for row in catalogue}
     completions = _completion_index(state)
     open_decisions = _open_decision_scope_ids(state, decisions)

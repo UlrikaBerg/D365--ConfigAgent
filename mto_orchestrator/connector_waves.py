@@ -388,7 +388,6 @@ def continue_wave(store: MissionStore, mission_id: str, identity_evidence: dict)
     handoff_path = handoff_dir / f"{wave['wave_id']}.yaml"
     worker_lookup = {row["worker_id"]: row for row in state["workers"]}
     batch_workers = []
-    batch_workers = []
     worker_states = []
     for worker_id in wave["queued_worker_ids"]:
         worker_state = worker_lookup[worker_id]
@@ -406,7 +405,8 @@ def continue_wave(store: MissionStore, mission_id: str, identity_evidence: dict)
             "permitted_read_operations": actions, "prohibited_operations": list(PROHIBITED_ACTIONS),
             "expected_result_schema": spec.get("output_contract", "worker-result.schema.yaml"),
             "evidence_requirements": list(spec.get("evidence_requirements", [])),
-            "stop_conditions": list(spec.get("stop_conditions", []))})
+            "stop_conditions": list(spec.get("stop_conditions", [])),
+            "same_session_baseline_worker": spec.get("same_session_baseline_worker")})
         worker_states.append(worker_state)
     handoff = {"contract_version": 1, "mission_id": mission_id, "wave_id": wave["wave_id"],
         "connector_id": wave["connector_id"], "verified_connector_expectations": {
@@ -485,6 +485,76 @@ def import_wave_result(store: MissionStore, mission_id: str, package: dict) -> d
             raise ValueError("Wave result timestamps must be ISO-8601") from None
         if not result.get("evidence_references") or not set(result["evidence_references"]).issubset(evidence_refs):
             raise ValueError(f"Worker {row['worker_id']} evidence references must be present in the wave package")
+        worker_state = next(item for item in state["workers"] if item["worker_id"] == row["worker_id"])
+        feasibility_worker = worker_state.get("spec", {}).get("worker_type") == "target_read_feasibility_assessment"
+        feasibility = result.get("read_feasibility")
+        baseline_result = row.get("baseline_worker_result")
+        if feasibility_worker and not isinstance(feasibility, dict):
+            raise ValueError(f"Feasibility worker {row['worker_id']} must return structured read_feasibility status")
+        if feasibility is not None:
+            if feasibility.get("status") not in {"ESTABLISHED", "PARTIAL", "NOT_ESTABLISHED"}:
+                raise ValueError(f"Worker {row['worker_id']} has invalid read feasibility status")
+            if feasibility.get("next_assessment_worker") not in {"READY", "NOT_READY"}:
+                raise ValueError(f"Worker {row['worker_id']} must report next assessment readiness")
+            if not isinstance(feasibility.get("surfaces"), list):
+                raise ValueError(f"Worker {row['worker_id']} feasibility surfaces must be a list")
+            if len(feasibility["surfaces"]) > 3 or int(result["metrics"].get("records_processed", 0)) > 10:
+                raise ValueError(f"Worker {row['worker_id']} exceeded its bounded feasibility surface/row limit")
+            expected_classification = {
+                "ESTABLISHED": "READ FEASIBILITY ESTABLISHED",
+                "PARTIAL": "READ FEASIBILITY PARTIAL",
+                "NOT_ESTABLISHED": "READ FEASIBILITY NOT ESTABLISHED",
+            }[feasibility["status"]]
+            if feasibility_worker and result.get("classification") != expected_classification:
+                raise ValueError(f"Feasibility worker {row['worker_id']} classification must match feasibility status")
+            if feasibility_worker and (feasibility.get("capability_id") != worker_state.get("spec", {}).get("approved_scope_id") or
+                    feasibility.get("display_name") != worker_state.get("spec", {}).get("capability") or
+                    feasibility.get("functional_domain") != worker_state.get("spec", {}).get("scope_slice", {}).get("functional_domain")):
+                raise ValueError(f"Feasibility worker {row['worker_id']} result identity does not match approved scope")
+            if feasibility_worker and (result.get("decisions") or result.get("reference_workers_queued")):
+                raise ValueError(f"Feasibility worker {row['worker_id']} cannot create decisions or reference escalations")
+            if feasibility.get("baseline_assessment_completed") and baseline_result is None:
+                raise ValueError(f"Worker {row['worker_id']} reports a baseline but omits the same-session baseline result")
+            if feasibility_worker and feasibility["status"] == "ESTABLISHED" and baseline_result is None:
+                raise ValueError(f"Established feasibility requires a same-session baseline result for {row['worker_id']}")
+            if baseline_result is not None and not feasibility.get("baseline_assessment_completed"):
+                raise ValueError(f"Worker {row['worker_id']} supplied a baseline result without marking it completed")
+            if baseline_result is not None and (feasibility["status"] != "ESTABLISHED" or
+                                                feasibility["next_assessment_worker"] != "READY"):
+                raise ValueError(f"Worker {row['worker_id']} cannot provide a baseline result without established feasibility")
+            if baseline_result is not None and feasibility.get("baseline_worker_id") != \
+                    worker_state.get("spec", {}).get("same_session_baseline_worker", {}).get("worker_id"):
+                raise ValueError(f"Worker {row['worker_id']} baseline worker ID does not match the authorized contract")
+            if feasibility_worker and result.get("lifecycle_status") != "COMPLETE":
+                raise ValueError(f"Feasibility worker {row['worker_id']} must complete before recording feasibility state")
+        elif baseline_result is not None:
+            raise ValueError(f"Worker {row['worker_id']} supplied a baseline result without feasibility evidence")
+        if baseline_result is not None:
+            baseline_spec = worker_state.get("spec", {}).get("same_session_baseline_worker")
+            if not baseline_spec:
+                raise ValueError(f"Worker {row['worker_id']} has no authorized same-session baseline worker contract")
+            validate_document("worker-result", baseline_result)
+            if baseline_result.get("worker_id") != baseline_spec.get("worker_id"):
+                raise ValueError(f"Baseline worker ID mismatch for {row['worker_id']}")
+            if baseline_result.get("capability") != result.get("capability"):
+                raise ValueError(f"Baseline result capability mismatch for {row['worker_id']}")
+            if baseline_result.get("metrics", {}).get("actions_performed", 0) != 0:
+                raise PermissionError("Same-session baseline result reports nonzero actions performed")
+            if int(baseline_result.get("metrics", {}).get("records_processed", 0)) > 10:
+                raise ValueError(f"Same-session baseline result exceeded the bounded row limit: {row['worker_id']}")
+            if not baseline_result.get("evidence_references") or not set(baseline_result["evidence_references"]).issubset(evidence_refs):
+                raise ValueError(f"Baseline result evidence references must be present in the wave package: {row['worker_id']}")
+            if "read_feasibility" in baseline_result:
+                raise ValueError("Same-session baseline results must contain baseline classification only")
+            if baseline_result.get("classification") not in {
+                "BASELINE ACCEPTABLE", "SCENARIO NOT INSTANTIATED", "CLEAR CONFIGURATION GAP",
+                "FINANSTANT DECISION REQUIRED", "EVIDENCE / INTERFACE GAP — BLOCKING",
+                "EVIDENCE / INTERFACE GAP — NON-BLOCKING", "AUTOMATION NOT ECONOMIC"}:
+                raise ValueError("Same-session baseline result uses a non-production baseline classification")
+            try:
+                datetime.fromisoformat(baseline_result["timestamp"].replace("Z", "+00:00"))
+            except (ValueError, AttributeError):
+                raise ValueError("Baseline result timestamp must be ISO-8601") from None
 
     verification_reference = package["identity_evidence"]["evidence_references"][0]
     verified_provenance = {
@@ -502,6 +572,9 @@ def import_wave_result(store: MissionStore, mission_id: str, package: dict) -> d
     for row in result_workers:
         row["result"]["connector_provenance"] = dict(verified_provenance)
         validate_document("worker-result", row["result"])
+        if row.get("baseline_worker_result") is not None:
+            row["baseline_worker_result"]["connector_provenance"] = dict(verified_provenance)
+            validate_document("worker-result", row["baseline_worker_result"])
 
     checkpoint_path = store.wave_checkpoint_path(mission_id, wave["wave_id"])
     if checkpoint_path.exists():
@@ -511,6 +584,9 @@ def import_wave_result(store: MissionStore, mission_id: str, package: dict) -> d
     else:
         atomic_yaml(checkpoint_path, package)
     worker_lookup = {row["worker_id"]: row for row in state["workers"]}
+    state.setdefault("capability_read_feasibility", {})
+    state.setdefault("reference_workers_queued", [])
+    baseline_children = []
     for row in result_workers:
         result = row["result"]
         worker = worker_lookup[row["worker_id"]]
@@ -527,20 +603,125 @@ def import_wave_result(store: MissionStore, mission_id: str, package: dict) -> d
         worker["finished_at"] = result["timestamp"]
         worker["checkpoints"].append({"at": utc_now(), "state": worker["status"],
                                       "detail": f"host wave result imported from {wave['wave_id']}"})
-    wave["status"] = "COMPLETE" if all(row["result"]["lifecycle_status"] in {"COMPLETE", "PARKED"} for row in result_workers) else "PARTIAL"
+        if result.get("read_feasibility") is not None:
+            state.setdefault("capability_catalogue_snapshot", [])
+            capability_id = worker.get("spec", {}).get("approved_scope_id", worker["worker_id"])
+            snapshot = next((item for item in state["capability_catalogue_snapshot"]
+                             if item.get("capability_id") == capability_id), None)
+            if snapshot is None:
+                snapshot = {"capability_id": capability_id, "scope_state": "IN"}
+                state["capability_catalogue_snapshot"].append(snapshot)
+            snapshot["target_read_feasibility"] = result["read_feasibility"]["status"]
+            snapshot["feasibility_result_reference"] = worker["result_reference"]
+        feasibility = result.get("read_feasibility")
+        if feasibility is not None:
+            capability_id = worker.get("spec", {}).get("approved_scope_id", worker["worker_id"])
+            state["capability_read_feasibility"][capability_id] = {
+                **feasibility, "worker_id": worker["worker_id"],
+                "result_reference": worker["result_reference"],
+                "connector_id": wave["connector_id"],
+                "connector_fingerprint": wave["identity_fingerprint"],
+                "updated_at": utc_now(),
+            }
+        baseline_result = row.get("baseline_worker_result")
+        for reference_spec in (baseline_result or {}).get("reference_workers_queued", []):
+            if not reference_spec.get("capability_id") or not reference_spec.get("exact_reference_evidence_needed"):
+                raise ValueError("Reference escalation must specify capability and exact evidence needed")
+            state["reference_workers_queued"].append(reference_spec)
+        if baseline_result is not None:
+            baseline_spec = dict(worker.get("spec", {}))
+            same_session_spec = baseline_spec.get("same_session_baseline_worker", {})
+            baseline_spec.update({"worker_id": same_session_spec["worker_id"],
+                "worker_type": "target_baseline_assessment",
+                "capability": baseline_result["capability"],
+                "dependencies": [worker["worker_id"]],
+                "permitted_actions": list(same_session_spec.get("permitted_actions", ["d365.read_target_configuration"])),
+                "worker_instructions": same_session_spec.get("instructions", "Run bounded target baseline."),
+                "fixture_only": False})
+            child = {"worker_id": baseline_spec["worker_id"], "capability": baseline_spec["capability"],
+                "worker_type": "target_baseline_assessment", "mode": "READ_ONLY",
+                "dependencies": [worker["worker_id"]], "connector_requirements": [wave["connector_id"]],
+                "connector_requirement_details": worker.get("connector_requirement_details", []),
+                "connector_provenance": dict(verified_provenance), "evidence_status": "CURRENT",
+                "stale_result_reference": None, "permitted_actions": baseline_spec["permitted_actions"],
+                "stop_conditions": list(worker.get("stop_conditions", [])),
+                "status": baseline_result["lifecycle_status"], "attempts": 1,
+                "checkpoints": [{"at": utc_now(), "state": baseline_result["lifecycle_status"],
+                    "detail": f"same-session baseline completed under feasibility wave {wave['wave_id']}"}],
+                "result_reference": None, "started_at": baseline_result["metrics"].get("started_at"),
+                "finished_at": baseline_result["timestamp"], "error": None, "spec": baseline_spec}
+            baseline_path = store.save_result(mission_id, baseline_result, 1)
+            child["result_reference"] = baseline_path.relative_to(store.mission_dir(mission_id)).as_posix()
+            existing_child = worker_lookup.get(child["worker_id"])
+            if existing_child:
+                if existing_child.get("status") == "COMPLETE" and existing_child.get("result_reference") != child["result_reference"]:
+                    raise ValueError(f"Baseline child worker already has a different completed result: {child['worker_id']}")
+                existing_child.update(child)
+            else:
+                state["workers"].append(child)
+                state["dependency_graph"]["nodes"].append(child["worker_id"])
+                state["dependency_graph"]["edges"].append({"from": worker["worker_id"], "to": child["worker_id"]})
+                worker_lookup[child["worker_id"]] = child
+            baseline_children.append(child)
+    state["efficiency_metrics"]["worker_count"] = len(state["workers"])
+    wave["status"] = "COMPLETE" if all(row["result"]["lifecycle_status"] in {"COMPLETE", "PARKED"} and
+        (row.get("baseline_worker_result") is None or row["baseline_worker_result"]["lifecycle_status"] in {"COMPLETE", "PARKED"})
+        for row in result_workers) else "PARTIAL"
     wave["checkpoint_reference"] = checkpoint_path.relative_to(store.mission_dir(mission_id)).as_posix()
     metrics = state["connector_wave_metrics"]
     metrics["capabilities_assessed"] = int(metrics.get("capabilities_assessed", 0)) + len(wave["capabilities"])
+    metrics["feasibility_workers_completed"] = int(metrics.get("feasibility_workers_completed", 0)) + sum(
+        "read_feasibility" in row["result"] for row in result_workers)
+    metrics["baseline_workers_created"] = int(metrics.get("baseline_workers_created", 0)) + len(baseline_children)
+    metrics["baseline_workers_completed"] = int(metrics.get("baseline_workers_completed", 0)) + sum(
+        child["status"] in {"COMPLETE", "PARKED"} for child in baseline_children)
     metrics["records_assessed"] = int(metrics.get("records_assessed", 0)) + sum(int(row["result"]["metrics"].get("records_processed", 0)) for row in result_workers)
-    metrics["elapsed_automated_runtime_seconds"] = float(metrics.get("elapsed_automated_runtime_seconds", 0)) + sum(float(row["result"]["metrics"].get("runtime_seconds", 0)) for row in result_workers)
-    metrics["retries"] = int(metrics.get("retries", 0)) + sum(int(row["result"]["metrics"].get("retry_count", 0)) for row in result_workers)
-    metrics["decisions_produced"] = int(metrics.get("decisions_produced", 0)) + sum(len(row["result"].get("decisions", [])) for row in result_workers)
-    metrics["gaps_produced"] = int(metrics.get("gaps_produced", 0)) + sum(row["result"].get("classification") == "CLEAR CONFIGURATION GAP" for row in result_workers)
+    baseline_results = [row["baseline_worker_result"] for row in result_workers if row.get("baseline_worker_result")]
+    metrics["records_assessed"] += sum(int(result["metrics"].get("records_processed", 0)) for result in baseline_results)
+    metrics["elapsed_automated_runtime_seconds"] = float(metrics.get("elapsed_automated_runtime_seconds", 0)) + \
+        sum(float(row["result"]["metrics"].get("runtime_seconds", 0)) for row in result_workers) + \
+        sum(float(result["metrics"].get("runtime_seconds", 0)) for result in baseline_results)
+    metrics["retries"] = int(metrics.get("retries", 0)) + \
+        sum(int(row["result"]["metrics"].get("retry_count", 0)) for row in result_workers) + \
+        sum(int(result["metrics"].get("retry_count", 0)) for result in baseline_results)
+    decision_results = [row["result"] for row in result_workers] + baseline_results
+    metrics["decisions_produced"] = int(metrics.get("decisions_produced", 0)) + sum(len(result.get("decisions", [])) for result in decision_results)
+    metrics["gaps_produced"] = int(metrics.get("gaps_produced", 0)) + sum(result.get("classification") == "CLEAR CONFIGURATION GAP" for result in decision_results)
     metrics["evidence_items"] = int(metrics.get("evidence_items", 0)) + len(evidence_refs)
     if isinstance(wave.get("estimated_manual_effort"), (int, float)):
         metrics["estimated_equivalent_manual_effort"] = float(metrics.get("estimated_equivalent_manual_effort", 0)) + float(wave["estimated_manual_effort"])
     if isinstance(wave.get("estimated_user_effort_hours"), (int, float)):
         metrics["estimated_user_effort_hours"] = float(metrics.get("estimated_user_effort_hours", 0)) + float(wave["estimated_user_effort_hours"])
+    feasibility_status_counts = {status: sum(
+        row["result"].get("read_feasibility", {}).get("status") == status for row in result_workers)
+        for status in ("ESTABLISHED", "PARTIAL", "NOT_ESTABLISHED")}
+    baseline_class_counts = {classification: sum(
+        result.get("classification") == classification for result in baseline_results)
+        for classification in ("BASELINE ACCEPTABLE", "SCENARIO NOT INSTANTIATED",
+            "CLEAR CONFIGURATION GAP", "FINANSTANT DECISION REQUIRED",
+            "EVIDENCE / INTERFACE GAP — BLOCKING", "EVIDENCE / INTERFACE GAP — NON-BLOCKING")}
+    current_capabilities = len(wave.get("capabilities", []))
+    state["connector_wave_metrics"]["last_wave"] = {
+        "wave_id": wave["wave_id"],
+        "feasibility_workers_queued": len(wave["queued_worker_ids"]),
+        "feasibility_workers_completed": sum(row["result"].get("lifecycle_status") == "COMPLETE"
+                                              for row in result_workers),
+        "capabilities_established": feasibility_status_counts["ESTABLISHED"],
+        "capabilities_partial": feasibility_status_counts["PARTIAL"],
+        "capabilities_not_established": feasibility_status_counts["NOT_ESTABLISHED"],
+        "baseline_workers_created": len(baseline_children),
+        "baseline_workers_completed": sum(child["status"] == "COMPLETE" for child in baseline_children),
+        "baseline_classifications": baseline_class_counts,
+        "configuration_gaps_found": baseline_class_counts["CLEAR CONFIGURATION GAP"],
+        "scenarios_parked": baseline_class_counts["SCENARIO NOT INSTANTIATED"],
+        "decisions_generated": sum(len(result.get("decisions", [])) for result in baseline_results),
+        "reference_workers_queued": len(state.get("reference_workers_queued", [])),
+        "connector_switches": 1,
+        "user_actions": 2,
+        "total_workers_completed": sum(worker.get("status") == "COMPLETE" for worker in state["workers"]),
+        "workers_per_connector_switch": current_capabilities,
+        "user_actions_per_capability": round(2 / current_capabilities, 2) if current_capabilities else 0.0,
+    }
     store.save_state(state)
     return state
 

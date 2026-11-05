@@ -52,7 +52,7 @@ Override the local mission store with `--store <path>` before the command. Demo 
 
 ## Phase 1 exclusions
 
-No live module workers, ADO synchronization, target writes, governance runtime, destructive operation, or module discovery. Phase 3 execution requires a separately verified executor and enforced action authorization; the current repository does not establish either.
+No live module workers, ADO synchronization, target writes, governance runtime, destructive operation, or module discovery in Phase 1. Phase 3 has separate package/preflight/approval/result validators in `mto_orchestrator.phase3_execution` and the `PHASE3_CONTROLLED_EXECUTION_CONTRACT.md`; these are repository-side contract/persistence helpers only and do not call MCP, D365, DMF, or UX. Phase 3 still requires a separately verified host executor and active-project authorization; these helpers do not establish or grant either.
 
 ## Connector-wave CLI boundary
 

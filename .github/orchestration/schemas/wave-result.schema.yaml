@@ -12,4 +12,4 @@ root:
     generated_at: {type: string, min_length: 1}
     write_count: {type: integer, minimum: 0, maximum: 0}
     evidence_references: {type: array, min_items: 1, items: {type: string}}
-    workers: {type: array, min_items: 1, items: {type: object, required: [worker_id, result]}}
+    workers: {type: array, min_items: 1, items: {type: object, required: [worker_id, result], properties: {worker_id: {type: string}, result: {type: object}, baseline_worker_result: {type: [object, 'null']}}}}
