@@ -1,0 +1,115 @@
+schema_version: 1
+definition_id: mto-asset-leasing-design
+project_id: MTO-Demo
+legal_entity: MTO1
+definition_kind: maintained_design_not_execution_authority
+source_design_reference:
+  - MTO-ORCH048-asset-lease-design-proposal.json
+  - 03-shared-lease-foundation-approved.json
+  - 05-posting-account-map-approved-demo.csv
+  - 06-approved-payment-contract-inputs.csv
+decision_reference: [ORCH048, D048-DEMO-PACKAGE, D048-TAX-BOUNDARY]
+scenario_nature: synthetic_demo_not_market_or_corporate_policy
+accounting_design:
+  boundary: GL_ONLY
+  framework: IFRS16
+  posting_layer: Current
+  classification: Finance
+  book: MTO-IFRS
+  group: MTO-LEASE
+  group_book_relation: {group: MTO-LEASE, book: MTO-IFRS}
+  chart_of_accounts: BAS
+  ledger_currency: SEK
+  fiscal_calendar: Fiscal
+  account_structures: [MTO BS, MTO P&L]
+  convention: "None"
+  pay_to_vendor: false
+  vendor_account: null
+  counterparty_is_party_master: false
+  include_TAX_SE_book: false
+  create_dimension_values_or_copy_source_dimension_strings: false
+  exemptions_used: {short_term: false, low_value: false}
+  automatic_classification_used: false
+  zero_placeholder_thresholds_are_corporate_policy: false
+  posting_accounts:
+    relation_scope: GroupId
+    relation: MTO-LEASE
+    finance_and_operating:
+      LeaseAsset: "1260"
+      LeaseLiability: "2350"
+      ShortTermLeaseLiability: "2841"
+      InterestExpense: "8410"
+      AmortizationExpense: "7836"
+      AccumulatedAmortization: "1269"
+      RetainedEarningsModification: "2091"
+      LeasePayment: "1930"
+    lease_payment_role: future_GL_disbursement_not_payment_setup
+  target_dimension_serialization_and_journal_keys: unresolved_not_invented
+common_contract_terms:
+  currency: SEK
+  frequency: Monthly
+  timing: first_day_of_each_month_in_advance
+  annuity_type: AnnuityDue
+  commencement_date: "2026-11-01"
+  lease_start_date: "2026-11-01"
+  first_payment_date: "2026-11-01"
+  annual_discount_rate_percent: 5
+  borrowing_rate_percent: 5
+  implicit_rate_percent: 0
+  compounding: Monthly
+  renewal_option: "None"
+  purchase_option: "None"
+  ownership_transfer: false
+  residual_guarantee: 0
+  initial_direct_costs: 0
+  lease_incentives: 0
+  indexation: "None"
+  annual_increase: "None"
+  additional_prepayments_beyond_advance_monthly_timing: false
+  amounts: illustrative_net
+contracts:
+  MTO-L-OFFICE-001:
+    purpose: office_premises
+    counterparty: MTO Lumenhamn Premises (FICTIONAL DEMO)
+    contract_reference: DEMO-MTO-OFFICE-2026-01
+    expiration_date: "2031-10-31"
+    term_months: 60
+    monthly_net_payment: 25000
+    fair_value: 1800000
+    useful_life_months: 120
+  MTO-L-VEHICLE-001:
+    purpose: company_vehicle
+    counterparty: MTO Fjordresa Mobility (FICTIONAL DEMO)
+    contract_reference: DEMO-MTO-VEHICLE-2026-01
+    expiration_date: "2029-10-31"
+    term_months: 36
+    monthly_net_payment: 6500
+    fair_value: 350000
+    useful_life_months: 60
+  MTO-L-IT-001:
+    purpose: office_IT_equipment
+    counterparty: MTO Kretsluma Equipment (FICTIONAL DEMO)
+    contract_reference: DEMO-MTO-IT-2026-01
+    expiration_date: "2028-10-31"
+    term_months: 24
+    monthly_net_payment: 4000
+    fair_value: 120000
+    useful_life_months: 48
+vat_policy:
+  boundary: VAT_NOT_MODELLED
+  implies_exemption: false
+  implies_zero_rate: false
+  determines_premises_vat_or_vehicle_deductibility: false
+  blank_tax_fields_mean: not_modelled_not_tax_policy
+fixed_assets:
+  disposition: HELD
+  integration: false
+  linked_assets: []
+  create_asset_groups_books_or_assets: false
+transaction_boundary:
+  AP_integration: excluded
+  bank_or_payment_setup_changes: excluded
+  schedule_generation_or_confirmation: excluded
+  recognition_payment_amortization_modification_transactions: excluded
+  tax_invoicing_and_reporting: excluded
+  automatic_fiscal_year_expansion: excluded

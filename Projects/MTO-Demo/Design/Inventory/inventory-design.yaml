@@ -1,0 +1,90 @@
+schema_version: 1
+definition_id: mto-inventory-design
+project_id: MTO-Demo
+legal_entity: MTO1
+definition_kind: maintained_design_not_execution_authority
+source_design_reference:
+  - MTO-ORCH050-MTOFIFO-item-model-group.json
+  - MTO-ORCH050-MTOSTD-storage-dimension-group.json
+  - MTO-ORCH050-decision-record.json
+decision_reference:
+  - D050-INVENTORY-VALUATION
+  - D050-INVENTORY-ACCOUNTING
+  - D050-INVENTORY-STANDARD-DEFAULTS
+  - D050-TAX-APPLICABILITY
+  - D050-BASIC-PRICING
+internal_references:
+  catalogue: ../Product/product-design.yaml
+  party_policy: ../Parties/party-design.yaml
+item_model_group:
+  id: MTOFIFO
+  description: MTO demo stocked FIFO
+  applies_to: all_active_catalogue_products
+  stocked_product: true
+  inventory_model: FIFO
+  post_physical_inventory: true
+  post_financial_inventory: true
+  physical_negative_inventory: false
+  financial_negative_inventory: false
+  fixed_receipt_price: false
+  copy_source_cost_method_distinctions: false
+item_group_roles:
+  "300": {role: component, products: [G00001, G00002]}
+  "100": {role: manufactured_finished, products: [GA0001, GA0002]}
+  "500": {role: purchased_finished, products: remaining_active_catalogue_products}
+posting_policy:
+  derive_accounts_from_item_group_number: false
+  record_to_report_account_validation_required: true
+storage_dimension_group:
+  id: MTOSTD
+  warehouse_management_processes: false
+  dimensions:
+    Site: {active: true, physical_inventory: true, financial_inventory: true}
+    Warehouse: {active: true, physical_inventory: true, financial_inventory: true}
+    Location: {active: false}
+    InventoryStatus: {active: false}
+    LicensePlate: {active: false}
+tracking_dimension_group:
+  id: "None"
+  batch: false
+  serial: false
+  owner: false
+defaults:
+  site: "1"
+  warehouse: "10"
+  sales_reservation: reuse_existing_behavior
+  new_reservation_hierarchy: false
+  automatically_create_site_or_warehouse: false
+units:
+  default_product_units: {inventory: st, purchase: st, sales: st}
+  definitions:
+    st: {meaning: Styck, unit_class: Quantity, base_unit: true}
+    pall:
+      unit_class: Quantity
+      base_unit: false
+      system_unit: false
+      decimal_precision: 0
+      labels: {sv-SE: pall, en-US: Pallets}
+  semantic_localization: {ea: st, pcs: st, PL: pall}
+  localization_implies_conversion: false
+  D0010:
+    inventory: st
+    purchase: st
+    sales: pall
+    conversion: {from: pall, to: st, factor: 25}
+  additional_conversions: not_approved
+commercial_policy:
+  tax:
+    approved_extent: intersection_structure_only
+    product_tax_distinct_from_party_tax: true
+    customer_classes: [domestic, EU, non-EU]
+    vendor_classes: [domestic, EU, non-EU]
+    transaction_tax_basis: product_and_party_intersection
+    code_applicability_rates_exemptions_registrations: unresolved_not_approved
+    export_intersection: unresolved
+    infer_zero_rating: false
+    finance_tax_owner_validation_required: true
+  pricing:
+    disposition: LATER
+    requires: separately_approved_priced_demo_scenario
+    define_prices_trade_agreements_or_discounts: false

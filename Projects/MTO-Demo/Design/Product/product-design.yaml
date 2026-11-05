@@ -1,0 +1,154 @@
+schema_version: 1
+definition_id: mto-product-design
+project_id: MTO-Demo
+definition_kind: maintained_design_not_execution_authority
+source_design_reference:
+  - MTO-PRD-COLOR-001-source-to-target-profile.yaml
+  - MTO-PRD-FOUNDATION-WAVE-001-source-to-target-profile.yaml
+  - MTO-PRD-FULL-CATALOGUE-001-source-to-target-profile.yaml
+  - MTO-PRD-WAREHOUSE-DIMENSION-CLOSURE-043.yaml
+  - MTO-PRD-RELEASE-001-Implementation-Specification.md
+decision_reference: [ORCH041, ORCH043]
+design_basis:
+  catalogue_and_dimensions: later_recorded_design_closure
+  separate_value_by_value_approval_identifiers: not_recorded
+  candidate_file_is_approval_authority: false
+internal_references:
+  inventory_policy: ../Inventory/inventory-design.yaml
+catalogue:
+  active_count: 51
+  product_type: Item
+  nonvariant_count: 36
+  product_master_count: 15
+  variant_count: 54
+  nonvariant_products:
+    - F00001
+    - F00002
+    - F00003
+    - F00004
+    - F00005
+    - F00006
+    - F00009
+    - F00010
+    - F00012
+    - F00014
+    - F00015
+    - G00001
+    - G00002
+    - GA0001
+    - GA0002
+    - J00001
+    - J00002
+    - J00003
+    - J00004
+    - J00005
+    - J00006
+    - J00007
+    - J00008
+    - J00009
+    - J00010
+    - J00011
+    - J00018
+    - J00019
+    - J00022
+    - J00023
+    - J00026
+    - J00027
+    - J00028
+    - J00029
+    - J00030
+    - M0012
+  nonvariant_policy:
+    subtype: Product
+    dimension_group: null
+    variant_technology: null
+    variants: []
+  product_masters:
+    C0001: {dimension_group: MTO_COLOR, colors: [Black, White]}
+    C0003: {dimension_group: MTO_COLOR, colors: [Black, Blue, Green, Purple, Red]}
+    D0010: {dimension_group: MTO_COLOR, colors: [Black, White]}
+    L0025: {dimension_group: MTO_CONFIG, configurations: ["01", "02", "03", "04"]}
+    L0026: {dimension_group: MTO_CONFIG, configurations: ["01", "02", "03", "04"]}
+    M0008: {dimension_group: MTO_COLOR, colors: [Black, White, Oak, Rosewood]}
+    M0010: {dimension_group: MTO_SIZE, sizes: ["200", "500"]}
+    M0011: {dimension_group: MTO_SIZE, sizes: ["4", "6"]}
+    M0014: {dimension_group: MTO_SIZE, sizes: ["1000"]}
+    M0021: {dimension_group: MTO_COLOR, colors: [Black, White]}
+    M0030:
+      dimension_group: MTO_COLSZ
+      explicit_cartesian_tuple_design: {colors: [Black, White], sizes: ["2", "4", "6", "8"]}
+    T0001: {dimension_group: MTO_SIZE, sizes: ["2", "10", "20", "30"]}
+    T0004: {dimension_group: MTO_COLOR, colors: [Black, White, Brown, Silver]}
+    T0005: {dimension_group: MTO_COLOR, colors: [Black, White, Brown, Silver]}
+    W0001:
+      dimension_group: MTO_COLSZ
+      explicit_cartesian_tuple_design: {colors: [Black, Red], sizes: [Large, Medium, Small]}
+  master_policy:
+    subtype: ProductMaster
+    technology: PredefinedVariants
+    generate_unlisted_combinations: false
+    source_variant_suffixes_define_dimensions: false
+  later_products: [D0008, D0013, "4401", "4402", "4403", D0004, D0005, D0006]
+  D0008_policy:
+    disposition: LATER
+    constraint_based_scenario: not_instantiated
+    target_model: unresolved_not_approved
+    include_in_active_catalogue: false
+    include_default_variant: false
+    adopt_source_conversion_factor_50: false
+    reentry_requires: separately_approved_scenario_and_safe_technical_model
+dimensions:
+  groups:
+    MTO_COLOR: {enabled: [Color]}
+    MTO_SIZE: {enabled: [Size]}
+    MTO_COLSZ: {enabled: [Color, Size]}
+    MTO_CONFIG: {enabled: [Configuration]}
+  unused_dimensions: [Style, Version]
+  color_group: MTOCOLOR
+  color_values:
+    Black: {sv-SE: Svart}
+    White: {sv-SE: Vit}
+    Blue: {sv-SE: Blå}
+    Green: {sv-SE: Grön}
+    Purple: {sv-SE: Lila}
+    Red: {sv-SE: Röd}
+    Brown: {sv-SE: Brun}
+    Oak: {sv-SE: Ek}
+    Rosewood: {sv-SE: Rosenträ}
+    Silver: {sv-SE: Silver}
+  size_values: ["2", "4", "6", "8", "10", "20", "30", "200", "500", "1000", Large, Medium, Small]
+  configuration_values: ["01", "02", "03", "04"]
+  size_display_translations: unresolved_not_explicitly_approved
+  configuration_display_translations: unresolved_not_explicitly_approved
+  physical_target_group_field_mapping: unresolved
+categories:
+  hierarchy: Products
+  hierarchy_labels: {sv-SE: Produkter, en-US: Products}
+  default_category: Ljud & högtalare
+  labels:
+    Datortillbehör: {sv-SE: Datortillbehör, en-US: Computer accessories}
+    Ljud & högtalare: {sv-SE: Ljud & högtalare, en-US: Audio & speakers}
+    TV och video: {sv-SE: TV och video, en-US: TV & video}
+  overrides: {C0001: Datortillbehör, C0003: Datortillbehör, T0004: TV och video, T0005: TV och video}
+  copy_source_category_hierarchies: false
+localization:
+  target_language: sv-SE
+  retained_language: en-US
+  approved_foundation_names:
+    C0001: Fellowmind ergonomiskt tangentbord
+    C0003: Fellowmind bågformad mus
+    D0010: Fellowmind aktiv högtalare
+  other_names: source_derived_preserving_brands_and_model_identifiers
+  T0004_swedish_name: TV M12037
+  C0003_english_name: unresolved_conflicting_plain_and_trademark_spellings
+  descriptions:
+    invent_content: false
+    blank_source_description: remain_blank
+    swedish_description_scope: unresolved_conflict_do_not_promote_prepared_text_to_approval
+  separate_variant_name_translation: not_required
+release_design:
+  nonvariant_and_master_families: separate
+  require_exact_explicit_variant_tuples: true
+  prerequisite_domains: [product_foundation, units, categories, dimensions, inventory_policy, posting_validation, tax_applicability]
+  scope_includes_party_creation: false
+  scope_includes_transactions: false

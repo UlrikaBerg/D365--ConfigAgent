@@ -1,0 +1,88 @@
+schema_version: 1
+definition_id: mto-manufacturing-design
+project_id: MTO-Demo
+legal_entity: MTO1
+definition_kind: maintained_design_not_execution_authority
+source_design_reference:
+  - MTO-ORCH049-manufacturing-structures-profile.json
+  - 02-bom-lines.csv
+  - 06-route-operation-properties-design.csv
+  - 10-resource-group-membership-design.json
+  - 12-calendar-applicability.json
+decision_reference: [ORCH049]
+internal_references:
+  catalogue: ../Product/product-design.yaml
+  inventory_policy: ../Inventory/inventory-design.yaml
+scenario:
+  nature: synthetic_speaker_pair_demo_not_source_proven_engineering
+  finished_products: [GA0001, GA0002]
+  additional_components_or_multilevel_boms: false
+  other_catalogue_products_receive_boms_or_routes: false
+  site: "1"
+  site_selection: delegated_technical_choice_not_reference_copy
+  automatically_create_site_or_warehouse: false
+boms:
+  MTO-BOM-GA0001:
+    parent: GA0001
+    name: MTO DEMO speaker pair GA0001 - synthetic demo
+    lines:
+      - {line_number: 1, component: G00001, quantity: 2, denominator: 1, unit: st, line_type: Item, variable_scrap_percent: 0, constant_scrap: 0}
+  MTO-BOM-GA0002:
+    parent: GA0002
+    name: MTO DEMO speaker pair GA0002 - synthetic demo
+    lines:
+      - {line_number: 1, component: G00002, quantity: 2, denominator: 1, unit: st, line_type: Item, variable_scrap_percent: 0, constant_scrap: 0}
+version_policy:
+  from_quantity: 1
+  bom_sequence_id: 1
+  dimension_values: []
+  intended_bom_header_approved: false
+  intended_bom_version_approved: false
+  intended_bom_version_active: false
+  intended_route_header_approved: false
+  intended_route_version_approved: false
+  intended_route_version_active: false
+  design_approval_implies_system_record_approval: false
+shared_route:
+  id: MTO-R-SPKSET
+  name: MTO speaker pair assembly and QC - synthetic demo
+  parents: [GA0001, GA0002]
+  process_quantity_pairs: 1
+  hours_per_time_unit: "1/60"
+  operations:
+    - {sequence: 10, operation_id: "10", priority: Primary, next_sequence: 20, setup_minutes: 5, run_minutes_per_pair: 2, scrap_percent: 0, resource_group: MTO-ASMB, resource: ASSEMBLY-W}
+    - {sequence: 20, operation_id: "40", priority: Primary, next_sequence: 30, setup_minutes: 10, run_minutes_per_pair: 3, scrap_percent: 0, resource_group: MTO-ASMB, resource: ASSEMBLY-W}
+    - {sequence: 30, operation_id: "50", priority: Primary, next_sequence: 0, setup_minutes: 0, run_minutes_per_pair: 2, scrap_percent: 0, resource_group: MTO-QC, resource: QC-WC}
+resource_groups:
+  MTO-ASMB: {purpose: assembly_and_packaging, resources: [ASSEMBLY-W]}
+  MTO-QC: {purpose: inspection_and_test, resources: [QC-WC]}
+resources:
+  ASSEMBLY-W: {type: Machine, policy: reuse_or_map}
+  QC-WC: {type: Machine, policy: reuse_or_map}
+resource_policy:
+  new_resources: false
+  new_personnel_resources: false
+  overwrite_existing_memberships: false
+  membership_expiry: unresolved
+  cost_rates: not_defined_do_not_invent
+  route_group_cost_categories_and_requirement_mapping: unresolved
+calendar:
+  selection: reuse_suitable_facility_calendar_otherwise_approved_weekday_design
+  id: MTO-MFG
+  name: MTO synthetic weekday facility calendar
+  working_days: [Monday, Tuesday, Wednesday, Thursday, Friday]
+  nonworking_days: [Saturday, Sunday]
+  start_time: "08:00:00"
+  end_time: "16:00:00"
+  hours_per_day: 8
+  purpose: facility_capacity_only_not_employment_policy
+  applies_to_resource_groups: [MTO-ASMB, MTO-QC]
+  holidays: not_defined
+  dated_capacity_horizon: not_defined
+transaction_boundary:
+  operational_use_requires_parent_and_component_release: true
+  production_orders: not_authorized
+  scheduling_or_production_execution: not_authorized
+  financial_or_inventory_transactions: not_authorized
+  bom_or_route_activation: not_authorized
+  uat: not_authorized

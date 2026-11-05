@@ -1,0 +1,117 @@
+schema_version: 1
+definition_id: mto-party-design
+project_id: MTO-Demo
+legal_entity: MTO1
+definition_kind: maintained_design_not_execution_authority
+source_design_reference:
+  - MTO-CV-044-factory-profile.json
+  - 01-customers-v3.csv
+  - 01-vendors-v2.csv
+  - insurance-vendors-held-policy.csv
+decision_reference: [ORCH044, ORCH050]
+authority_boundary:
+  population: explicit_human_preparation_instruction_recorded_in_profile
+  commercial_mappings: demo_preparation_semantics_not_corporate_policy
+  tax_certification_or_bank_execution_authority: false
+party_type: Organization
+customers:
+  count: 20
+  purpose: fictional_electronics_resellers_and_integrators
+  distribution: {Sweden: 14, EU_excluding_Sweden: 4, non_EU: 2}
+  name_suffix: " (MTO DEMO)"
+  common_mapping: {payment_terms: 30D, delivery_terms: DAP}
+  regional_mapping:
+    Sweden: {country: SWE, group: DOM, currency: SEK, payment_method: TRANSFER, delivery_mode: TRUCK, tax_group: DOMC, language: sv}
+    EU_excluding_Sweden: {group: EU, currency: EUR, payment_method: SEPA-EUR, delivery_mode: TRUCK, tax_group: EUC, language: en-US}
+    non_EU: {group: EXP, currency: USD, payment_method: SWIFT-USD, delivery_mode: OCEAN, tax_group: EXC, language: en-US}
+  records:
+    MTO-C-001: {name: Nordljus Elektronik, region: Sweden}
+    MTO-C-002: {name: Skärgården Ljud & Bild, region: Sweden}
+    MTO-C-003: {name: Bergslagens Teknikhandel, region: Sweden}
+    MTO-C-004: {name: Västerport AV, region: Sweden}
+    MTO-C-005: {name: Norrsken Hemelektronik, region: Sweden}
+    MTO-C-006: {name: Sundby Digitalhandel, region: Sweden}
+    MTO-C-007: {name: Österled Skärmsystem, region: Sweden}
+    MTO-C-008: {name: Koppardalens HiFi, region: Sweden}
+    MTO-C-009: {name: Ljusvik Kontorsteknik, region: Sweden}
+    MTO-C-010: {name: Sjöstad Elektronikgrossist, region: Sweden}
+    MTO-C-011: {name: Mälardalens AV-integration, region: Sweden}
+    MTO-C-012: {name: Talludden Teknikbutik, region: Sweden}
+    MTO-C-013: {name: Västkustens Bildsystem, region: Sweden}
+    MTO-C-014: {name: Fjällby Ljudstudio, region: Sweden}
+    MTO-C-015: {name: Lumenbogen Electronics, country: DEU, region: EU_excluding_Sweden}
+    MTO-C-016: {name: Claironde Audio, country: FRA, region: EU_excluding_Sweden}
+    MTO-C-017: {name: Luzbrisa Electrónica, country: ESP, region: EU_excluding_Sweden}
+    MTO-C-018: {name: Baltivela Digital, country: LTU, region: EU_excluding_Sweden}
+    MTO-C-019: {name: Hikarivo Audio, country: JPN, region: non_EU}
+    MTO-C-020: {name: Maplewave Electronics, country: CAN, region: non_EU}
+vendors:
+  count: 16
+  distribution: {Sweden: 10, EU_excluding_Sweden: 4, non_EU: 2}
+  material_suppliers:
+    count: 12
+    distribution: {Sweden: 6, EU_excluding_Sweden: 4, non_EU: 2}
+    name_suffix: " (MTO FICTIONAL DEMO)"
+    payment_method: BTRF
+    record_columns: [account, name, country, group, currency, payment_terms, delivery_terms, delivery_mode, tax_group, language]
+    records:
+      - [MTO-V-I001, Nordkrets Komponenter, SWE, DOM, SEK, 30D, DAP, TRUCK, DOMV, sv]
+      - [MTO-V-I002, Fjordton Akustikmaterial, SWE, DOM, SEK, 14D, DAP, TRUCK, DOMV, sv]
+      - [MTO-V-I003, Ljusdal Kabelsystem, SWE, DOM, SEK, 30D, FCA, TRUCK, DOMV, sv]
+      - [MTO-V-I004, Bergsignal Magnetteknik, SWE, DOM, SEK, "20", DAP, TRUCK, DOMV, sv]
+      - [MTO-V-I005, Skärmkällan Monteringsdelar, SWE, DOM, SEK, "20", FCA, TRUCK, DOMV, sv]
+      - [MTO-V-I006, Tallkrets Förpackning, SWE, DOM, SEK, 30D, DAP, TRUCK, DOMV, sv]
+      - [MTO-V-I007, Klangbogen Components, DEU, EU, EUR, 30D, DAP, TRUCK, EUV, en-US]
+      - [MTO-V-I008, Sonovela Enclosures, ITA, EU, EUR, 30D, CPT, TRUCK, EUV, en-US]
+      - [MTO-V-I009, Baltikrets Electronics, EST, EU, EUR, "21", EXW, TRUCK, EUV, en-US]
+      - [MTO-V-I010, Lumenhaven Connectors, BEL, EU, EUR, 30D, CPT, TRUCK, EUV, en-US]
+      - [MTO-V-I011, Qinluma Speaker Components, CHN, IMP, JPY, Förskott, FOB, OCEAN, IMV, en-US]
+      - [MTO-V-I012, Circuitmesa Audio Parts, USA, IMP, USD, 30D, FOB, OCEAN, IMV, en-US]
+  opex:
+    count: 4
+    country: SWE
+    currency: SEK
+    payment_terms: 30D
+    payment_method: BTRF
+    language: sv
+    delivery_terms: null
+    delivery_mode: null
+    name_suffix: " (MTO DEMO - not an official supplier record)"
+    records:
+      MTO-V-O001: {concept: Telia, group: DOM, tax_group: DOMV}
+      MTO-V-O002: {concept: PostNord, group: DOM, tax_group: DOMV}
+      MTO-V-O003: {concept: Skandia, group: OPEX-INS, tax_group: null, policy_disposition: HELD}
+      MTO-V-O004: {concept: Länsförsäkringar, group: OPEX-INS, tax_group: null, policy_disposition: HELD}
+  insurance_policy:
+    affected_accounts: [MTO-V-O003, MTO-V-O004]
+    tax_treatment: unresolved
+    assume_standard_goods_vat: false
+    holds_other_vendors: false
+semantic_mapping:
+  group_names: {Dom: DOM, Export: EXP, Import: IMP}
+  payment_terms: {"30": 30D, "14": 14D, ADV: Förskott}
+  regional_tax_group_references: [DOMC, DOMV, EUC, EUV, EXC, IMV]
+  tax_references_prove_legal_applicability: false
+  customer_blank_payment_method: regional_transfer_reference
+  vendor_iso20022_reference: BTRF_demo_method_not_bank_format_equivalence
+  delivery_terms: preserve_target_meaning_without_copying_reference_freight_flags
+  CHN_supplier_currency: retain_explicit_JPY_mapping_do_not_infer_from_country
+  system_language_id_validation: separate_from_localization_design
+privacy_and_safety:
+  borrow_commercial_patterns_only: true
+  source_identity_becomes_target_identity: false
+  generated_demo_labels_required: true
+  personal_and_intercompany_customer_accounts: excluded
+  unknown_country_patterns: excluded_not_guessed
+  clone_homogeneous_domestic_vendor_population: false
+  contacts: synthetic_roles_only
+  contact_email_domain: mto-demo.invalid
+  addresses: synthetic_country_localized_business_streets_not_deliverable_or_postal_certified
+  invent_city_state_postal_reference_values: false
+  official_vat_registration_and_personal_identifiers: omit
+  bank_credentials: neither_extract_nor_fabricate
+  local_demo_tax_markers_are_official_identifiers: false
+  local_demo_payment_markers_are_bank_masters: false
+  copy_source_financial_dimensions: false
+  optional_target_financial_dimensions: omit_without_separate_policy
+  payment_generation_and_transactions: not_authorized
