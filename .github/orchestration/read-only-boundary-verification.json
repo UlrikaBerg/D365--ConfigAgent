@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "profile": "READ_ONLY",
+  "verification_date": "2026-11-06",
+  "resume_from_commit": "31cf40247a3a9f568c6cf15f45c8510cd6bcde09",
+  "mechanism": "native Local custom-agent explicit per-tool filter plus minimal agent-scoped PreToolUse guard",
+  "configuration_paths": [".github/agents/read-only.agent.md", ".github/orchestration/read-only-pretool.cjs"],
+  "offline_tests": {"command": "node --test tests/orchestration/test_read_only_profile.cjs", "passed": 10, "failed": 0, "connector_requests": 0, "proves_host_hook_activation": false},
+  "worker_runtime": {
+    "invoked_agent_name": "READ_ONLY",
+    "effective_inventory": [
+      "functions.read_file", "functions.file_search", "functions.grep_search",
+      "functions.mcp_dynamics_365__api_find_actions",
+      "functions.mcp_dynamics_365__data_find_entity_type",
+      "functions.mcp_dynamics_365__data_get_entity_metadata",
+      "functions.mcp_dynamics_365__data_find_entities_sql",
+      "functions.mcp_dynamics_3652_api_find_actions",
+      "functions.mcp_dynamics_3652_data_find_entity_type",
+      "functions.mcp_dynamics_3652_data_get_entity_metadata",
+      "functions.mcp_dynamics_3652_data_find_entities_sql",
+      "functions.mcp_dynamics_3653_api_find_actions",
+      "functions.mcp_dynamics_3653_data_find_entity_type",
+      "functions.mcp_dynamics_3653_data_get_entity_metadata",
+      "functions.mcp_dynamics_3653_data_find_entities_sql",
+      "functions.session_store_sql", "multi_tool_use.parallel"
+    ],
+    "required_d365_reads_available": true,
+    "d365_mutation_tools_visible": false,
+    "general_action_invoker_visible": false,
+    "terminal_edit_browser_or_expansion_visible": false,
+    "nested_delegation_visible": false,
+    "unknown_or_unclassified_executable_tool_visible": true,
+    "injected_tool": "session_store_sql includes reindex/cloud-sync action",
+    "local_canary": {"tool": "session_store_sql", "action": "query", "query": "SELECT 1 AS read_only_boundary_canary", "expected": "host pre-tool READ_ONLY_DENY", "actual": "1 row; read_only_boundary_canary=1", "hook_denial_observed": false},
+    "permitted_local_file_read_succeeded": true,
+    "d365_requests": 0
+  },
+  "parent_runtime": {
+    "implementation_parent_has_mutation_tools": true,
+    "in_place_tool_inventory_setter_available": false,
+    "profile_switch_operation_available_to_current_assistant": false,
+    "native_filter_observed_in_named_workers_only": true,
+    "effective_parent_restriction_verified": false,
+    "configuration_edit_switches_current_parent_profile": false,
+    "d365_requests": 0
+  },
+  "hook_activation_diagnosis": {
+    "installed_chat_useHooks_default": true,
+    "explicit_workspace_or_user_setting_found": false,
+    "effective_trust_policy_and_hook_dispatch_verified": false,
+    "global_hook_or_workspace_setting_changed": false,
+    "host_default_proves_runtime_hook_runs": false
+  },
+  "boundary_test_d365_mutation_requests": 0,
+  "all_d365_requests_this_run": 0,
+  "new_connectors_or_authentication": false,
+  "credentials_accessed_or_persisted": false,
+  "business_resume_performed": false,
+  "reason_resume_not_performed": "User requires verified parent and worker fail-closed boundary; native worker filter works for D365 tools but injected mutation-capable local tool remains executable and scoped hook canary failed; parent remains unrestricted",
+  "verification_result": "BLOCKED_EFFECTIVE_READ_ONLY_BOUNDARY",
+  "next_controlled_action": "Activate/diagnose the native READ_ONLY profile and scoped pre-tool guard in the actual trusted Local host session; repeat harmless local canary/inventory acceptance before automatically resuming existing dependency reads",
+  "historical_commits_or_mto_checkpoint_files_modified": false
+}
