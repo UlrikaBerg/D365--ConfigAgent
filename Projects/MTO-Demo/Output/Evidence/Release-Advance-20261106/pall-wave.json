@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002",
+  "project_id": "MTO-Demo",
+  "owning_package": "MTO-PRD-UOM-001",
+  "dependent_package": "MTO-PRD-RELEASE-001",
+  "target": {"connector_id": "dynamics365", "environment_url": "https://fment-standard.operations.eu.dynamics.com/", "company_id": "MTO1", "records_are_global": true},
+  "design_reference": "Projects/MTO-Demo/Design/Inventory/inventory-design.yaml",
+  "design_approval_reference": "Projects/MTO-Demo/Output/Approvals/Inventory/MTO-ORCH050-finanstant-operational-policy-approval.json",
+  "language_evidence": {"default": "sv confirmed by target st.DescriptionLanguageId and UnitOfMeasureTranslations st/sv", "translation": "en-US confirmed by existing BAS1010 translation mapped to LanguageTable.LanguageId"},
+  "record_count": 2,
+  "records": [
+    {"action_id": "unit-pall", "stage": 1, "entity_set": "UnitsOfMeasure", "operation": "CREATE", "natural_key": {"UnitSymbol": "pall"}, "payload": {"UnitSymbol": "pall", "UnitDescription": "pall", "DescriptionLanguageId": "sv", "UnitClass": "Quantity", "DecimalPrecision": 0, "IsBaseUnit": "No", "IsSystemUnit": "No"}},
+    {"action_id": "unit-pall-translation-en-US", "stage": 2, "entity_set": "UnitOfMeasureTranslations", "operation": "CREATE", "natural_key": {"UnitSymbol": "pall", "LanguageId": "en-US"}, "payload": {"UnitSymbol": "pall", "LanguageId": "en-US", "TranslatedDescription": "Pallets"}}
+  ],
+  "route": "Existing authenticated MCP data_create_entities, one record per call and explicit companyId MTO1",
+  "execution_rules": {
+    "logical_executions_per_approval": 1,
+    "first_record_canary": "unit-pall",
+    "stage_order": ["unit-pall", "unit-pall-translation-en-US"],
+    "refresh_exact_key_preflight_before_first_create": true,
+    "stop_if_any_key_is_not_absent": true,
+    "readback_and_persist_before_next_create": true,
+    "readback_unit_query": "SELECT TOP 2 u.UnitSymbol AS UnitSymbol, u.UnitDescription AS UnitDescription, u.DescriptionLanguageId AS DescriptionLanguageId, u.UnitClass AS UnitClass, u.DecimalPrecision AS DecimalPrecision, u.IsBaseUnit AS IsBaseUnit, u.IsSystemUnit AS IsSystemUnit FROM UnitsOfMeasure u WHERE u.UnitSymbol = 'pall'",
+    "readback_translation_query": "SELECT TOP 2 t.UnitSymbol AS UnitSymbol, t.LanguageId AS LanguageId, t.TranslatedDescription AS TranslatedDescription FROM UnitOfMeasureTranslations t WHERE t.UnitSymbol = 'pall' AND t.LanguageId = 'en-US'",
+    "enum_reconciliation": {"UnitClass": {"Quantity": 0}, "IsBaseUnit": {"No": 0}, "IsSystemUnit": {"No": 0}},
+    "success": "Exactly one matching unit and one matching en-US translation, every supplied field reconciled; no st modification",
+    "stop_on_failure_missing_conflict_uncertain_or_persistence_error": true,
+    "automatic_retry": false,
+    "delete_or_compensate": false,
+    "atomicity_claimed": false,
+    "source_writes": false,
+    "approval_not_bound_to_arbitrary_API_call_count": true
+  },
+  "contract_basis": "Current metadata identifies all fields and required keys; UnitSymbol and DescriptionLanguageId editable on create; translation keys required and editable on create. Existing host unit-create/readback pattern retained. Effective permission for this specific create remains unproven until separately authorized canary; no mutation probe.",
+  "excluded": ["ProductColors", "HcmLanguageCodeEntity", "global unit conversion", "D0010 product-specific conversion", "product master/variant/release", "inventory group changes", "posting/tax policy changes", "transactions", "DMF"],
+  "execution_authorization": false
+}

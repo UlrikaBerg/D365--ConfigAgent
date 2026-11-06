@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002",
+  "project_id": "MTO-Demo",
+  "owning_package": "MTO-PRD-UOM-001",
+  "dependent_package": "MTO-PRD-RELEASE-001",
+  "status": "PENDING_EXACT_HUMAN_EXECUTION_CONFIRMATION",
+  "decision": "UNRESOLVED",
+  "execution_authorization": false,
+  "payload_reference": "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-wave.json",
+  "canonical_sha256": "35418d26b4768aa9b3a12f0c20ad74c2a6da4ae53e1ab2351a2655c761534691",
+  "hash_definition": "SHA256 of UTF8 JSON with recursively sorted object keys, array order retained, Unicode unescaped and no whitespace; hash stored outside frozen document",
+  "record_count": 2,
+  "action_ids": ["unit-pall", "unit-pall-translation-en-US"],
+  "target": "https://fment-standard.operations.eu.dynamics.com/",
+  "company_id": "MTO1",
+  "route": "Existing authenticated MCP entity creates with deterministic unit then translation, no arbitrary API-call-count binding",
+  "preflight": {"unit_pall": "ABSENT", "translation_pall_en_US": "ABSENT", "evidence_reference": "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/dependency-evidence.json", "refresh_before_first_write": true},
+  "canary": "unit-pall: confirmed create plus exact key/field/enum readback and durable evidence before translation",
+  "effective_permission": "Unproven for these records until an authorized first create; existing host create/readback pattern available, no mutation probe used as proof",
+  "controls": ["One logical wave only", "Fresh target identity/hash/key preflight", "Stop if either key no longer absent", "One attempt per row; no blind retry", "Persist exact key/readback before advancing", "Stop on rejection/missing/conflict/uncertainty", "No deletion or compensation", "No st, color, product or conversion mutation", "No source writes, DMF or UI"],
+  "confirmation": "Approve one controlled execution of the two-record pall foundation wave on Standard/MTO1, bound to SHA25635418d26b4768aa9b3a12f0c20ad74c2a6da4ae53e1ab2351a2655c761534691, creating the non-base/non-system Quantity unit pall with Swedish description and its en-US Pallets translation, unit-first canary/readback and stop-on-failure controls? Yes/No."
+}

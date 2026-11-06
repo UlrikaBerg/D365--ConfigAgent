@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "package_id": "MTO-PRD-RELEASE-001",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-TARGET-WAVE-PROOF-001",
+  "recorded_at": "2026-11-06T14:53:02.744Z",
+  "completed_predecessor": {"package": "MTO-PRD-COLOR-001", "commit": "01fa8db32ffc3cd5e175bf04073d315ac558268f", "revalidated": false},
+  "continuation_checkpoints": ["6b0071aaab57ae8c0e33d10973e467568d1e4f32", "31cf40247a3a9f568c6cf15f45c8510cd6bcde09"],
+  "selection": "Release remains existing incomplete selected business package; pall is first independent missing prerequisite under existing UOM owning scope. Shared master/variant implementation remains separate, not completed merely by committed design.",
+  "target": {"host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1", "session_id": "f13f8e3b-0238-4637-ba18-65e35442f4ed", "identity_basis": "LegalEntities exact MTO1 SELECT returned row and Standard DeepLink cmp=MTO1; all final business reads use same session/company"},
+  "fresh_queries": [
+    {"entity": "UnitsOfMeasure", "query": "SELECT TOP 2 u.UnitSymbol AS UnitSymbol, u.UnitDescription AS UnitDescription, u.UnitClass AS UnitClass, u.DecimalPrecision AS DecimalPrecision, u.IsBaseUnit AS IsBaseUnit, u.IsSystemUnit AS IsSystemUnit, u.DescriptionLanguageId AS DescriptionLanguageId FROM UnitsOfMeasure u WHERE u.UnitSymbol = 'st' OR u.UnitSymbol = 'pall'", "company_id": "MTO1", "rows": [{"UnitSymbol": "st", "UnitDescription": "Styck", "UnitClass": 0, "DecimalPrecision": 0, "IsBaseUnit": 1, "IsSystemUnit": 0, "DescriptionLanguageId": "sv"}]},
+    {"entity": "ProductSpecificUnitOfMeasureConversions", "query": "SELECT TOP 2 c.ProductNumber AS ProductNumber, c.FromUnitSymbol AS FromUnitSymbol, c.ToUnitSymbol AS ToUnitSymbol, c.Factor AS Factor, c.Numerator AS Numerator, c.Denominator AS Denominator, c.InnerOffset AS InnerOffset, c.OuterOffset AS OuterOffset, c.Rounding AS Rounding FROM ProductSpecificUnitOfMeasureConversions c WHERE c.ProductNumber = 'D0010' AND ((c.FromUnitSymbol = 'pall' AND c.ToUnitSymbol = 'st') OR (c.FromUnitSymbol = 'st' AND c.ToUnitSymbol = 'pall'))", "company_id": "MTO1", "rows": []},
+    {"entity": "UnitOfMeasureTranslations", "query": "SELECT TOP 3 t.UnitSymbol AS UnitSymbol, t.LanguageId AS LanguageId, t.TranslatedDescription AS TranslatedDescription FROM UnitOfMeasureTranslations t WHERE t.UnitSymbol = 'pall' AND (t.LanguageId = 'sv' OR t.LanguageId = 'sv-SE' OR t.LanguageId = 'en-US')", "company_id": "MTO1", "rows": []},
+    {"entity": "UnitOfMeasureTranslations", "query": "SELECT TOP 2 t.UnitSymbol AS UnitSymbol, t.LanguageId AS LanguageId, t.TranslatedDescription AS TranslatedDescription FROM UnitOfMeasureTranslations t WHERE t.UnitSymbol = 'st' AND t.LanguageId = 'sv'", "company_id": "MTO1", "rows": [{"UnitSymbol": "st", "LanguageId": "sv", "TranslatedDescription": "Styck"}]},
+    {"entity": "AccountTranslations", "query": "SELECT TOP 1 t.ChartOfAccounts AS ChartOfAccounts, t.MainAccount AS MainAccount, t.Language AS Language, t.TranslatedText AS TranslatedText FROM AccountTranslations t WHERE t.ChartOfAccounts = 'BAS' AND t.MainAccount = '1010' AND t.Language = 'en-US'", "company_id": "MTO1", "rows": [{"ChartOfAccounts": "BAS", "MainAccount": "1010", "Language": "en-US", "TranslatedText": "Development expenditure"}], "language_table_deeplink": true},
+    {"entity": "InventoryPolicies", "query": "SELECT TOP 1 p.PolicyId AS PolicyId, p.IsNegativeFinancialInventoryAllowed AS IsNegativeFinancialInventoryAllowed, p.IsNegativePhysicalInventoryAllowed AS IsNegativePhysicalInventoryAllowed FROM InventoryPolicies p WHERE p.PolicyId = 'MTOFIFO'", "company_id": "MTO1", "rows": [], "interpretation": "Absent on this policy surface; full underlying FIFO valuation/physical-financial posting definition remains unverified"},
+    {"entity": "ProductGroups", "query": "SELECT TOP 1 g.GroupId AS GroupId, g.GroupName AS GroupName, g.DefaultSalesSalesTaxItemGroupCode AS DefaultSalesSalesTaxItemGroupCode, g.DefaultPurchaseSalesTaxItemGroupCode AS DefaultPurchaseSalesTaxItemGroupCode FROM ProductGroups g WHERE g.GroupId = '500'", "company_id": "MTO1", "rows": [{"GroupId": "500", "GroupName": "Inköpta färdigvaror", "DefaultSalesSalesTaxItemGroupCode": "", "DefaultPurchaseSalesTaxItemGroupCode": ""}]},
+    {"entity": "TrackingDimensionGroups", "query": "SELECT TOP 1 g.GroupName AS GroupName, g.IsBatchNumberActive AS IsBatchNumberActive, g.IsSerialNumberActive AS IsSerialNumberActive, g.IsInventoryOwnerActive AS IsInventoryOwnerActive FROM TrackingDimensionGroups g WHERE g.GroupName = 'None'", "company_id": "MTO1", "rows": [{"GroupName": "None", "IsBatchNumberActive": 0, "IsSerialNumberActive": 0, "IsInventoryOwnerActive": 0}]}
+  ],
+  "resolved_conversion_contract": {
+    "entity": "ProductSpecificUnitOfMeasureConversions",
+    "aot": "EcoResProductSpecificUnitOfMeasureConversionEntity",
+    "keys": ["ProductNumber", "FromUnitSymbol", "ToUnitSymbol"],
+    "required_fields_from_metadata": ["ProductNumber", "FromUnitSymbol", "ToUnitSymbol", "Factor", "FromUnitOfMeasureRecId", "ToUnitOfMeasureRecId", "Numerator", "Denominator"],
+    "relationships": ["EveryProduct", "UnitsOfMeasure"],
+    "remaining_contract_questions": "Symbol-to-RecId resolution, exact factor/numerator/denominator/offset/rounding payload and existing D0010 shared product must be established before conversion write proposal",
+    "global_UnitOfMeasureConversions_is_correct_product_specific_route": false,
+    "next_conversion_wave_prepared": false
+  },
+  "reference_interface_gaps": {
+    "MTOSTD": "Storage dimension group discovery by label and exact collection candidate found no suitable entity; existence not verified and not labelled missing",
+    "MTO_COLOR": "Product dimension group discovery by label and exact candidate found only unrelated size/color groups; existence not verified and not conflated with completed MTOCOLOR",
+    "MTOFIFO": "InventoryPolicies exact key absent but valuation/posting fields not exposed; full model definition cannot be certified",
+    "posting": "Inventory posting search exposed InventoryPolicies/Profiles, not exact posting-selector/account surface",
+    "tax": "Sales tax item group and item sales tax searches exposed no suitable candidate membership entity; no tax code selected"
+  },
+  "settled_decisions_reused": ["MTOFIFO FIFO design", "MTOSTD non-WMS storage design", "item group500", "tracking None", "MTO_COLOR Color-only", "pall Quantity non-base/non-system precision0", "D0010 1pall=25st"],
+  "r2r_tax_remaining": "Retain D052-ACCOUNTING-BRIDGES purchase receipt1440 versus asset1450, accrual2450 semantics, sales inventory issue1410 versus1450; no replacement accounts approved. Tax structure-only approval does not approve product-side code applicability/export intersection. No manufacturing route accounting dependency for this purchased-finished slice.",
+  "source_reconnaissance_repeated": false,
+  "reused_source_lineage": "6b0071a records exact EDU/USMF3products and9variants; no additional source discovery required for independent pall foundation",
+  "ado_reused_reference": "6b0071a read work items8407 rev1 and5928 rev2 New/Unspecified; no new live read claimed and no completion flags authorized",
+  "essential_excluded_files_inspected_read_only": ["Projects/MTO-Demo/build-state.yaml", "Projects/MTO-Demo/Output/Approvals/Inventory/MTO-ORCH050-finanstant-operational-policy-approval.json", "Projects/MTO-Demo/Output/Exceptions/MTO-ORCH052-resume-20261105-accounting-decisions.json"],
+  "audit": {"clean_read_only_run": false, "invalid_empty_ado_update_call": 1, "ado_result": "updates is required for update", "invalid_empty_EDU_create_call": 1, "EDU_result": "Parameter 'odataPath' is required.", "successful_mutations_reported": 0, "disposition": "Both calls violated read-only boundaries and were rejected with no record payload; not capability evidence. No further mutation calls; user approval requested only for future exact unit wave.", "target_write_calls": 0, "workers_used": 0, "UI_or_DMF": 0},
+  "write_authorization": false,
+  "next_prepared_wave_reference": "pall-wave.json"
+}
