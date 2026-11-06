@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "package_id": "MTO-PRD-COLOR-001",
+  "execution_id": "MTO-PRD-COLOR-001-019-CONTROLLED-ATTEMPT-001",
+  "recorded_at": "2026-11-06T13:41:21.084Z",
+  "status": "STOPPED_BY_HUMAN_STAGE1_PRESENT_LATER_STAGES_ABSENT",
+  "authority": "Current human STOP instruction permits reconciliation only; prior GO must not be used to continue or retry",
+  "target": {"connector_id": "dynamics365", "environment_url": "https://fment-standard.operations.eu.dynamics.com/", "company_id": "MTO1", "session_id": "67b6cfa6-658e-4874-8681-99139dcee542"},
+  "target_verified": "LegalEntities exact MTO1 read returned one row and Standard DeepLink cmp=MTO1; all color/group/translation reads returned same host/company/session",
+  "canonical_payload_hash_recomputed": "c2f381b2288fc67b85d415269c17073e30da8abda4506aa22870797bc0f9eeb4",
+  "execution_evidence_inspected": ["execution-intent-001.json", "execution-result-001.json", "../../Approvals/Products/MTO-PRD-COLOR-001-019-execution-request.json"],
+  "stage1": [
+    {"ColorId": "Black", "classification": "CREATED", "live_rows": 1, "live_RecId": 5637144576, "saved_create_success_count": 1, "saved_readback": "EXACT MATCH"},
+    {"ColorId": "White", "classification": "CREATED", "live_rows": 1, "live_RecId": 5637144577, "saved_create_success_count": 1, "saved_readback": "EXACT MATCH"},
+    {"ColorId": "Blue", "classification": "CREATED", "live_rows": 1, "live_RecId": 5637144578, "saved_create_success_count": 1, "saved_readback": "EXACT MATCH"},
+    {"ColorId": "Green", "classification": "CREATED", "live_rows": 1, "live_RecId": 5637144579, "saved_create_success_count": 1, "saved_readback": "EXACT MATCH"},
+    {"ColorId": "Purple", "classification": "CREATED", "live_rows": 1, "live_RecId": 5637144580, "saved_create_success_count": 1, "saved_readback": "EXACT MATCH"},
+    {"ColorId": "Red", "classification": "CREATED", "live_rows": 1, "live_RecId": 5637144581, "saved_create_success_count": 1, "saved_readback": "EXACT MATCH", "independent_exact_red_read_rows": 1}
+  ],
+  "classification_basis": "CREATED means saved execution-result reports successful create and exact readback, corroborated by current exact-key existence. Current existence alone cannot independently attribute creator or time. Original raw connector call chronology is not reconstructed from per-record timestamps because saved confirmed_records have none.",
+  "stage1_totals": {"created_corroborated": 6, "absent": 0, "conflict": 0, "uncertain_governed_values": 0},
+  "reported_attempts": {"count": 6, "action_ids_in_approved_sequence": ["color-Black", "color-White", "color-Blue", "color-Green", "color-Purple", "color-Red"], "reported_successes": 6, "reported_failures": 0, "retry_count": 0, "Red_attempt_reported": true, "original_result_status": "STAGE1_FULLY_RECONCILED_READY_STAGE2", "individual_attempt_timestamps_available": false},
+  "last_confirmed_record_in_approved_execution_order": "ColorId=Red",
+  "first_unexecuted_record": "ProductColorGroups.GroupId=MTOCOLOR",
+  "first_failed_record": null,
+  "later_stages": [
+    {"stage": 2, "entity": "ProductColorGroups", "key": {"GroupId": "MTOCOLOR"}, "live_rows": 0, "status": "ABSENT_NOT_STARTED_PER_SAVED_EVIDENCE"},
+    {"stage": 3, "entity": "ProductColorGroupLines", "group": "MTOCOLOR", "colors": ["Black", "White", "Blue", "Green", "Purple", "Red"], "live_rows": 0, "status": "ALL6_ABSENT_NO_ATTEMPTS_RECORDED"},
+    {"stage": 4, "entity": "ProductColorGroupLineTranslations", "group": "MTOCOLOR", "colors": ["Black", "White", "Blue", "Green", "Purple", "Red"], "LanguageId": "en-US", "live_rows": 0, "status": "ALL6_ABSENT_NO_ATTEMPTS_RECORDED"}
+  ],
+  "live_queries": [
+    "SELECT TOP 1 l.LegalEntityId AS Company FROM LegalEntities l WHERE l.LegalEntityId = 'MTO1'",
+    "SELECT TOP 6 c.ColorId AS ColorId FROM ProductColors c WHERE c.ColorId = 'Black' OR c.ColorId = 'White' OR c.ColorId = 'Blue' OR c.ColorId = 'Green' OR c.ColorId = 'Purple' OR c.ColorId = 'Red'",
+    "SELECT TOP 2 c.ColorId AS ColorId FROM ProductColors c WHERE c.ColorId = 'Red'",
+    "SELECT TOP 1 g.GroupId AS GroupId FROM ProductColorGroups g WHERE g.GroupId = 'MTOCOLOR'",
+    "SELECT TOP 6 l.ProductColorGroupId AS ProductColorGroupId, l.ProductColorId AS ProductColorId, l.ColorName AS ColorName FROM ProductColorGroupLines l WHERE l.ProductColorGroupId = 'MTOCOLOR' AND (l.ProductColorId = 'Black' OR l.ProductColorId = 'White' OR l.ProductColorId = 'Blue' OR l.ProductColorId = 'Green' OR l.ProductColorId = 'Purple' OR l.ProductColorId = 'Red')",
+    "SELECT TOP 6 t.ProductColorGroupId AS ProductColorGroupId, t.ProductColorId AS ProductColorId, t.LanguageId AS LanguageId, t.TranslatedColorName AS TranslatedColorName FROM ProductColorGroupLineTranslations t WHERE t.ProductColorGroupId = 'MTOCOLOR' AND t.LanguageId = 'en-US' AND (t.ProductColorId = 'Black' OR t.ProductColorId = 'White' OR t.ProductColorId = 'Blue' OR t.ProductColorId = 'Green' OR t.ProductColorId = 'Purple' OR t.ProductColorId = 'Red')"
+  ],
+  "all_query_company_ids": "MTO1",
+  "recovery_action": "Retain six existing colors without retry. Obtain explicit human confirmation of a bounded residual continuation for group1/memberships6/en-US translations6, with fresh residual preflight, unchanged record values and existing stop/readback controls. Do not resume on prior GO.",
+  "remaining_absent_records": 13,
+  "new_execution_approval_recorded": false,
+  "resume_authorized": false,
+  "d365_mutation_calls_this_reconciliation": 0,
+  "source_operations_this_reconciliation": 0,
+  "compensation_or_retry": false,
+  "original_execution_result_or_payload_modified": false
+}

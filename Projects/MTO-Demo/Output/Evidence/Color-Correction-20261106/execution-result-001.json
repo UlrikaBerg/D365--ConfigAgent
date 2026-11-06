@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "execution_id": "MTO-PRD-COLOR-001-019-CONTROLLED-ATTEMPT-001",
+  "intent_reference": "execution-intent-001.json",
+  "canonical_sha256": "c2f381b2288fc67b85d415269c17073e30da8abda4506aa22870797bc0f9eeb4",
+  "target": "https://fment-standard.operations.eu.dynamics.com/",
+  "company_id": "MTO1",
+  "session_id": "67b6cfa6-658e-4874-8681-99139dcee542",
+  "status": "STAGE1_FULLY_RECONCILED_READY_STAGE2",
+  "create_calls": 6,
+  "confirmed_created_count": 6,
+  "confirmed_reconciled_count": 6,
+  "retry_count": 0,
+  "completed_stages": [1],
+  "stage_reconciliations": [{"stage": 1, "expected": 6, "observed": 6, "missing": 0, "conflicts": 0, "ColorIds": ["Black", "White", "Blue", "Green", "Purple", "Red"], "classification": "EXACT MATCH"}],
+  "confirmed_records": [
+    {"action_id": "color-Red", "stage": 1, "entity_set": "ProductColors", "payload": {"ColorId": "Red"}, "create_response": {"TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/ProductColors('Red')"]}, "readback_rows": [{"ColorId": "Red"}], "reconciliation": "EXACT MATCH"},
+    {"action_id": "color-Purple", "stage": 1, "entity_set": "ProductColors", "payload": {"ColorId": "Purple"}, "create_response": {"TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/ProductColors('Purple')"]}, "readback_rows": [{"ColorId": "Purple"}], "reconciliation": "EXACT MATCH"},
+    {"action_id": "color-Green", "stage": 1, "entity_set": "ProductColors", "payload": {"ColorId": "Green"}, "create_response": {"TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/ProductColors('Green')"]}, "readback_rows": [{"ColorId": "Green"}], "reconciliation": "EXACT MATCH"},
+    {"action_id": "color-Blue", "stage": 1, "entity_set": "ProductColors", "payload": {"ColorId": "Blue"}, "create_response": {"TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/ProductColors('Blue')"]}, "readback_rows": [{"ColorId": "Blue"}], "reconciliation": "EXACT MATCH"},
+    {"action_id": "color-White", "stage": 1, "entity_set": "ProductColors", "payload": {"ColorId": "White"}, "create_response": {"TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/ProductColors('White')"]}, "readback_rows": [{"ColorId": "White"}], "reconciliation": "EXACT MATCH"},
+    {"action_id": "color-Black", "stage": 1, "entity_set": "ProductColors", "payload": {"ColorId": "Black"}, "create_response": {"OperationType": "Create", "TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/ProductColors('Black')"]}, "readback_query": "SELECT TOP 2 c.ColorId AS ColorId FROM ProductColors c WHERE c.ColorId = 'Black'", "readback_rows": [{"ColorId": "Black"}], "reconciliation": "EXACT MATCH"}
+  ],
+  "failure": null,
+  "canary_gate_passed": true,
+  "other_entity_permissions_proven_by_canary": false,
+  "remaining_records": 13,
+  "dmf_calls": 0,
+  "source_writes": 0,
+  "automatic_compensation_or_retry": false
+}

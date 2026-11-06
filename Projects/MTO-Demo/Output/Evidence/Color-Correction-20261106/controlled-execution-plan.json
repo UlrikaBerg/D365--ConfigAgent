@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "plan_id": "MTO-PRD-COLOR-001-019-CONTROLLED-SEQUENTIAL",
+  "wave_id": "MTO-PRD-COLOR-001-DEFAULT-SV-EN-TRANSLATION-019",
+  "project_id": "MTO-Demo",
+  "payload_reference": "Projects/MTO-Demo/Output/Evidence/Color-Correction-20261106/frozen-wave.json",
+  "canonical_sha256": "c2f381b2288fc67b85d415269c17073e30da8abda4506aa22870797bc0f9eeb4",
+  "record_count": 19,
+  "target": {"connector_id": "dynamics365", "environment_url": "https://fment-standard.operations.eu.dynamics.com/", "company_id": "MTO1"},
+  "LanguageId": "en-US",
+  "status": "PENDING_FINAL_GO_NO_EXECUTION",
+  "execution_authorization": false,
+  "approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-COLOR-001-019-execution-request.json",
+  "human_model_decision": "User authorizes execution-plan amendment only: Black canary, effective permission proven by first authorized create, replace four-call cap with up to19 deterministic creates; no create before final GO",
+  "superseded_frozen_plan_properties": ["execution_controls.maximum_calls=4", "route.ordered_entity_batches interpreted as four network create calls", "nonmutating proof of effective permission required before first create"],
+  "supersession_boundary": "External plan/approval overlay only. Frozen document is not rewritten; all19 record payloads, order, target, language and original canonical hash remain unchanged. General source-write and unrelated security controls are not relaxed.",
+  "route": "existing data_create_entities with one JSON entity per call, exact entity-set path and companyId MTO1",
+  "logical_execution_limit": 1,
+  "maximum_create_calls": 19,
+  "parallel_creates": false,
+  "atomicity_claimed": false,
+  "pre_execution_gate": [
+    "Final explicit human GO recorded against this plan, frozen hash and exact19 action IDs",
+    "Verify frozen canonical hash matches approval and target/caller remains authorized Standard/MTO1",
+    "Refresh metadata as necessary without mutation probes; no new required payload corrections allowed",
+    "Rerun bounded exact-key preflight for all19; if any is not ABSENT stop before first write",
+    "Record secret-free execution intent before first call; no blind retry or extra action"
+  ],
+  "stages": [
+    {
+      "stage": 1,
+      "entity_set": "ProductColors",
+      "count": 6,
+      "action_ids": ["color-Black", "color-White", "color-Blue", "color-Green", "color-Purple", "color-Red"],
+      "first_action_gate": "Black only: require confirmed create outcome, immediate exact-key readback and persisted exact reconciliation before White or any other record",
+      "readback_query": "SELECT TOP 6 c.ColorId AS ColorId FROM ProductColors c WHERE c.ColorId = 'Black' OR c.ColorId = 'White' OR c.ColorId = 'Blue' OR c.ColorId = 'Green' OR c.ColorId = 'Purple' OR c.ColorId = 'Red'",
+      "canary_readback_query": "SELECT TOP 2 c.ColorId AS ColorId FROM ProductColors c WHERE c.ColorId = 'Black'",
+      "reconcile": "All6 exact technical IDs; no missing/duplicate/conflicting keys"
+    },
+    {
+      "stage": 2,
+      "entity_set": "ProductColorGroups",
+      "count": 1,
+      "action_ids": ["group-MTOCOLOR"],
+      "readback_query": "SELECT TOP 2 g.GroupId AS GroupId FROM ProductColorGroups g WHERE g.GroupId = 'MTOCOLOR'",
+      "reconcile": "Exactly one GroupId MTOCOLOR; stage1 fully reconciled before create"
+    },
+    {
+      "stage": 3,
+      "entity_set": "ProductColorGroupLines",
+      "count": 6,
+      "action_ids": ["line-MTOCOLOR-Black", "line-MTOCOLOR-White", "line-MTOCOLOR-Blue", "line-MTOCOLOR-Green", "line-MTOCOLOR-Purple", "line-MTOCOLOR-Red"],
+      "readback_query": "SELECT TOP 6 l.ProductColorGroupId AS ProductColorGroupId, l.ProductColorId AS ProductColorId, l.ColorName AS ColorName FROM ProductColorGroupLines l WHERE l.ProductColorGroupId = 'MTOCOLOR' AND (l.ProductColorId = 'Black' OR l.ProductColorId = 'White' OR l.ProductColorId = 'Blue' OR l.ProductColorId = 'Green' OR l.ProductColorId = 'Purple' OR l.ProductColorId = 'Red')",
+      "reconcile": "Exact6 group/color keys and Swedish ColorName Svart/Vit/Blå/Grön/Lila/Röd against frozen records; stage2 fully reconciled before create"
+    },
+    {
+      "stage": 4,
+      "entity_set": "ProductColorGroupLineTranslations",
+      "count": 6,
+      "action_ids": ["translation-MTOCOLOR-Black-en-US", "translation-MTOCOLOR-White-en-US", "translation-MTOCOLOR-Blue-en-US", "translation-MTOCOLOR-Green-en-US", "translation-MTOCOLOR-Purple-en-US", "translation-MTOCOLOR-Red-en-US"],
+      "readback_query": "SELECT TOP 6 t.ProductColorGroupId AS ProductColorGroupId, t.ProductColorId AS ProductColorId, t.LanguageId AS LanguageId, t.TranslatedColorName AS TranslatedColorName FROM ProductColorGroupLineTranslations t WHERE t.ProductColorGroupId = 'MTOCOLOR' AND t.LanguageId = 'en-US' AND (t.ProductColorId = 'Black' OR t.ProductColorId = 'White' OR t.ProductColorId = 'Blue' OR t.ProductColorId = 'Green' OR t.ProductColorId = 'Purple' OR t.ProductColorId = 'Red')",
+      "reconcile": "Exact6 group/color/en-US keys; English names equal original technical colors; stage3 fully reconciled before create"
+    }
+  ],
+  "per_record_readback": "After each confirmed create, read its exact natural key and every supplied field in MTO1; persist confirmed key, response and reconciliation before next create. Readback calls do not consume create-call allowance.",
+  "per_stage_gate": "Do not advance until all stage keys and supplied values are fully reconciled and evidence persisted",
+  "failure_policy": {
+    "stop_on": ["rejected create", "missing readback", "conflicting or duplicate readback", "uncertain create response", "readback permission failure", "evidence persistence failure", "unexpected required field or dependency", "target identity change"],
+    "automatic_retry": false,
+    "delete_or_compensate": false,
+    "change_payload_to_retry": false,
+    "continue_after_partial_failure": false,
+    "report": "Exact confirmed completed keys, failed/uncertain attempted key, untouched keys and sanitized evidence; stop for recovery assessment",
+    "canary_success_proves_other_entity_permissions": false
+  },
+  "HCM_language_creates": 0,
+  "description_field_writes": 0,
+  "source_writes": 0,
+  "actual_create_calls": 0,
+  "execution_performed": false
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "package_id": "MTO-PRD-COLOR-001",
+  "session_id": "224f0cb2-f634-493b-b90f-f09e569b543f",
+  "target": "https://fment-standard.operations.eu.dynamics.com/",
+  "company_id": "MTO1",
+  "verified_english_language_id": "en-US",
+  "verification_basis": "Observed existing translated financial master data and returned server DeepLink mapping AccountTranslations.Language to LanguageTable.LanguageId; not guessed locale, HCM or UI preference",
+  "unfiltered_language_discovery": [
+    {"entity": "ProductColorGroupLineTranslations", "query": "SELECT TOP 20 t.LanguageId AS LanguageId, COUNT(t.ProductColorId) AS RecordCount FROM ProductColorGroupLineTranslations t GROUP BY t.LanguageId", "result": []},
+    {"entity": "ProductSizeGroupLineTranslations", "query": "SELECT TOP 20 t.LanguageId AS LanguageId, COUNT(t.ProductSizeId) AS RecordCount FROM ProductSizeGroupLineTranslations t GROUP BY t.LanguageId", "result": []},
+    {"entity": "ProductStyleGroupLineTranslations", "query": "SELECT TOP 20 t.LanguageId AS LanguageId, COUNT(t.ProductStyleId) AS RecordCount FROM ProductStyleGroupLineTranslations t GROUP BY t.LanguageId", "result": []},
+    {"entity": "ProductTranslations", "query": "SELECT TOP 20 t.LanguageId AS LanguageId, COUNT(t.ProductNumber) AS RecordCount FROM ProductTranslations t GROUP BY t.LanguageId", "result": []},
+    {"entity": "UnitOfMeasureTranslations", "query": "SELECT TOP 20 t.LanguageId AS LanguageId, COUNT(t.UnitSymbol) AS RecordCount FROM UnitOfMeasureTranslations t GROUP BY t.LanguageId", "result": [{"LanguageId": "", "RecordCount": 19}, {"LanguageId": "sv", "RecordCount": 1}]},
+    {"entity": "AccountTranslations", "query": "SELECT TOP 20 t.Language AS Language, COUNT(t.MainAccount) AS RecordCount FROM AccountTranslations t GROUP BY t.Language", "result": [{"Language": "en-US", "RecordCount": 1227}]}
+  ],
+  "confirming_master_records_query": "SELECT TOP 3 t.ChartOfAccounts AS ChartOfAccounts, t.MainAccount AS MainAccount, t.Language AS Language, t.OriginalText AS OriginalText, t.TranslatedText AS TranslatedText FROM AccountTranslations t WHERE t.Language = 'en-US' ORDER BY t.ChartOfAccounts, t.MainAccount",
+  "confirming_master_records": [
+    {"ChartOfAccounts": "BAS", "MainAccount": "1010", "Language": "en-US", "OriginalText": "Utvecklingsutgifter", "TranslatedText": "Development expenditure"},
+    {"ChartOfAccounts": "BAS", "MainAccount": "1011", "Language": "en-US", "OriginalText": "Balanserade utgifter för forskning och utveckling", "TranslatedText": "Capitalised expenditure for development"},
+    {"ChartOfAccounts": "BAS", "MainAccount": "1012", "Language": "en-US", "OriginalText": "Balanserade utgifter för programvaror", "TranslatedText": "Capitalised expenditure for software"}
+  ],
+  "returned_deeplink_filter": {"host": "fment-standard.operations.eu.dynamics.com", "company": "MTO1", "entity": "MainAccountTranslationEntity", "field": "LanguageId", "datasource": "LanguageTable", "value": "en-US"},
+  "target_identity": "LegalEntities exact MTO1 query returned Company=MTO1; target DeepLink cmp=MTO1",
+  "target_contracts": [
+    {"entity": "ProductColors", "keys": ["ColorId"], "create_fields": {"ColorId": "required; read-only after creation; editable-on-create; max10"}},
+    {"entity": "ProductColorGroups", "keys": ["GroupId"], "create_fields": {"GroupId": "required; read-only after creation; editable-on-create; max10"}},
+    {"entity": "ProductColorGroupLines", "keys": ["ProductColorGroupId", "ProductColorId"], "create_fields": {"ProductColorGroupId": "required; editable-on-create; max10", "ProductColorId": "editable-on-create; max10", "ColorName": "max60"}, "dependencies": ["ProductColors", "ProductColorGroups"]},
+    {"entity": "ProductColorGroupLineTranslations", "keys": ["ProductColorGroupId", "ProductColorId", "LanguageId"], "create_fields": {"ProductColorGroupId": "required; editable-on-create; max10", "ProductColorId": "required; editable-on-create; max10", "LanguageId": "max7", "TranslatedColorName": "max60"}, "dependencies": ["ProductColorGroupLines"]}
+  ],
+  "contract_limitations": "Read metadata proves key/field/create constraints, not effective write permissions, public OData exposure or cross-entity atomicity. DataManagementEntities metadata contains no IsPublic field. No mutation probes used.",
+  "fresh_exact_preflight": {
+    "company_id": "MTO1",
+    "ProductColors": {"keys": ["Black", "White", "Blue", "Green", "Purple", "Red"], "absent": 6, "exact": 0, "conflict": 0},
+    "ProductColorGroups": {"keys": ["MTOCOLOR"], "absent": 1, "exact": 0, "conflict": 0},
+    "ProductColorGroupLines": {"group": "MTOCOLOR", "colors": ["Black", "White", "Blue", "Green", "Purple", "Red"], "absent": 6, "exact": 0, "conflict": 0},
+    "ProductColorGroupLineTranslations": {"group": "MTOCOLOR", "colors": ["Black", "White", "Blue", "Green", "Purple", "Red"], "LanguageId": "en-US", "absent": 6, "exact": 0, "conflict": 0},
+    "total": {"absent": 19, "exact": 0, "conflict": 0},
+    "requires_refresh_before_execution": true
+  },
+  "all_sql_company_contexts_explicit": true,
+  "d365_mutation_calls": 0,
+  "hcm_records_created": 0,
+  "source_operations": 0,
+  "execution_performed": false
+}
