@@ -161,6 +161,7 @@ source_permission_policy:
 
 project_files:
   approved_scope: scope.yaml
+  remaining_work_inventory: Output/Evidence/Remaining-Work/current-inventory.json
   bpc_reference: bpc-reference.yaml
   build_state: build-state.yaml
   company_variations: company-variations.yaml

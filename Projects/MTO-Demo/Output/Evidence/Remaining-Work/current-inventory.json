@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "inventory_id": "MTO-REMAINING-WORK",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-TARGET-WAVE-PROOF-001",
+  "authority": "Current human Remaining Work Inventory workflow; approved project scope remains separate authority",
+  "revision": 1,
+  "as_of": "2026-11-06",
+  "source_implementation_checkpoint": "8c2548f2c9f4268fd4fa815671770957fdf762dc",
+  "active_business_package": "MTO-PRD-RELEASE-001",
+  "selected_next_blocker_package": "MTO-PRD-UOM-001-PALL-FOUNDATION-002",
+  "next_approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-UOM-001-PALL-002-execution-request.json",
+  "next_autonomous_package": "MTO-ADO-READ-RECONCILIATION",
+  "selection_priority": ["Finish exact approved/in-progress wave without retries or approval expansion", "Remove next active business blocker", "Independent read/comparison/preparation while approval pending", "Finish end-to-end capabilities before unrelated foundations", "Infrastructure only for demonstrated blocking capability gap"],
+  "write_boundaries": {"source_reference": "NEVER_WRITE", "target": "EXACT_APPROVED_WAVE_ONLY", "ado": "SPECIFIC_ADO_UPDATE_APPROVAL_ONLY", "mutation_probes": "NEVER", "company_copy": "GOLDEN_GATE_AND_APPROVED_VARIATIONS_AND_EXACT_COPY_APPROVAL"},
+  "historical_inventory_is_scope": false,
+  "completion_semantics": "Design/preparation/read assessment is not installed configuration; no automatic promotion from legacy NOT_STARTED flags or saved PASS reports",
+  "parallel_packages": ["MTO-CV-044-PREPARATION", "MTO-FINANCE-MASTER-REMAINING", "MTO-ADO-READ-RECONCILIATION", "MTO-COMPANY-COPY-PREPARATION"],
+  "packages": [
+    {
+      "package_id": "MTO-PRD-COLOR-001", "area": "A", "status": "COMPLETE", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Color-Correction-20261106/residual-execution-result-002.json"], "latest_checkpoint": "01fa8db32ffc3cd5e175bf04073d315ac558268f",
+      "next_autonomous_action": "Reuse completed19record slice; do not reopen without concrete downstream conflict", "required_finanstant_approval": "None for reuse; prior approval consumed, no extra writes", "affected_ado_deliverables": [], "ado_mapping_status": "No exact completed-color-specific mapping verified; do not mark broad product deliverables complete"
+    },
+    {
+      "package_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002", "area": "A", "status": "AWAITING_D365_EXECUTION_APPROVAL", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-wave.json", "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/dependency-evidence.json"], "latest_checkpoint": "8c2548f",
+      "next_autonomous_action": "Await exact existing approval; after approval verify hash/current target and refresh2keys, then unit-first create/readback/translation/readback", "required_finanstant_approval": "Exact2record D365 wave, hash35418d26b4768aa9b3a12f0c20ad74c2a6da4ae53e1ab2351a2655c761534691, Standard/MTO1; not granted by workflow instruction", "affected_ado_deliverables": [8484, 8232], "ado_mapping_status": "Historical candidate references; verify title/field semantics before proposing any update"
+    },
+    {
+      "package_id": "MTO-PRD-DIM-001", "area": "A", "status": "BLOCKED_REFERENCE_DEFINITION_INTERFACE", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-PRD-DIM-001-Implementation-Specification.md", "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/dependency-evidence.json"], "latest_checkpoint": "8c2548f",
+      "next_autonomous_action": "Verify exact MTO_COLOR Color-only definition using supported non-UI read surface; never conflate with completed MTOCOLOR group", "required_finanstant_approval": "Only exact missing-definition write after supported contract/key proof; no new design choice requested", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact mapping"
+    },
+    {
+      "package_id": "MTO-PRD-CAT-001", "area": "A", "status": "PREPARED_NOT_IMPLEMENTATION_VERIFIED", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-PRD-CAT-001-Implementation-Specification.md", "Projects/MTO-Demo/Design/Product/product-design.yaml"], "latest_checkpoint": "Committed category specification, prior design only",
+      "next_autonomous_action": "Reuse chosen hierarchy/category design; validate exact existing keys and recorded approval provenance before preparing missing-only wave", "required_finanstant_approval": "Exact target creation wave once identity/contract readiness resolved", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact category mapping"
+    },
+    {
+      "package_id": "MTO-INV-POLICY-FOUNDATION", "area": "A", "status": "BLOCKED_REFERENCE_DEFINITION_INTERFACE", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Design/Inventory/inventory-design.yaml", "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/dependency-evidence.json"], "latest_checkpoint": "8c2548f",
+      "next_autonomous_action": "Resolve full MTOFIFO valuation/posting and MTOSTD activation/default definitions; neither is certified missing; existing500/None reused", "required_finanstant_approval": "Exact absent-record payload only after public contract verified; settled FIFO/storage/tracking choices not reopened", "affected_ado_deliverables": [5926, 5929, 5931], "ado_mapping_status": "Candidate package-level references, not completion claims"
+    },
+    {
+      "package_id": "MTO-RELEASE-R2R-TAX", "area": "A", "status": "AWAITING_ACCOUNTING_TAX_OWNER_DECISIONS", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Exceptions/MTO-ORCH052-resume-20261105-accounting-decisions.json", "Projects/MTO-Demo/Design/Inventory/inventory-design.yaml"], "latest_checkpoint": "Historical ORCH052 plus8c2548f bounded handoff",
+      "next_autonomous_action": "Prepare readback-only group500 bridge/issue and product-side tax evidence; no rates/accounts chosen from samples; exclude GA production accounting", "required_finanstant_approval": "D052-ACCOUNTING-BRIDGES and actual product-side tax/intersections including export; exact ADO/D365 changes separately approved", "affected_ado_deliverables": [5928, 5935, 7029, 7032], "ado_mapping_status": "5928 live read; other IDs historical owner references"
+    },
+    {
+      "package_id": "MTO-PRD-MASTER-001", "area": "B", "status": "PREPARED_MISSING_ON_LAST_QUERIED_SURFACES", "dependencies": ["MTO-PRD-DIM-001", "MTO-PRD-CAT-001", "MTO-PRD-COLOR-001", "MTO-PRD-UOM-001-PALL-FOUNDATION-002"],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-PRD-MASTER-001-Implementation-Specification.md", "Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/comparison.json"], "latest_checkpoint": "9c897e6a design;6b0071a absence comparison",
+      "next_autonomous_action": "Reuse3 approved names/master keys; prepare exact ProductsV2 payload once foundations verified; no source re-discovery", "required_finanstant_approval": "Exact immutable3master target wave after fresh preflight", "affected_ado_deliverables": [8407], "ado_mapping_status": "Broad SOP link, not a3master completion flag"
+    },
+    {
+      "package_id": "MTO-PRD-VARIANT-001", "area": "B", "status": "PREPARED_MISSING_ON_LAST_QUERIED_SURFACES", "dependencies": ["MTO-PRD-MASTER-001", "MTO-PRD-DIM-001", "MTO-PRD-COLOR-001"],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-PRD-VARIANT-001-Implementation-Specification.md", "Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/variant-lineage.csv"], "latest_checkpoint": "469498e1 design;6b0071a comparison",
+      "next_autonomous_action": "Retain9exact tuples and target numbering rules; wait for reconciled masters and dimension prerequisites", "required_finanstant_approval": "Exact9variant target wave", "affected_ado_deliverables": [8411], "ado_mapping_status": "Historical candidate reference"
+    },
+    {
+      "package_id": "MTO-PRD-RELEASE-001", "area": "B", "status": "ACTIVE_BLOCKED_PREREQUISITES", "dependencies": ["MTO-PRD-MASTER-001", "MTO-PRD-VARIANT-001", "MTO-PRD-CAT-001", "MTO-INV-POLICY-FOUNDATION", "MTO-RELEASE-R2R-TAX", "MTO-PRD-UOM-001-PALL-FOUNDATION-002"],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/package-state.json", "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/dependency-evidence.json"], "latest_checkpoint": "8c2548f",
+      "next_autonomous_action": "Remove pall blocker first; continue bounded reference/contract preparation only; no release before prerequisites", "required_finanstant_approval": "Release exact3products/9variants only once prerequisites and tax/posting disposition resolved", "affected_ado_deliverables": [8407, 5928], "ado_mapping_status": "Fresh ADO read in this checkpoint, no mutations",
+      "transaction_readiness_dependencies": ["MTO-PRD-D0010-UOM-CONV-001"], "conversion_dependency_note": "D0010 functional conversion scope depends on localization after release; do not silently create a cyclic hard-release dependency or claim transaction readiness before conversion"
+    },
+    {
+      "package_id": "MTO-PRD-LOCALIZATION-001", "area": "B", "status": "PREPARED_NOT_EXECUTION_READY", "dependencies": ["MTO-PRD-MASTER-001", "MTO-PRD-RELEASE-001"],
+      "latest_evidence": ["Projects/MTO-Demo/scope.yaml", "Projects/MTO-Demo/Design/Product/product-design.yaml"], "latest_checkpoint": "Approved project scope/maintained design",
+      "next_autonomous_action": "Reuse exact Swedish identities and retained source English lineage, leave missing descriptions missing", "required_finanstant_approval": "Exact localization write wave if separately required; no invented descriptions", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact mapping"
+    },
+    {
+      "package_id": "MTO-PRD-D0010-UOM-CONV-001", "area": "B", "status": "ABSENT_ON_CHECKED_SURFACE_CONTRACT_PREPARATION_PENDING", "dependencies": ["MTO-PRD-UOM-001-PALL-FOUNDATION-002", "MTO-PRD-MASTER-001", "MTO-PRD-LOCALIZATION-001"],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/dependency-evidence.json"], "latest_checkpoint": "8c2548f",
+      "next_autonomous_action": "ProductSpecificUnitOfMeasureConversions keyD0010/pall/st; resolve numerator/denominator/offset/rounding and target unit reference resolution without global-conversion substitute", "required_finanstant_approval": "Exact product-specific conversion payload after dependencies, factor25 design unchanged", "affected_ado_deliverables": [8232], "ado_mapping_status": "Historical reference to verify before update"
+    },
+    {
+      "package_id": "MTO-CV-044-PREPARATION", "area": "B", "status": "PARALLEL_PREPARATION_MAPPING_BLOCKED", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Profiles/MTO-CV-044-factory-profile.json", "Projects/MTO-Demo/Output/Reports/MTO-ORCH044-customer-vendor-target-preparation.md", "Projects/MTO-Demo/Output/Reports/Target-Certification-060/README.md"], "latest_checkpoint": "Historical ORCH044/060 retained",
+      "next_autonomous_action": "Reuse UB01-derived patterns and local fictional identities; resolve shared2record,customer20,vendor14 field/default/language contracts, keep2vendors held; source never write and do not redo population discovery", "required_finanstant_approval": "Separate exact shared and party load waves only when certified; held insurance decisions not guessed", "affected_ado_deliverables": [6129, 6795, 6130, 6611], "ado_mapping_status": "Historical references; fresh revs needed before approval"
+    },
+    {
+      "package_id": "MTO-FINANCE-MASTER-REMAINING", "area": "A", "status": "PARALLEL_INVENTORY_PARTIAL_HISTORICAL_EVIDENCE", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Profiles/MTO-ORCH047-finance-bank-lease-profile.json", "Projects/MTO-Demo/Output/Reports/MTO-ORCH047-finance-bank-lease-factory.md"], "latest_checkpoint": "Historical ORCH047 bounded27deliverables",
+      "next_autonomous_action": "Retain5 existing bank mappings,9DONE/14BLOCKED/1OPEN/3LATER snapshot; inspect only required dimension/journal references; no new bank masters or resets", "required_finanstant_approval": "Exact missing finance/master wave only; deferred bank expansion not auto-authorized", "affected_ado_deliverables": [5466, 5472, 5508, 5496, 6881, 6907], "ado_mapping_status": "Historical subset, not current completion claims"
+    },
+    {
+      "package_id": "MTO-LEASE-048-PREPARATION", "area": "B", "status": "APPROVED_DESIGN_MAPPING_BLOCKED", "dependencies": ["MTO-FINANCE-MASTER-REMAINING"],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-ORCH048-approved-lease-preparation.md", "Projects/MTO-Demo/Output/Reports/Target-Certification-060/README.md"], "latest_checkpoint": "Historical ORCH048 approved design;060 mapping review",
+      "next_autonomous_action": "Preserve3synthetic GL-only leases, VAT NOT MODELLED; resolve group/book/posting/parent mappings without regenerating approved inputs", "required_finanstant_approval": "Exact lease group/foundation/master writes separately; no design reapproval requested", "affected_ado_deliverables": [5707, 5706, 5704, 5735], "ado_mapping_status": "Overlays overlap finance27; do not sum twice"
+    },
+    {
+      "package_id": "MTO-MFG-049-PREPARATION", "area": "B", "status": "APPROVED_DESIGN_PRODUCT_AND_POSTING_BLOCKED", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-ORCH049-approved-manufacturing-preparation.md", "Projects/MTO-Demo/Output/Reports/MTO-ORCH058-hybrid-design-approval-update.md"], "latest_checkpoint": "Historical ORCH049/058 approved preparation",
+      "next_autonomous_action": "Retain2BOMs/shared route and component/master prerequisites for GA0001/GA0002; no expansion into current purchased-finished release branch", "required_finanstant_approval": "Manufacturing accounting choices and exact separate operational write waves", "affected_ado_deliverables": [5937, 5938, 5939, 5940, 5941, 9511], "ado_mapping_status": "Historical overlapping preparation references"
+    },
+    {
+      "package_id": "MTO-FULL-CATALOGUE-PREPARATION", "area": "B", "status": "PREPARED_BROADER_SCOPE_NOT_CURRENT_RELEASE", "dependencies": ["MTO-INV-POLICY-FOUNDATION", "MTO-RELEASE-R2R-TAX"],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-ORCH041-full-product-catalogue-cockpit.md", "Projects/MTO-Demo/Output/Reports/MTO-ORCH050-inventory-commercial-foundation.md"], "latest_checkpoint": "Historical51products/54variants preparation",
+      "next_autonomous_action": "Preserve broader candidate branches; do not promote inherited catalogue scope or pricingLATER into current3product wave", "required_finanstant_approval": "Broader exact profile/scope and write waves independently; no silent expansion", "affected_ado_deliverables": [5925, 5928, 8407, 8411], "ado_mapping_status": "Overlap with current release; candidate counts are not implemented rows"
+    },
+    {
+      "package_id": "MTO-FIXED-ASSETS-HOLD", "area": "B", "status": "HELD_NO_EXECUTABLE_WAVE", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-ORCH047-finance-bank-lease-factory.md"], "latest_checkpoint": "Historical asset hold",
+      "next_autonomous_action": "Retain hold and lineage in remaining finance/master inventory; no asset generation while decisions unresolved", "required_finanstant_approval": "Separate scope/design resolution before preparation/execution", "affected_ado_deliverables": [5712, 5715, 5724, 9377], "ado_mapping_status": "Inherited hold/LATER references"
+    },
+    {
+      "package_id": "MTO-ADO-READ-RECONCILIATION", "area": "C", "status": "READY_READ_ONLY_WHILE_D365_APPROVAL_PENDING", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json#ado_update_queue"], "latest_checkpoint": "This remaining-work checkpoint",
+      "next_autonomous_action": "Refresh exact mapped IDs/revisions in bounded reads; maintain evidence-only proposed queue, never mark broad releaseDONE from color/UOM partial progress", "required_finanstant_approval": "A specifically approved immutable ADO update wave with exact work item fields/revisions/evidence; none approved now", "affected_ado_deliverables": [8407, 5928], "ado_mapping_status": "Live title/state/scope/rev verified; exact writable evidence field not yet confirmed"
+    },
+    {
+      "package_id": "MTO-COMPANY-COPY-PREPARATION", "area": "D", "status": "READINESS_MATRIX_PREPARED_COPY_BLOCKED", "dependencies": [],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json#company_copy_matrix", "Projects/MTO-Demo/company-variations.yaml"], "latest_checkpoint": "This bounded LegalEntities read and matrix",
+      "next_autonomous_action": "Map shared versus company-specific records; carry readiness and variation gaps without cloning or creating destinations", "required_finanstant_approval": "Approved destination variations plus Golden MTO1 Gate signoff and exact non-destructive company-copy wave; no copy now", "affected_ado_deliverables": [], "ado_mapping_status": "No verified company-copy deliverable IDs; do not invent"
+    },
+    {
+      "package_id": "MTO-GOLDEN-READINESS", "area": "D", "status": "BLOCKED_BASELINE_NOT_CERTIFIED", "dependencies": ["MTO-PRD-RELEASE-001", "MTO-PRD-LOCALIZATION-001", "MTO-PRD-D0010-UOM-CONV-001"],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json#golden_mto1_readiness_gate"], "latest_checkpoint": "This gate definition; not a passed validation",
+      "next_autonomous_action": "Collect required approved showroom capability reconciliation and unresolved-blocker dispositions; disabled/out-of-scope domains skipped, never made mandatory by catalogue", "required_finanstant_approval": "Golden readiness signoff once evidence passes; separately approve specific copy and variations", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact mapping"
+    }
+  ],
+  "ado_update_queue": {
+    "status": "PREPARED_NOT_APPROVED_NOT_SENT",
+    "organization": "FellowmindSweden",
+    "project": "Enterprise internal template",
+    "read_source": "wit_work_item get_batch IDs8407,5928 in this checkpoint; no writes",
+    "mutation_count": 0,
+    "items": [
+      {"id": 8407, "observed_rev": 1, "state": "New", "scope": "10 - Unspecified", "microsoft_id": "d6689987c57294v0", "title": "SOP - 40.20.040.500 Create and release product master in Dynamics 365 Supply Chain Management", "proposed_evidence": "Color19completed01fa8db; release still blocked and pall2prepared8c2548f", "proposed_state_or_scope_change": null, "target_evidence_field": null, "disposition": "NEEDS_EVIDENCE_FIELD_MAPPING_AND_EXACT_ADO_APPROVAL"},
+      {"id": 5928, "observed_rev": 2, "state": "New", "scope": "10 - Unspecified", "microsoft_id": "d6689987c54155v0", "title": "Cost management > Inventory accounting policies setup > Released products", "proposed_evidence": "FIFO/storage design retained; target reference/readiness and posting/tax blockers in8c2548f; no released product implementation claimed", "proposed_state_or_scope_change": null, "target_evidence_field": null, "disposition": "NEEDS_EVIDENCE_FIELD_MAPPING_AND_EXACT_ADO_APPROVAL"}
+    ],
+    "history_queue_handling": "ORCH045/047/048/049/050 prepared proposals retained read-only. Do not send stale revisions or overlapping overlays; reconcile exact fields and refresh rev immediately before any specifically approved update.",
+    "approval_binds": ["exact IDs", "exact field/value or relation changes", "fresh revision tests", "project", "immutable update digest", "evidence", "single execution and readback"],
+    "stale_scope_is_update_authority": false,
+    "business_wave_authorizes_ADO": false
+  },
+  "company_copy_matrix": {
+    "target_read": {"session": "f13f8e3b-0238-4637-ba18-65e35442f4ed", "company_id": "MTO1", "query": "SELECT TOP 4 l.LegalEntityId AS Company FROM LegalEntities l WHERE l.LegalEntityId = 'MTO1' OR l.LegalEntityId = 'MTO2' OR l.LegalEntityId = 'MTO3' OR l.LegalEntityId = 'MTO4'", "returned": ["MTO1"], "deeplink_host": "fment-standard.operations.eu.dynamics.com", "deeplink_company": "MTO1"},
+    "baseline": "Standard/MTO1 designated golden showroom source for FUTURE copy; not certified by this designation",
+    "destinations": [
+      {"company": "MTO2", "existence": "ABSENT_ON_QUERIED_LegalEntities_SURFACE", "variation_status": "NOT_DEFINED", "variation_approval": false, "copy_authorized": false},
+      {"company": "MTO3", "existence": "ABSENT_ON_QUERIED_LegalEntities_SURFACE", "variation_status": "NOT_DEFINED", "variation_approval": false, "copy_authorized": false},
+      {"company": "MTO4", "existence": "ABSENT_ON_QUERIED_LegalEntities_SURFACE", "variation_status": "NOT_DEFINED", "variation_approval": false, "copy_authorized": false}
+    ],
+    "entity_classes": [
+      {"class": "Shared product/color/unit masters", "handling": "Reuse shared natural keys in same host; never duplicate per destination", "evidence": "Current product/color/unit metadata root global; future exact selected list required"},
+      {"class": "Released products/item groups/company policies", "handling": "Explicit destination dataAreaId/context and approved target-local references; natural-key preflight and post-copy readback required", "evidence": "ReleasedProductsV2 and ProductGroups company-specific metadata in prior approved reads"},
+      {"class": "Party commercial data", "handling": "Shared party identity versus company customer/vendor bindings separated; preserve approved fictitious identity and remap destination-local references", "evidence": "ORCH044 preparation; not a certified copy mapping"},
+      {"class": "Ledger/bank/tax/security and local identifiers", "handling": "No blind source RecId/security/account/sequence copying; destination functional/security decisions required; no duplicate bank/payment credentials", "evidence": "Manifest variation and approval policies; unresolved mappings"},
+      {"class": "Transactions/balances/history", "handling": "Not authorized by current validation/copy-preparation instruction; no copy or postings", "evidence": "validation_policy execute_transactions=false"}
+    ],
+    "supported_copy_route": "UNVERIFIED_NOT_IMPLEMENTED",
+    "automatic_execution": false
+  },
+  "golden_mto1_readiness_gate": {
+    "gate_id": "GOLDEN_MTO1_READINESS",
+    "status": "NOT_PASSED",
+    "checks": [
+      {"id": "G1_APPROVED_BASE_SCOPE", "requirement": "Human-approved showroom capability slice, enabled phases and exact dependencies identified; inherited catalogue not scope", "status": "PARTIAL_PROJECT_SCOPE_EXISTS_BASELINE_CERTIFICATION_SLICE_UNRESOLVED"},
+      {"id": "G2_BASE_CONFIGURATION", "requirement": "All required approved baseline configurations read back/reconciled; color completion alone insufficient", "status": "BLOCKED_RELEASE_AND_REFERENCE_DEPENDENCIES"},
+      {"id": "G3_DEMO_MASTER_DATA", "requirement": "Required approved master/demo identities, products/releases/units/translations reconciled and unresolved exception dispositions recorded", "status": "BLOCKED_NOT_ALL_REQUIRED_MASTERS_INSTALLED"},
+      {"id": "G4_FINANCIAL_TAX_COMPATIBILITY", "requirement": "Owning R2R/Finance/Tax validation for applicable demo business flow; no forced UAT/transactions", "status": "BLOCKED_OWNER_DISPOSITIONS"},
+      {"id": "G5_EVIDENCE_AND_HISTORY", "requirement": "Immutable completed-wave evidence, no uncertain prior writes/copies; approved-only repository/ADO status reconciled without autonomous ADO writes", "status": "PARTIAL_COLOR_CHECKPOINT_COMPLETE_OTHER_WORK_PENDING"},
+      {"id": "G6_DESTINATION_VARIATIONS", "requirement": "MTO2/3/4 differences, mapping/ownership and reference transformations explicitly defined and approved", "status": "BLOCKED_NOT_DEFINED"},
+      {"id": "G7_COPY_MECHANISM_PREFLIGHT", "requirement": "Supported non-UI non-destructive mechanism, exact entity/key sets, destination collisions, dependency order and readback certified", "status": "UNVERIFIED"},
+      {"id": "G8_HUMAN_SIGNOFF_AND_EXACT_COPY_APPROVAL", "requirement": "Golden gate signoff plus separate exact destination/payload/copy execution approval", "status": "NOT_GRANTED"}
+    ],
+    "all_required_checks_must_pass": true,
+    "unknown_or_missing_gate": "DENY_COPY",
+    "golden_designation_is_copy_approval": false,
+    "gate_definition_grants_scope_or_transactions": false
+  },
+  "next_checkpoint_protocol": "After actual approval execute only exact wave, read back/reconcile and checkpoint; update this inventory, ADO proposed queue and readiness gate based on evidence, then select next dependency-ready package. No background monitoring or autonomous activity after turn ends is claimed.",
+  "historical_files_changed": false,
+  "new_D365_or_ADO_write_authority": false
+}
