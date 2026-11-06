@@ -1,0 +1,10 @@
+ProductMasterNumber,ProductConfigurationId,ProductSizeId,ProductColorId,ProductStyleId,ProductVersionId,SourceProductVariantNumber,SourceSharedPresent,SourceReleasedPresent,TargetSharedPresent,TargetReleasedPresent
+C0001,,,Black,,,C0001 :  :  : Black :,true,true,false,false
+C0001,,,White,,,C0001 :  :  : White :,true,true,false,false
+C0003,,,Black,,,C0003 :  :  : Black :,true,true,false,false
+C0003,,,Blue,,,C0003 :  :  : Blue :,true,true,false,false
+C0003,,,Green,,,C0003 :  :  : Green :,true,true,false,false
+C0003,,,Purple,,,C0003 :  :  : Purple :,true,true,false,false
+C0003,,,Red,,,C0003 :  :  : Red :,true,true,false,false
+D0010,,,Black,,,D0010 :  :  : Black :,true,true,false,false
+D0010,,,White,,,D0010 :  :  : White :,true,true,false,false

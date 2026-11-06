@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "package_id": "MTO-PRD-RELEASE-001",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-TARGET-WAVE-PROOF-001",
+  "recorded_at": "2026-11-06T08:16:03.2082895Z",
+  "artifact_type": "additive_bounded_read_comparison_not_execution_result",
+  "comparison_scope": {"products": ["C0001", "C0003", "D0010"], "variant_count": 9, "additional_products_included": false},
+  "selection": {
+    "latest_committed_predecessor": "MTO-PRD-VARIANT-001",
+    "predecessor_commit": "469498e10b1c855e4d965ec7d632747578014d36",
+    "predecessor_reference": "Projects/MTO-Demo/Output/Reports/MTO-PRD-VARIANT-001-Implementation-Specification.md",
+    "meaning": "completed bounded comparison/design; not implemented products or variants",
+    "release_specification_tracked_at_start": false,
+    "release_specification_inspected_read_only": true,
+    "fresh_host_reference": "Projects/MTO-Demo/Output/Evidence/MTO-HOST-REVALIDATION-20261106.json"
+  },
+  "bindings": [
+    {"connector": "dynamics365", "namespace": "mcp_dynamics_365", "session": "d67d032e-310d-4d54-bb71-f56427b88cdb", "host": "fment-standard.operations.eu.dynamics.com", "company": "MTO1", "caller": "Ulrika.Bergstrom", "host_company_basis": "LegalEntities exact MTO1 row and returned DeepLinks; same host on product SELECT responses", "mode": "read_only_authorized"},
+    {"connector": "dynamics365-cmp-sandbox", "namespace": "mcp_dynamics_3652", "session": "13021f8c-4a8a-4153-9980-9db6afc09506", "host": "fellowmind-cmp.sandbox.operations.eu.dynamics.com", "company": "UB01", "caller": "UlrikaBergstrom", "host_company_basis": "LegalEntities initial response plus final ReleasedProductsV2 and UnitsOfMeasure DeepLinks cmp=UB01", "mode": "read_only_authorized"},
+    {"connector": "dynamics365-product-source", "namespace": "mcp_dynamics_3653", "session": "1d4de5d6-4ef6-4274-a417-8d0f60f28b10", "host": "fellowmind-edu.sandbox.operations.eu.dynamics.com", "company": "USMF", "caller": "Ulrika.Bergstrom", "user_default_company": "DEMF", "host_company_basis": "LegalEntities and every product read DeepLink cmp=USMF", "default_company_changed": false, "mode": "read_only_authorized"}
+  ],
+  "session_rotation": {"observed": true, "historical_session_ids_reused_as_credentials": false, "handling": "Fresh caller/host/company verification accepted; rotation alone does not establish a database copy or identity mismatch"},
+  "source": {
+    "company": "USMF",
+    "shared_entities": ["ProductMasters", "ProductsV2"],
+    "released_entities": ["ReleasedProductMastersV2", "ReleasedProductsV2"],
+    "product_type": "Item",
+    "product_subtype": "ProductMaster",
+    "technology": "PredefinedVariants",
+    "product_dimension_group": "Color",
+    "rows": [
+      {"ItemNumber": "C0001", "ProductNumber": "C0001", "InventoryUnitSymbol": "ea", "PurchaseUnitSymbol": "ea", "SalesUnitSymbol": "ea", "ItemModelGroupId": "EXP", "ProductGroupId": "Consume", "StorageDimensionGroupName": "Site", "TrackingDimensionGroupName": "None", "PurchaseSalesTaxItemGroupCode": "ALL", "SalesSalesTaxItemGroupCode": "", "shared_storage": "Site", "shared_tracking": "None"},
+      {"ItemNumber": "C0003", "ProductNumber": "C0003", "InventoryUnitSymbol": "ea", "PurchaseUnitSymbol": "ea", "SalesUnitSymbol": "ea", "ItemModelGroupId": "EXP", "ProductGroupId": "Consume", "StorageDimensionGroupName": "Site", "TrackingDimensionGroupName": "None", "PurchaseSalesTaxItemGroupCode": "ALL", "SalesSalesTaxItemGroupCode": "", "shared_storage": "Site", "shared_tracking": "None"},
+      {"ItemNumber": "D0010", "ProductNumber": "D0010", "InventoryUnitSymbol": "ea", "PurchaseUnitSymbol": "ea", "SalesUnitSymbol": "PL", "ItemModelGroupId": "STD", "ProductGroupId": "Audio", "StorageDimensionGroupName": "Ware", "TrackingDimensionGroupName": "None", "PurchaseSalesTaxItemGroupCode": "", "SalesSalesTaxItemGroupCode": "", "shared_storage": "", "shared_tracking": ""}
+    ],
+    "variants": {
+      "shared_entity": "ProductVariantsV2",
+      "released_entity": "ReleasedProductVariantsV2",
+      "detail_limit_per_entity": 30,
+      "shared_count": 9,
+      "released_count": 9,
+      "aggregate_crosscheck": {"C0001": 2, "C0003": 5, "D0010": 2},
+      "expected_matched": 9,
+      "missing": 0,
+      "additional": 0,
+      "nonblank_configuration_size_style_version": 0,
+      "tuple_reference": "variant-lineage.csv",
+      "source_variant_numbers_are_not_target_numbering_approval": true,
+      "source_recids_or_inventdimids_in_target_payload": false,
+      "variant_tax_fields": "Both sales and purchase item-tax fields empty on all 9; no inheritance conclusion"
+    },
+    "historical_semantic_comparison": "EXP/Consume, STD/Audio, ea and PL and exact nine color tuples match retained source lineage; no source-policy drift identified for these fields",
+    "copy_source_groups_or_tax_policy": false
+  },
+  "target": {
+    "company": "MTO1",
+    "bounded_entity_results": [
+      {"entity": "ReleasedProductsV2", "filter_keys": ["C0001", "C0003", "D0010"], "key_field": "ItemNumber", "limit": 3, "rows": 0},
+      {"entity": "ReleasedProductMastersV2", "filter_keys": ["C0001", "C0003", "D0010"], "key_field": "ItemNumber", "limit": 3, "rows": 0},
+      {"entity": "ProductsV2", "filter_keys": ["C0001", "C0003", "D0010"], "key_field": "ProductNumber", "limit": 3, "rows": 0},
+      {"entity": "ProductVariantsV2", "filter_keys": ["C0001", "C0003", "D0010"], "key_field": "ProductMasterNumber", "limit": 30, "rows": 0},
+      {"entity": "ReleasedProductVariantsV2", "filter_keys": ["C0001", "C0003", "D0010"], "key_field": "ProductMasterNumber", "limit": 30, "rows": 0}
+    ],
+    "governed_identity_collision_rows": 0,
+    "absence_scope": "Only queried exact identities and entity surfaces; not a full database/global absence claim",
+    "references": {
+      "item_group_500": {"entity": "ProductGroups", "present": true, "GroupName": "Inköpta färdigvaror", "DefaultSalesSalesTaxItemGroupCode": "", "DefaultPurchaseSalesTaxItemGroupCode": "", "posting_accounts_verified": false},
+      "tracking_None": {"entity": "TrackingDimensionGroups", "present": true, "batch_active": false, "serial_active": false, "owner_active": false, "additional_tracking_flags": "GTD and InventoryProfile inactive; physical/financial batch/serial flags inactive", "matches_nontracking_design": true},
+      "unit_st": {"entity": "UnitsOfMeasure", "present": true, "UnitDescription": "Styck", "DecimalPrecision": 0, "UnitClass": "Quantity", "IsBaseUnit": true, "IsSystemUnit": false, "SystemOfUnits": "Metric", "DescriptionLanguageId": "sv"},
+      "unit_pall": {"entity": "UnitsOfMeasure", "present": false},
+      "item_model_MTOFIFO": {"status": "UNVERIFIED_REFERENCE_INTERFACE", "InventoryPolicies_rows_for_MTOFIFO": 0, "valuation_model_fields_exposed_in_reviewed_schema": false, "underlying_item_model_group_absence_proven": false},
+      "storage_MTOSTD": {"status": "UNVERIFIED_REFERENCE_INTERFACE", "suitable_entity_not_discovered": true, "unrelated_ProductGroups_lookup_is_storage_evidence": false},
+      "product_dimensions_MTO_COLOR_and_Color": {"status": "UNVERIFIED_REFERENCE_INTERFACE", "suitable_entity_not_discovered": true, "substitute_source_Color_for_target_MTO_COLOR": false}
+    }
+  },
+  "reference_cmp": {
+    "company": "UB01",
+    "reads": [
+      {"entity": "ReleasedProductsV2", "filter": "ItemNumber = 'C0001' OR ItemNumber = 'C0003' OR ItemNumber = 'D0010'", "limit": 3, "rows": 0, "governed_fields": ["ItemNumber", "ProductNumber", "InventoryUnitSymbol", "PurchaseUnitSymbol", "SalesUnitSymbol", "ItemModelGroupId", "ProductGroupId", "StorageDimensionGroupName", "TrackingDimensionGroupName", "ProductDimensionGroupName", "PurchaseSalesTaxItemGroupCode", "SalesSalesTaxItemGroupCode"]},
+      {"entity": "UnitsOfMeasure", "filter": "UnitSymbol = 'st' OR UnitSymbol = 'pall'", "limit": 2, "rows": 0, "governed_fields": ["UnitSymbol", "UnitDescription"]}
+    ],
+    "meaning": "No exact reference release rows or localized units on these surfaces; no reference defaults adopted and no wider source enumeration"
+  },
+  "settled_target_design": {
+    "authority": ["Projects/MTO-Demo/Design/Inventory/inventory-design.yaml", "Projects/MTO-Demo/Design/Product/product-design.yaml"],
+    "approval_reference": "Projects/MTO-Demo/Output/Approvals/Inventory/MTO-ORCH050-finanstant-operational-policy-approval.json",
+    "approved_decisions_reused": ["D050-INVENTORY-VALUATION", "D050-INVENTORY-ACCOUNTING", "D050-INVENTORY-STANDARD-DEFAULTS"],
+    "ItemModelGroupId": "MTOFIFO",
+    "ProductGroupId": "500",
+    "StorageDimensionGroupName": "MTOSTD",
+    "TrackingDimensionGroupName": "None",
+    "ProductDimensionGroupName": "MTO_COLOR",
+    "units": {"C0001": ["st", "st", "st"], "C0003": ["st", "st", "st"], "D0010": ["st", "st", "pall"]},
+    "site_and_warehouse_separate_default_order_work": ["1", "10"],
+    "D0010_conversion_separate_scope": "MTO-PRD-D0010-UOM-CONV-001: 1 pall = 25 st",
+    "tax": "Structure only approved; actual applicability/codes/rates/export intersection unresolved; blank candidate fields not approved defaults",
+    "pricing": "LATER",
+    "blank_BOMUnitSymbol_and_DefaultOrderType": "Unapproved candidate blanks; omit from future payload unless supported requirement and approval established",
+    "prepared_file_reused_read_only": "Projects/MTO-Demo/Output/Evidence/MTO-ORCH050-released-products-v2-proposed.csv"
+  },
+  "staleness_reconciliation": [
+    "Old RELEASE specification says all inventory policy choices unresolved; maintained inventory design and recorded D050 approval now settle specified design values. Do not reopen them.",
+    "Older UOM/release narration says st absent; fresh target st exists and is reusable for the observed governed definition.",
+    "Target shared/released absence is consistent with earlier VARIANT comparison, not proof of copy-induced deletion.",
+    "Current source released model/item groups and nine tuples match retained lineage; no technical-color renaming or new variants.",
+    "Session IDs changed; fresh identity binding supersedes session correlation for this observation only. Source RecIds/InventDimIds are never portable targets.",
+    "Source D0010 shared dimension fields blank while released storage/tracking Ware/None: preserve level distinction.",
+    "MTOFIFO not returned by InventoryPolicies does not certify full item-model absence or FIFO valuation flags. MTOSTD product-group query cannot establish storage-group existence."
+  ],
+  "ado": {
+    "organization": "FellowmindSweden",
+    "project": "Enterprise internal template",
+    "read_only": true,
+    "items": [
+      {"id": 8407, "revision": 1, "state": "New", "title": "SOP - 40.20.040.500 Create and release product master in Dynamics 365 Supply Chain Management", "MSBPC.scope": "10 - Unspecified", "MSBPC.microsoftid": "d6689987c57294v0"},
+      {"id": 5928, "revision": 2, "state": "New", "title": "Cost management > Inventory accounting policies setup > Released products", "MSBPC.scope": "10 - Unspecified", "MSBPC.microsoftid": "d6689987c54155v0"}
+    ],
+    "scope_authority": false,
+    "mutations_or_comments": 0,
+    "historical_mission_ado_disabled_changed": false
+  },
+  "future_non_ui_route": {
+    "preferred": "Existing MCP OData-enabled ProductsV2 then ProductVariantsV2 prerequisite work, followed by ReleasedProductsV2 and ReleasedProductVariantsV2 for the exact slice",
+    "why": "3 releases and 9 variants do not justify introducing DMF infrastructure; preserve separate existing owning packages and validate public contracts first",
+    "technical_reference": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/pim/data-entities",
+    "important_correction": "Released product creation V2 creates shared+released in one step but is NOT OData-exposed per Microsoft Learn; metadata availability does not authorize MCP data_create_entities against it",
+    "write_contract_certified": false,
+    "dmf_required_for_this_comparison": false,
+    "automatic_write_authorization": false
+  },
+  "remaining_before_write": [
+    "Read-only supported reference verification for approved MTOFIFO valuation/posting flags, MTOSTD dimensions and MTO_COLOR Color-only group; do not infer absence from unavailable entity surface",
+    "Readback of separately authorized shared foundations/3masters/9variants under existing owning packages; exact target identities currently absent",
+    "Unit pall and separate D0010 conversion remain missing/unverified dependencies, not release-owned mutations",
+    "R2R validate item-group500 posting accounts and Finance/Tax resolve actual required item-tax applicability/codes; no request to reapprove already settled inventory design",
+    "Verify public field constraints and supported create/release behavior without mutation probes; freeze minimum approved three-row release and nine-variant payload only after dependencies",
+    "Fresh exact-key preflight and separate execution approval with readback plan required; this dated comparison is not submission-time authorization"
+  ],
+  "package_state": "BLOCKED_REFERENCE_INTERFACE_AND_TAX_VALIDATION",
+  "read_comparison_product_slice": "COMPLETED_WITH_BOUNDED_REFERENCE_GAPS_AND_AUDIT_BREACH",
+  "implementation_status": "NOT_STARTED",
+  "execution_authorization": false,
+  "audit": {
+    "strict_read_only_procedure_compliant": false,
+    "worker_invalid_empty_update_calls_cmp": 6,
+    "empty_update_result": {"TotalRequests": 0, "SuccessCount": 0, "FailureCount": 0},
+    "worker_invalid_empty_create_calls_target": 4,
+    "empty_create_result": "Parameter 'odataPath' is required.",
+    "successful_business_writes_reported": 0,
+    "business_record_payloads_supplied": false,
+    "disposition": "Worker mutation-surface calls violated the explicit boundary despite zero reported record changes; excluded from capability evidence, no further mutation tools invoked. Final product/source/target/CMP comparison SELECT workers completed without mutation calls.",
+    "initial_identity_selects_before_metadata": true,
+    "initial_TOP_0_query_returned_row": true,
+    "subsequent_metadata_backed_product_reads_used": true,
+    "dmf_operations": 0,
+    "browser_business_operations": 0,
+    "company_copy_operations": 0,
+    "ado_mutations": 0,
+    "historical_business_checkpoint_overwrites": 0
+  },
+  "excluded_existing_files": {"count": 336, "aggregate_sha256_before": "6e2d43a621dd9642b6a0c8fd083569ffcea0dafbeb9475f2dd62fd8a73903fe6", "modified_or_staged": false},
+  "exact_worker_transcript_references": [
+    "current-session read worker: Read source released product slice, 9 exact SQL statements with metadata and variant count reconciliation",
+    "current-session read worker: Complete fresh target comparison, 11 exact SQL statements with metadata",
+    "current-session read worker: Complete CMP metadata-backed selects, 2 exact SQL statements with metadata",
+    "current-session read worker: Fetch bounded ADO item state, exact work items8407 and5928"
+  ]
+}
