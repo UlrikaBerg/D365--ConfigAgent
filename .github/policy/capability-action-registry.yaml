@@ -388,24 +388,33 @@ actions:
 
   - action_id: data.execute_dmf_import_or_package_deployment
     capability_id: data_import_package_deployment
-    capability_name: DMF, import, and package deployment
-    action: Execute DMF, import, or package deployment
-    action_class: NEVER_EXECUTE
-    allowed_environment_roles: []
-    scope_required: false
-    enabled_capability_required: false
+    capability_name: Controlled DMF data-package import
+    action: Execute one explicitly approved non-destructive DMF data-package wave
+    action_class: EXECUTE
+    allowed_environment_roles: [implementation_target]
+    scope_required: true
+    enabled_capability_required: true
     human_authorization_required: true
-    destructive: true
-    required_project_policy: []
-    build_phase_required: false
-    data_profile_required: false
-    idempotency_required: false
-    validation_required: []
-    evidence_required: []
-    manual_review_conditions: [POLICY_CONFLICT, ACTION_NOT_REGISTERED]
+    destructive: false
+    required_project_policy: [dmf_execution_policy, data_provisioning_policy]
+    build_phase_required: true
+    data_profile_required: true
+    idempotency_required: true
+    validation_required: [target_identity_validation, authentication_validation, service_user_permission_validation, package_validation, fresh_collision_preflight, submission_history_validation, execution_monitoring, configuration_readback, reconciliation]
+    evidence_required: [approved_scope_reference, approved_data_profile, verified_target_identity, secret_free_authentication_and_permission_evidence, immutable_zip_sha256, mapping_certification, exact_wave_execution_approval, submission_time_preflight, submission_history, execution_id_or_uncertain_submission_correlation, terminal_status_and_errors, readback, reconciliation]
+    manual_review_conditions: [SCOPE_MISSING_OR_UNKNOWN, PROFILE_MISSING, REQUIRED_VALUE_MISSING, DEPENDENCY_UNRESOLVED, HUMAN_AUTHORIZATION_MISSING, ENVIRONMENT_ROLE_UNRESOLVED, LEGAL_ENTITY_UNRESOLVED, VALIDATION_OR_EVIDENCE_PATH_MISSING, POLICY_CONFLICT]
     owner: framework_policy_owner
-    override_policy: NON_OVERRIDABLE_NEVER_EXECUTE
-    notes: Non-executable by agents under the current framework. Retired Package-Deployment material is historical only and grants no authority.
+    override_policy: PROJECT_MAY_TIGHTEN_ONLY
+    notes: >-
+      Authorized framework redesign 2026-11-05 permits controlled DMF data imports,
+      not software/deployable packages, company copies, deletes, truncation,
+      replace-all, transactions prohibited by validation policy, or source writes.
+      Every project gate and exact-wave approval must pass before submission;
+      listing this action or enabling automatic_execution grants no wave authority.
+      Keep credentials and signed URLs outside repository files, prompts and logs.
+      Submit once, stop on uncertain submission, monitor the known execution ID,
+      and reconcile exact approved records. Retired Package-Deployment scripts
+      remain non-executable. SHADOW enforcement is not a runtime safety barrier.
 
   - action_id: company.copy_legal_entity
     capability_id: company_copy

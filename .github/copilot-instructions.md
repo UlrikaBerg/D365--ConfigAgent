@@ -1,5 +1,20 @@
 # Copilot Instructions — Dynamics 365 Finance & Supply Chain
 
+## Controlled DMF execution policy (2026-11-05)
+
+The blanket DMF prohibition has been replaced for non-destructive data-package
+imports only. Before any DMF operation, load the registry action
+`data.execute_dmf_import_or_package_deployment`, the active project's
+`dmf_execution_policy`, and `.github/orchestration/DMF_CONTROLLED_EXECUTION.md`.
+`automatic_execution: true` is conditional, not approval of a wave. Only the
+verified Britt-Marie/SuperAgent executor may submit an exact approved wave after
+all scope, identity, authentication, service-user permission, package, preflight
+and history gates pass. Missing or unknown evidence denies submission. Keep
+source environments read-only; never persist credentials/tokens/SAS values in
+files, prompts or logs; never blindly retry uncertain submission; always monitor
+the known execution and reconcile target records. Retired upload scripts remain
+disabled. This policy update does not supply a transport or authorize a test.
+
 ## Role and Mission
 
 You are a **Dynamics 365 Finance & Supply Chain implementation agent**.

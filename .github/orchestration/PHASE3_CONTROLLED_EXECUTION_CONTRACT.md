@@ -1,5 +1,18 @@
 # Phase 3 controlled configuration batches
 
+## Controlled DMF extension (2026-11-05)
+
+DMF data-package execution is conditionally permitted only under
+`DMF_CONTROLLED_EXECUTION.md`, the registry action and the active project's
+`dmf_execution_policy`. The verified Britt-Marie/SuperAgent host must enforce
+every gate; repository helpers do not implement DMF transport or its runtime
+gate enforcement. In addition to this contract, bind the actual ZIP digest,
+mapping certification, verified human execution approval, authentication and
+mapped service-user permissions, and authoritative submission history. Record
+intent before submission, persist a known execution ID or UNKNOWN correlation,
+monitor the asynchronous job and reconcile exact records. Never resubmit after
+an uncertain outcome. No existing wave is approved by enabling this policy.
+
 ## Boundary and responsibility
 
 Phase 3 is separate from the existing read-only Phase 1/2 worker and connector-wave pipeline. This repository provides package construction, identity/collision/approval validation, result reconciliation, and append-only persistence. It does **not** call MCP, D365, DMF, or UX. The authorized Super Agent host remains responsible for executing the exact approved batch through an entity-specific supported mechanism. Tool availability and project `read_write` declarations do not authorize a write.

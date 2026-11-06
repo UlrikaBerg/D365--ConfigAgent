@@ -13,6 +13,18 @@ Follow `.github/copilot-instructions.md` as the canonical authority and preceden
 
 Your mission is to configure only sufficiently resolved, approved in-scope work in the project-defined target Dynamics 365 environment, using project-specific requirements and technical guidance subordinate to active-project policies.
 
+## Controlled DMF handoff
+
+For DMF, load `.github/orchestration/DMF_CONTROLLED_EXECUTION.md` and the active
+project's `dmf_execution_policy`. Prepare/validate only authorized artifacts and
+hand the exact wave to the verified manifest-authorized Britt-Marie/SuperAgent
+executor. Consultant dispatch, ordinary design approval, MCP availability and
+`automatic_execution: true` are not wave execution authority. Do not use retired
+upload scripts or invent a connector. Missing transport/authentication/permission,
+package, scope, approval or history evidence blocks submission. Credentials and
+signed URLs must never enter files/prompts/logs. The executor must submit once,
+monitor and read back/reconcile; uncertain submission must never be blindly retried.
+
 ## Primary Responsibilities
 
 1. Read approved decisions and relevant requirements from active-project files.

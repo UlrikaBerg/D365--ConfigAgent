@@ -195,7 +195,80 @@ input_policy:
     path: Inputs/DMF
     purpose: bulk_data_or_configuration_artifacts
     may_define_scope: false
-    automatic_execution: false
+    automatic_execution: true
+    execution_permission: conditional_all_gates_required
+    execution_policy_reference: dmf_execution_policy
+
+dmf_execution_policy:
+  enabled: true
+  action_id: data.execute_dmf_import_or_package_deployment
+  capability_id: data_import_package_deployment
+  authorized_executor_roles: [Britt-Marie, SuperAgent]
+  executor_identity_verification: required
+  allowed_build_phases: [configuration, test_data]
+  allowed_target:
+    mcp_server: dynamics365
+    host: fment-standard.operations.eu.dynamics.com
+    environment_url: https://fment-standard.operations.eu.dynamics.com/
+    environment_role: implementation_target
+    legal_entity: MTO1
+    reject_redirects_and_identity_mismatch: true
+  automatic_execution_requires_all:
+    - active_project_and_exact_target_identity_verified
+    - approved_in_scope_work_with_separate_execution_authorization
+    - enabled_capability_and_allowed_build_phase
+    - approved_data_profile_and_source_permission
+    - specific_immutable_wave_execution_approval_with_verified_human_provenance
+    - recovered_or_separately_approved_supported_transport_verified
+    - valid_authentication_for_exact_target_audience
+    - mapped_enabled_d365_service_user_and_required_permissions_verified
+    - actual_zip_package_and_target_mapping_validation_passed
+    - fresh_exact_key_preflight_and_resolved_dependencies
+    - authoritative_submission_history_clear_of_prior_or_inflight_uncertainty
+    - monitoring_and_readback_reconciliation_facilities_verified
+  missing_false_or_unknown_gate: deny_and_manual_review
+  policy_enablement_approves_existing_waves: false
+  approval:
+    type: separate_exact_wave_execution_authorization
+    ordinary_design_or_workbook_approval_is_execution_authority: false
+    required_bindings: [project_id, wave_id, verified_executor_identity, action_id, target_identity_fingerprint, legal_entity, immutable_zip_sha256, business_content_sha256, mapping_certification_sha256, preflight_sha256, approved_action_ids, expected_record_counts, approval_reference, verified_human_provenance]
+    material_change: invalidate_and_require_new_approval
+  operations:
+    allowed: [CREATE, UPDATE]
+    update_requires_exact_expected_before: true
+    prohibited: [DELETE, TRUNCATE, REPLACE_ALL, SOFTWARE_PACKAGE_DEPLOYMENT, COMPANY_COPY, SOURCE_WRITE]
+    transaction_and_uat_policy_reference: validation_policy
+    overwrite_flag_is_insert_only_guarantee: false
+  credentials:
+    storage: platform_owned_secure_vault
+    supply: runtime_secret_resolution_only
+    secure_reference:
+    missing_reference: deny_and_manual_review
+    forbidden_locations: [repository_files, prompts, chat, logs, evidence, yaml, mcp_json]
+    sensitive_material: [client_secrets, access_tokens, refresh_tokens, private_keys, signed_sas_urls]
+    redact_before_persistence: required
+  submission:
+    max_submissions_per_approval: 1
+    preflight_max_age_minutes_at_submission: 15
+    append_only_history: required
+    record_intent_before_network_submission: true
+    persist_execution_id_or_uncertain_correlation: required
+    unknown_history_or_submission: stop_and_reconcile_no_resubmission
+    blind_retry: prohibited
+    monitoring_known_execution_id_is_resubmission: false
+  validation:
+    bounded_execution_monitoring: required
+    retrieve_entity_and_row_errors: required
+    staging_or_transport_success_is_completion: false
+    terminal_status_and_exact_key_field_readback: required
+    imported_counts_and_references_reconciliation: required
+    partial_success: retain_successes_and_require_new_residual_wave_approval
+    unresolved_mismatch: manual_review
+  transport:
+    previous_standalone_importer_recovered: false
+    availability: unresolved_pending_platform_runtime_recovery
+    build_new_connector_without_separate_authorization: false
+    retired_scripts_authorized: false
 
 output_policy:
   logs:
