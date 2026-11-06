@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "execution_id": "MTO-PALL-FOUNDATION-002-ATTEMPT-001",
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002",
+  "project_id": "MTO-Demo",
+  "recorded_at": "2026-11-06T15:38:45.410Z",
+  "status": "INTENT_RECORDED_BEFORE_FIRST_CREATE",
+  "approval": "Current human yes to immediately preceding exact two-record hash-bound execution request; unit-first canary and no retries",
+  "approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-UOM-001-PALL-002-execution-request.json",
+  "payload_reference": "pall-wave.json",
+  "verified_canonical_sha256": "35418d26b4768aa9b3a12f0c20ad74c2a6da4ae53e1ab2351a2655c761534691",
+  "target": {"connector_id": "dynamics365", "host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1", "session_id": "f13f8e3b-0238-4637-ba18-65e35442f4ed"},
+  "fresh_preflight": {"unit_pall_rows": 0, "pall_en_US_translation_rows": 0, "absent": 2, "exact": 0, "conflict": 0, "identity_verified": "LegalEntities MTO1 row and Standard/MTO1 DeepLinks"},
+  "approved_action_ids": ["unit-pall", "unit-pall-translation-en-US"],
+  "first_create": {"entity_set": "UnitsOfMeasure", "companyId": "MTO1", "payload": {"UnitSymbol": "pall", "UnitDescription": "pall", "DescriptionLanguageId": "sv", "UnitClass": "Quantity", "DecimalPrecision": 0, "IsBaseUnit": "No", "IsSystemUnit": "No"}},
+  "continue_only_after_exact_readback_persisted": true,
+  "stop_on_failure_missing_conflict_uncertainty": true,
+  "retry": false,
+  "compensation": false,
+  "other_business_writes_authorized": false
+}

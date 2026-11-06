@@ -5,7 +5,8 @@
   "mission_id": "MTO-TARGET-WAVE-PROOF-001",
   "project_id": "MTO-Demo",
   "recorded_at": "2026-11-06T08:16:03.2082895Z",
-  "status": "PALL_PREREQUISITE_PREPARED_AWAITING_EXECUTION_CONFIRMATION_RELEASE_STILL_BLOCKED",
+  "status": "PALL_CREATE_REJECTED_PUBLIC_PROPERTY_MISMATCH_RELEASE_STILL_BLOCKED",
+  "latest_prerequisite_execution_result": "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-execution-result-001.json",
   "latest_completed_implementation_predecessor": "MTO-PRD-COLOR-001 at01fa8db;19records exact reconciliation",
   "latest_dependency_evidence": "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/dependency-evidence.json",
   "next_prerequisite_owning_package": "MTO-PRD-UOM-001",
@@ -26,7 +27,7 @@
   "historical_artifacts_overwritten": false,
   "business_implementation_completed": false,
   "new_human_design_decision_requested": false,
-  "next_controlled_action": "Obtain exact human execution confirmation only for prepared two-record pall foundation under existing UOM owning package; no release/color write. Retain unresolved MTOFIFO/MTOSTD/MTO_COLOR definitions, D0010 shared-product conversion dependencies and R2R/tax validation.",
+  "next_controlled_action": "Read-only resolve public UnitOfMeasure DescriptionLanguageId rejection and default-description persistence before any corrected payload/new approval. No retry, translation, release or color write. Other reference/accounting/tax blockers retained.",
   "audit_exception_reference": "Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/comparison.json#audit",
   "successful_business_writes_reported": 0
 }
