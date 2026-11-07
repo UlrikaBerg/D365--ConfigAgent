@@ -4,14 +4,14 @@
   "project_id": "MTO-Demo",
   "mission_id": "MTO-TARGET-WAVE-PROOF-001",
   "authority": "Current human Remaining Work Inventory workflow; approved project scope remains separate authority",
-  "revision": 2,
-  "as_of": "2026-11-06",
+  "revision": 3,
+  "as_of": "2026-11-07",
   "source_implementation_checkpoint": "8c2548f2c9f4268fd4fa815671770957fdf762dc",
   "active_business_package": "MTO-PRD-RELEASE-001",
   "selected_next_blocker_package": "MTO-PRD-UOM-001-PALL-FOUNDATION-002",
-  "next_approval_reference": null,
+  "next_approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-UOM-001-PALL-003-execution-request.json",
   "last_execution_result": "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-execution-result-001.json",
-  "next_blocker_action": "Read-only verify public UnitsOfMeasure contract and default-language persistence before preparing a revised pall wave; rejected original approval consumed",
+  "next_blocker_action": "Await exact Finanstant approval for NEW pall wave003/hash3096ceac60ec7eacae18fbe0852a4d105c483b351ceccfba0eeddeea0c9437dc; then refresh identity/context and exact-key preflight, create unit once and reconcile before translation; original failed approval remains consumed",
   "next_autonomous_package": "MTO-ADO-READ-RECONCILIATION",
   "selection_priority": ["Finish exact approved/in-progress wave without retries or approval expansion", "Remove next active business blocker", "Independent read/comparison/preparation while approval pending", "Finish end-to-end capabilities before unrelated foundations", "Infrastructure only for demonstrated blocking capability gap"],
   "write_boundaries": {"source_reference": "NEVER_WRITE", "target": "EXACT_APPROVED_WAVE_ONLY", "ado": "SPECIFIC_ADO_UPDATE_APPROVAL_ONLY", "mutation_probes": "NEVER", "company_copy": "GOLDEN_GATE_AND_APPROVED_VARIATIONS_AND_EXACT_COPY_APPROVAL"},
@@ -25,9 +25,10 @@
       "next_autonomous_action": "Reuse completed19record slice; do not reopen without concrete downstream conflict", "required_finanstant_approval": "None for reuse; prior approval consumed, no extra writes", "affected_ado_deliverables": [], "ado_mapping_status": "No exact completed-color-specific mapping verified; do not mark broad product deliverables complete"
     },
     {
-      "package_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002", "area": "A", "status": "BLOCKED_CREATE_REJECTED_PUBLIC_PROPERTY_MISMATCH", "dependencies": [],
-      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-wave.json", "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-execution-result-001.json"], "latest_checkpoint": "Pall attempt001 rejected; additive result retained",
-      "next_autonomous_action": "Read-only establish public UnitsOfMeasure properties and Swedish default-description persistence; no retry or translation create; prepare separately hashed correction only after contract evidence", "required_finanstant_approval": "New exact-wave approval required for any revised payload; original2record approval consumed by rejected first attempt", "affected_ado_deliverables": [8484, 8232], "ado_mapping_status": "Historical candidate references; verify title/field semantics before proposing any update"
+      "package_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002", "area": "A", "status": "AWAITING_D365_EXECUTION_APPROVAL", "dependencies": [],
+      "replacement_wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-003", "replacement_canonical_sha256": "3096ceac60ec7eacae18fbe0852a4d105c483b351ceccfba0eeddeea0c9437dc", "prior_wave_disposition": "Original002 rejected and preserved; approval consumed; package identifier retained for stable dependency edges, not retry authority",
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-execution-result-001.json", "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/frozen-wave.json", "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/contract-and-preflight.json"], "latest_checkpoint": "Wave003 proven st contract and readable target translation prepared; no execution",
+      "next_autonomous_action": "Preparation complete; keep exact approval pending and safe parallel read-only work separate; refresh preflight only for approved execution", "required_finanstant_approval": "NEW wave003 exact hash and Standard/MTO1 sequential two-record execution; original approval cannot be reused", "affected_ado_deliverables": [8484, 8232], "ado_mapping_status": "Historical candidate references; verify title/field semantics before proposing any update"
     },
     {
       "package_id": "MTO-PRD-DIM-001", "area": "A", "status": "BLOCKED_REFERENCE_DEFINITION_INTERFACE", "dependencies": [],

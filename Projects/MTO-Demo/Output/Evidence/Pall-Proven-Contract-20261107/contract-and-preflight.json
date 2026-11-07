@@ -1,0 +1,57 @@
+{
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-003",
+  "recorded_date": "2026-11-07",
+  "preparation_authority": "Current Finanstant instruction: USE PROVEN ST CREATE CONTRACT FOR PALL; prepare only, do not execute",
+  "proven_unit_evidence": {
+    "path": "Projects/MTO-Demo/Output/Logs/MTO-ORCH026-ST-ATTEMPT2-EXECUTION.yaml",
+    "raw_file_sha256": "0128a222301a6952dd5c8b3a6b48c03348d14b44d5772e79b87fe28bf80535fb",
+    "checkpoint_id": "CP-MTO-ORCH026-ST-CREATE-ATTEMPT-2",
+    "date": "2026-11-02",
+    "target": "https://fment-standard.operations.eu.dynamics.com/",
+    "company_id": "MTO1",
+    "entity_set": "UnitsOfMeasure",
+    "payload": {"UnitSymbol": "st", "UnitClass": "Quantity", "DecimalPrecision": 0, "UnitDescription": "Styck", "IsBaseUnit": "Yes", "IsSystemUnit": "No", "SystemOfUnits": "Metric"},
+    "response": {"TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/UnitsOfMeasure('st')"]},
+    "readback": {"rows_returned": 1, "reconciliation": "EXACT APPROVED MATCH", "default_DescriptionLanguageId": "sv", "RecId": 5637145326},
+    "historical_file_modified": false
+  },
+  "field_comparison": [
+    {"field": "UnitSymbol", "st": "st", "pall": "pall", "change": "Intended symbol"},
+    {"field": "UnitDescription", "st": "Styck", "pall": "pall", "change": "Intended Swedish description"},
+    {"field": "UnitClass", "st": "Quantity", "pall": "Quantity", "change": "None"},
+    {"field": "DecimalPrecision", "st": 0, "pall": 0, "change": "None"},
+    {"field": "IsBaseUnit", "st": "Yes", "pall": "No", "change": "Intended non-base unit"},
+    {"field": "IsSystemUnit", "st": "No", "pall": "No", "change": "None"},
+    {"field": "SystemOfUnits", "st": "Metric", "pall": "Metric", "change": "None; retain proven contract value, not a new field/default"}
+  ],
+  "current_target_reference": {
+    "session_id": "26fd2c9c-7c5e-4f14-9e2a-84580d0403e4",
+    "host_verified_by_returned_deeplinks": "fment-standard.operations.eu.dynamics.com",
+    "explicit_company_id_and_deeplink_cmp": "MTO1",
+    "st": {"UnitSymbol": "st", "UnitDescription": "Styck", "UnitClass": 0, "DecimalPrecision": 0, "IsBaseUnit": 1, "IsSystemUnit": 0, "SystemOfUnits": 1, "DescriptionLanguageId": "sv", "RecId": 5637145326},
+    "readable_translation": {"UnitSymbol": "st", "LanguageId": "sv", "TranslatedDescription": "Styck", "RecId": 5637145326},
+    "translation_entity_set": "UnitOfMeasureTranslations",
+    "translation_keys": ["UnitSymbol", "LanguageId"],
+    "translation_fields": ["UnitSymbol", "LanguageId", "TranslatedDescription"],
+    "translation_basis": "Current exact readable target translation plus matching discovered entity metadata; sufficient for preparation under current explicit human instruction, not proof of a prior explicit translation POST or current CREATE permission.",
+    "english_language_basis": "Previously retained Standard target AccountTranslations en-US evidence; reuse resolved language, not inferred browser/user locale"
+  },
+  "preflight": {
+    "status": "PASS_BOTH_EXACT_KEYS_ABSENT",
+    "performed_date": "2026-11-07",
+    "session_id": "26fd2c9c-7c5e-4f14-9e2a-84580d0403e4",
+    "company_id": "MTO1",
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "unit_query": "SELECT TOP 2 u.UnitSymbol AS UnitSymbol FROM UnitsOfMeasure u WHERE u.UnitSymbol = 'pall'",
+    "unit_rows": [],
+    "translation_query": "SELECT TOP 2 t.UnitSymbol AS UnitSymbol, t.LanguageId AS LanguageId, t.TranslatedDescription AS TranslatedDescription FROM UnitOfMeasureTranslations t WHERE t.UnitSymbol = 'pall' AND t.LanguageId = 'en-US'",
+    "translation_rows": [],
+    "refresh_required_after_approval_before_execution": true,
+    "execution_freshness_not_carried_across_turns": true
+  },
+  "preservation": {"old_wave": "MTO-PRD-UOM-001-PALL-FOUNDATION-002", "old_hash": "35418d26b4768aa9b3a12f0c20ad74c2a6da4ae53e1ab2351a2655c761534691", "old_approval": "Consumed failed attempt, never retry", "old_contract_blocker_evidence": "Preserved historical investigation; current instruction replaces unavailable CSDL gate with proven deployed execution evidence"},
+  "reusable_lesson": "When generic/MCP metadata conflicts with demonstrated deployed execution, prefer the smallest proven successful deployed contract and exact readback evidence. Do not add metadata-listed fields that have not been proven accepted by the deployed public endpoint. Readable translation evidence is not a claim of proven translation POST permission.",
+  "remote_mutation_calls": 0,
+  "execution_authorized": false
+}

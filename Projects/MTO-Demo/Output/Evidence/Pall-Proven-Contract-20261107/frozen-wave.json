@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-003",
+  "project_id": "MTO-Demo",
+  "owning_package": "MTO-PRD-UOM-001",
+  "dependent_package": "MTO-PRD-RELEASE-001",
+  "target": {"connector_id": "dynamics365", "environment_url": "https://fment-standard.operations.eu.dynamics.com/", "company_id": "MTO1", "records_are_global": true},
+  "contract_evidence": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/contract-and-preflight.json",
+  "record_count": 2,
+  "records": [
+    {"action_id": "unit-pall", "stage": 1, "entity_set": "UnitsOfMeasure", "operation": "CREATE", "natural_key": {"UnitSymbol": "pall"}, "payload": {"UnitSymbol": "pall", "UnitDescription": "pall", "UnitClass": "Quantity", "DecimalPrecision": 0, "IsBaseUnit": "No", "IsSystemUnit": "No", "SystemOfUnits": "Metric"}},
+    {"action_id": "unit-pall-translation-en-US", "stage": 2, "entity_set": "UnitOfMeasureTranslations", "operation": "CREATE", "natural_key": {"UnitSymbol": "pall", "LanguageId": "en-US"}, "payload": {"UnitSymbol": "pall", "LanguageId": "en-US", "TranslatedDescription": "Pallets"}}
+  ],
+  "route": "Existing authenticated dynamics365 MCP data_create_entities, explicit companyId MTO1, one record per call; no route substitution",
+  "execution_rules": {
+    "logical_executions_per_approval": 1,
+    "maximum_create_calls": 2,
+    "stage_order": ["unit-pall", "unit-pall-translation-en-US"],
+    "refresh_identity_host_company_and_exact_key_preflight_before_execution": true,
+    "preflight_max_age_minutes": 15,
+    "stop_if_any_key_not_absent": true,
+    "persist_intent_before_first_create": true,
+    "persist_response_and_exact_readback_before_next_create": true,
+    "readback_unit_query": "SELECT TOP 2 u.UnitSymbol AS UnitSymbol, u.UnitDescription AS UnitDescription, u.UnitClass AS UnitClass, u.DecimalPrecision AS DecimalPrecision, u.IsBaseUnit AS IsBaseUnit, u.IsSystemUnit AS IsSystemUnit, u.SystemOfUnits AS SystemOfUnits, u.DescriptionLanguageId AS DescriptionLanguageId FROM UnitsOfMeasure u WHERE u.UnitSymbol = 'pall'",
+    "readback_translation_query": "SELECT TOP 2 t.UnitSymbol AS UnitSymbol, t.LanguageId AS LanguageId, t.TranslatedDescription AS TranslatedDescription FROM UnitOfMeasureTranslations t WHERE t.UnitSymbol = 'pall' AND t.LanguageId = 'en-US'",
+    "enum_reconciliation": {"UnitClass": {"Quantity": 0}, "IsBaseUnit": {"No": 0}, "IsSystemUnit": {"No": 0}, "SystemOfUnits": {"Metric": 1}},
+    "unit_gate": "Exactly one pall row matching all seven supplied fields; observe default DescriptionLanguageId=sv as in successful st pattern; persist reconciliation before translation",
+    "translation_gate": "Exactly one (pall,en-US) row with TranslatedDescription=Pallets; persist final two-record reconciliation and checkpoint",
+    "stop_on_rejection_uncertainty_missing_conflict_mismatch_or_persistence_failure": true,
+    "retry": false,
+    "delete_or_compensate": false,
+    "field_removal_and_retry": false,
+    "atomicity_claimed": false,
+    "st_modification": false,
+    "source_writes": false,
+    "ado_writes": false
+  },
+  "contract_basis": "Explicit current human instruction accepts demonstrated successful Standard/MTO1 st create and exact readback as authoritative unit pattern, and existing readable target unit translation evidence as translation preparation basis. Retain all seven proven unit fields, changing only UnitSymbol, UnitDescription and IsBaseUnit. Generic MCP metadata is used for supported reads, not to expand the create payload. Current translation CREATE permission/behavior remains untested and is checked only in the separately approved business execution, never by a probe.",
+  "excluded": ["DescriptionLanguageId in create", "any unit field outside successful st payload", "st changes", "D0010 product-specific conversion 1 pall = 25 st", "global unit conversions", "product master/variant/release", "color changes", "transactions", "DMF", "ADO", "source/reference changes"],
+  "execution_authorization": false
+}

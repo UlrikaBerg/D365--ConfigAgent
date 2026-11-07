@@ -1,0 +1,22 @@
+{
+  "approval_request_id": "MTO-PRD-UOM-001-PALL-003-EXECUTION",
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-003",
+  "prepared_at_utc": "2026-11-07T07:08:40.501Z",
+  "decision": "PENDING_FINANSTANT_EXACT_EXECUTION_CONFIRMATION",
+  "execution_authorized": false,
+  "frozen_payload_path": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/frozen-wave.json",
+  "canonical_sha256": "3096ceac60ec7eacae18fbe0852a4d105c483b351ceccfba0eeddeea0c9437dc",
+  "canonical_algorithm": "SHA256 UTF8 JSON recursively sorted object keys, unchanged array order, unescaped Unicode, no whitespace; hash outside frozen document",
+  "contract_and_preflight_path": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/contract-and-preflight.json",
+  "contract_and_preflight_canonical_sha256": "8780b79782faaa4e35ba0e608797e81ef79f5f0475f7c703787b2d37499329fc",
+  "target": {"connector_id": "dynamics365", "host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1"},
+  "approved_action_ids_requested": ["unit-pall", "unit-pall-translation-en-US"],
+  "expected_record_counts": {"UnitsOfMeasure": 1, "UnitOfMeasureTranslations": 1, "total": 2},
+  "route": "Existing authenticated MCP data_create_entities, explicit MTO1, one record per call, maximum two create calls, no substitution",
+  "request": "Finanstant: approve one execution of NEW wave MTO-PRD-UOM-001-PALL-FOUNDATION-003 with canonical hash 3096ceac60ec7eacae18fbe0852a4d105c483b351ceccfba0eeddeea0c9437dc on Standard/MTO1: create pall using the seven-field proven st contract (SystemOfUnits Metric retained), persist exact unit and Swedish-default readback, then only if exact create (pall,en-US)=Pallets and persist exact reconciliation/checkpoint? YES or NO.",
+  "conditions": ["Reverify executor identity, declared host and explicit MTO1 before mutation", "Verify both canonical bindings unchanged", "Fresh exact-key absence reads no older than 15 minutes before execution; record fresh evidence separately", "Persist intent before first create", "Exactly one matching pall row, all seven fields and observed Swedish default sv, persisted before translation", "Exactly one matching translation with Pallets, persisted before checkpoint", "Stop on failure, uncertainty, conflict, mismatch or persistence error", "No retries, field-removal-and-retry, deletion, compensation, source writes, ADO writes or conversion"],
+  "prior_approval_reuse": false,
+  "original_rejected_wave_preserved": true,
+  "human_confirmation_reference": null
+}
