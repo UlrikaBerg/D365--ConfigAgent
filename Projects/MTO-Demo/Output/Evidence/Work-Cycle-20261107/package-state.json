@@ -1,0 +1,81 @@
+{
+  "checkpoint_id": "MTO-WORK-CYCLE-20261107-001",
+  "project_id": "MTO-Demo",
+  "status": "BLOCKED_READ_INTERFACE_AND_REMOTE_BOUNDARY_STOP",
+  "current_human_authority": "NEXT MTO WORK CYCLE: read-only verification and local preparation; no D365 or ADO write approval",
+  "primary": {
+    "package_id": "MTO-PRD-RELEASE-001",
+    "active_products": ["C0001", "C0003", "D0010"],
+    "approved_variants": {"C0001": ["Black", "White"], "C0003": ["Black", "Blue", "Green", "Purple", "Red"], "D0010": ["Black", "White"]},
+    "variant_count": 9,
+    "dimension_definition": {
+      "name": "MTO_COLOR",
+      "required_flags": {"Color": true, "Configuration": false, "Size": false, "Style": false, "Version": false},
+      "variant_technology": "PredefinedVariants",
+      "current_status": "UNVERIFIED_NOT_MISSING",
+      "discovery": {"entitySetSearchFilter": "Product dimension group", "topHitCount": "6", "session_id": "8822011c-fdfd-4d8a-8f8c-b3d57a0ecd55", "returned_entity_sets": ["ProductSizeGroups", "ProductVersions", "ProductColorGroups", "ProductStyleGroups", "PhysicalDimensionGroups", "ProductRebateAndDeductionsGroups"], "appropriate_definition_entity_found": false},
+      "fresh_target_host_company_caller_verified": false,
+      "fresh_definition_read_performed": false,
+      "complete_definition_verified": false,
+      "minimum_missing_evidence": "Supported read-only non-UI surface exposing exact group identifier and Configuration/Size/Color/Style/Version flags, and mandatory-dimension/predefined-variant compatibility on the declared Standard/MTO1 target. Current bounded search did not discover this surface; it does not prove no such surface exists.",
+      "no_speculative_create": true
+    },
+    "color_reconciliation": {
+      "distinct_color_group": "MTOCOLOR",
+      "completed_evidence": "Projects/MTO-Demo/Output/Evidence/Color-Correction-20261106/residual-execution-result-002.json",
+      "installed_checkpoint": "01fa8db32ffc3cd5e175bf04073d315ac558268f",
+      "previously_exact_records": 19,
+      "required_technical_ids": ["Black", "White", "Blue", "Green", "Purple", "Red"],
+      "variant_subsets_covered_by_completed_group": true,
+      "fresh_color_readback_in_this_cycle": false,
+      "color_group_completion_does_not_prove_dimension_flags": true
+    },
+    "specification_reconciliation": {
+      "dimension_specification": "Projects/MTO-Demo/Output/Reports/MTO-PRD-DIM-001-Implementation-Specification.md",
+      "master_specification": "Projects/MTO-Demo/Output/Reports/MTO-PRD-MASTER-001-Implementation-Specification.md",
+      "maintained_design": "Projects/MTO-Demo/Design/Product/product-design.yaml",
+      "dimension_agreement": "All three use one shared Color-only definition and exact nine tuples; target physical field mapping remains unresolved in maintained design.",
+      "stale_narration": "Old master specification's absent units/colors narration predates reconciled installed color and pall waves; retained, not rewritten or treated as current absence.",
+      "non_name_conflicts_retained": ["Old specification hierarchy Fellowmind-produkter/Ljudprodukter differs from maintained Products/Ljud & hogtalare; later maintained category design must govern after approved provenance/readback validation", "Descriptions and C0003 retained-English trademark/plain spelling remain unresolved in maintained design; business base-name approval does not settle these other fields"],
+      "base_names_reapproval_required": false
+    },
+    "other_dependency_dispositions": {
+      "MTOFIFO": "Prior InventoryPolicies absence on limited surface is not complete valuation/physical-financial posting definition; no fresh validation this cycle",
+      "MTOSTD": "Prior definition interface unresolved; unverified not missing; no fresh validation this cycle",
+      "R2R_posting": "Prior D052 receipt1440/asset1450/accrual2450 and issue1410/1450 owner bridge questions retained, no account substitution",
+      "Finance_Tax": "Classification references do not approve actual applicability/rates/intersections/export; owner decisions retained",
+      "next_dependency_selection": "MTO_COLOR not resolved; do not claim automatic advancement to next verified prerequisite or readiness"
+    },
+    "D0010_conversion": {"design": "1 pall = 25 st", "status": "PARKED_UNTIL_APPLICABLE_D0010_PRODUCT_EXISTS_AND_ORDER_READY", "product_specific_only": true, "global_substitution": false, "payload_prepared": false},
+    "exact_target_wave_ready": false
+  },
+  "parallel_parties": {
+    "approved_population": {"customers": 20, "vendors": 16, "tax_held_vendors": ["MTO-V-O003", "MTO-V-O004"]},
+    "name_approval": "Projects/MTO-Demo/Output/Approvals/MTO-BUSINESS-NAMES-20261107.json",
+    "reapproval_requested": false,
+    "maintained_design": "Projects/MTO-Demo/Design/Parties/party-design.yaml",
+    "research_mode": "Explore local files only, no remote calls or file edits by worker",
+    "row_mapping": {"customer_key": ["dataAreaId", "CustomerAccount"], "vendor_key": ["dataAreaId", "VendorAccountNumber"], "party_type": "Organization", "source_party_or_location_recids_copied": false, "customer_email_field": "PrimaryContactEmail", "vendor_email_field": "PrimaryEmailAddress"},
+    "prepared_reference_sets_not_new_business_approval": {
+      "customer_groups": ["DOM", "EU", "EXP"], "vendor_groups": ["DOM", "EU", "IMP", "OPEX-INS"],
+      "currencies": ["SEK", "EUR", "USD", "JPY"], "customer_payment_methods": ["TRANSFER", "SEPA-EUR", "SWIFT-USD"], "vendor_payment_method": "BTRF",
+      "payment_terms": ["30D", "14D", "20", "21", "Förskott"], "delivery_terms": ["DAP", "FCA", "CPT", "EXW", "FOB"], "delivery_modes": ["TRUCK", "OCEAN"],
+      "languages": ["sv", "en-US"], "regional_tax_groups": ["DOMC", "DOMV", "EUC", "EUV", "EXC", "IMV"],
+      "CHN_currency": "JPY explicitly prepared, do not infer CNY from country",
+      "source_country_roles_transformations": "Locked to exact ORCH044 approved register; no new source population discovery"
+    },
+    "address_treatment": "Synthetic labelled non-deliverable streets and mto-demo.invalid contacts, no VAT/bank/personal credentials; city/state/postal and optional financial dimensions omitted per maintained design, not invented. Generated party/location identifiers require readback.",
+    "historical_contract_assessment": "ORCH060 reports supplied fields public and declared required customer group/currency and vendor group. This is historical evidence, not a fresh accepted minimum POST contract or current permission/default certification.",
+    "first_practical_wave_recommendation": {"account": "MTO-C-001", "reason": "Smallest one-interface domestic row avoiding EU/export/foreign-currency/insurance complexity", "status": "RECOMMENDATION_NOT_FROZEN_NOT_READY", "customer_csv_reference": "Projects/MTO-Demo/Inputs/DMF/MTO-CV-FACTORY-044/MTO-CV-CUSTOMERS-044/01-customers-v3.csv", "historical_parent_dependency": "MTO-CV-SHARED-044 must be certified applicable/resolved, not silently bypassed", "alternative_if_both_interfaces_needed": ["MTO-C-001", "MTO-V-I001"], "new_payload_created": false, "canonical_payload_hash": null},
+    "remaining_gates": ["Fresh target identity and exact-key collisions for locked accounts", "Exact required groups/currency/payment/delivery/language references and applicability", "Supported public create contract, omission/default and manual account/party/address allocation semantics", "Clear prior submission history uncertainty", "Domestic/EU/non-EU tax treatment/intersections not inferred from classifications", "Retain insurance two-row hold independent of approved names", "Persist all-field and generated-identity readback design before separate exact approval"],
+    "preferred_route": "Existing authenticated non-UI entity create where exact public contract and dependencies can be certified; no forced DMF, new connector or browser execution",
+    "exact_target_wave_ready": false
+  },
+  "parked_catalogue": {"names_approved": 51, "active_subset": 3, "other_products": 48, "other48_status": "PARKED_NO_PREPARATION_OR_CREATION", "name_approval_expands_execution_scope": false},
+  "ado": {"calls_this_cycle": 0, "writes": 0, "queue_material_additions": [], "existing_revision_evidence_not_refreshed": true, "bundled_proposal_ready": false},
+  "company_copy": {"golden_status": "NOT_PASSED_UNCHANGED", "deep_mechanics_investigated": false, "executable_payload_prepared": false, "destinations_created": false, "copy_executed": false},
+  "incident": {"attempted_tool": "data_delete_entities", "attempted_arguments": {"odataPaths": ""}, "user_skipped_call": true, "call_executed": false, "boundary_violation": "Prohibited empty mutation-capable invocation attempted despite no execution", "remote_work_stopped": true, "further_remote_requests": 0, "no_retry_delete_or_compensation": true, "parent_must_not_describe_this_as_clean_compliant_read_only_run": true},
+  "historical_files_modified": false,
+  "fresh336_aggregate_hash_verified": false,
+  "write_approval_requested": false
+}

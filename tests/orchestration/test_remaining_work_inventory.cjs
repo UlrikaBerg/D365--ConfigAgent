@@ -58,7 +58,15 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
   }
   assert.ok(selected.dependencies.every(id => packages.get(id).status === 'COMPLETE'));
   const autonomous = packages.get(inventory.next_autonomous_package);
-  assert.equal(autonomous.status, 'READY_READ_ONLY_WHILE_D365_APPROVAL_PENDING');
+  if (inventory.active_product_execution_slice) {
+    assert.equal(autonomous.package_id, 'MTO-CV-044-PREPARATION');
+    assert.equal(autonomous.status, 'PARALLEL_PREPARATION_MAPPING_BLOCKED');
+    assert.deepEqual(inventory.active_product_execution_slice.products, ['C0001', 'C0003', 'D0010']);
+    assert.equal(inventory.active_product_execution_slice.approved_variant_count, 9);
+    assert.equal(packages.get('MTO-FULL-CATALOGUE-PREPARATION').status, 'NAME_APPROVED_PARKED_NO_ACTIVE_PREPARATION');
+  } else {
+    assert.equal(autonomous.status, 'READY_READ_ONLY_WHILE_D365_APPROVAL_PENDING');
+  }
   assert.ok(!/DMF|AUTHENTICATION|CLEANUP|FRAMEWORK/.test(autonomous.package_id));
   assert.equal(packages.get('MTO-PRD-COLOR-001').status, 'COMPLETE');
 });
