@@ -1,0 +1,94 @@
+{
+  "project_id": "MTO-Demo",
+  "investigation_id": "MTO-PRD-UOM-001-PALL-CONTRACT-002",
+  "status": "MTO_PRD_UOM_001_PALL_BLOCKED_DEPLOYED_PUBLIC_CSDL_UNAVAILABLE",
+  "target": {
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "company_id": "MTO1",
+    "mcp_session_id": "f13f8e3b-0238-4637-ba18-65e35442f4ed",
+    "verification": "Current bounded SELECT DeepLinks identify the exact target host and cmp=MTO1."
+  },
+  "authority": {
+    "mode": "READ_ONLY_CONTRACT_INVESTIGATION_AND_CONDITIONAL_LOCAL_PREPARATION",
+    "remote_mutation_calls": 0,
+    "new_authentication": false,
+    "source_reads": 0,
+    "ado_calls": 0,
+    "excluded_historical_files_modified": 0
+  },
+  "prior_wave": {
+    "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002",
+    "canonical_sha256": "35418d26b4768aa9b3a12f0c20ad74c2a6da4ae53e1ab2351a2655c761534691",
+    "disposition": "Preserved unchanged; prior failed execution approval is consumed and must not be retried.",
+    "rejection": "The property 'DescriptionLanguageId' does not exist on type 'Microsoft.Dynamics.DataEntities.UnitOfMeasure'. Make sure to only use property names that are defined by the type."
+  },
+  "observations": {
+    "units_mcp_query_metadata": {
+      "entity_set": "UnitsOfMeasure",
+      "type_name": "UnitOfMeasure",
+      "key": ["UnitSymbol"],
+      "proposed_fields": ["UnitSymbol", "UnitDescription", "UnitClass", "DecimalPrecision", "IsBaseUnit", "IsSystemUnit"],
+      "still_lists_rejected_property": "DescriptionLanguageId",
+      "public_csdl_verified": false,
+      "limitation": "MCP query/entity metadata is not deployed public OData CSDL; the known rejected property proves this distinction is material."
+    },
+    "current_st_read": {
+      "UnitSymbol": "st",
+      "UnitDescription": "Styck",
+      "UnitClass": 0,
+      "UnitClass_Label": "Quantity",
+      "DecimalPrecision": 0,
+      "IsBaseUnit": 1,
+      "IsBaseUnit_Label": "Yes",
+      "IsSystemUnit": 0,
+      "IsSystemUnit_Label": "No",
+      "RecId": 5637145326
+    },
+    "current_st_swedish_translation_read": {
+      "UnitSymbol": "st",
+      "LanguageId": "sv",
+      "TranslatedDescription": "Styck",
+      "RecId": 5637145326
+    },
+    "translation_mcp_query_metadata": {
+      "entity_set": "UnitOfMeasureTranslations",
+      "type_name": "UnitOfMeasureTranslation",
+      "keys": ["UnitSymbol", "LanguageId"],
+      "fields": ["UnitSymbol", "LanguageId", "TranslatedDescription"],
+      "max_lengths": {"UnitSymbol": 10, "LanguageId": 7, "TranslatedDescription": 60},
+      "public_csdl_verified": false
+    },
+    "exact_key_read_preflight": {
+      "method": "Bounded TOP 2 SELECT with explicit companyId=MTO1 and exact-key WHERE conditions",
+      "units_pall_rows": [],
+      "translations_pall_en_US_rows": [],
+      "executed_in_this_investigation": true,
+      "execution_freshness_certified": false,
+      "limitation": "No replacement wave exists. Repeat both exact-key reads immediately before any separately approved future execution; do not reuse these observations as a timed execution gate."
+    },
+    "public_metadata_access": {
+      "url": "https://fment-standard.operations.eu.dynamics.com/data/$metadata",
+      "web_extraction": "Failed to extract meaningful content; no CSDL returned.",
+      "standalone_read_only_http_get": "Terminal response contained command echo only; no status, content type or CSDL. HTTP outcome is unknown, not evidence of authentication failure or success.",
+      "integrated_browser": "Navigation timed out; subsequent page read returned snapshot unavailable and browser preload errors. No CSDL returned.",
+      "authentication_or_permission_conclusion": "Unresolved. No cached tokens were accessed, no new authentication performed, and no mutation probes used."
+    }
+  },
+  "confirmed_business_design": {
+    "unit": {"UnitSymbol": "pall", "UnitDescription": "pall", "UnitClass": "Quantity", "DecimalPrecision": 0, "IsBaseUnit": "No", "IsSystemUnit": "No"},
+    "english_translation": {"UnitSymbol": "pall", "LanguageId": "en-US", "TranslatedDescription": "Pallets"},
+    "excluded_unit_create_property": "DescriptionLanguageId",
+    "language_field_in_unit_create": false,
+    "D0010_conversion_included": false,
+    "disposition": "Confirmed business values only; not a verified or frozen executable public payload."
+  },
+  "replacement_wave": {
+    "created": false,
+    "canonical_sha256": null,
+    "approval_request_created": false,
+    "execution_authorized": false,
+    "next_required_evidence": "Deployed public CSDL for Microsoft.Dynamics.DataEntities.UnitOfMeasure and UnitOfMeasureTranslation, their EntitySet bindings, keys and property types, obtained through an authorized existing read interface. Clarify public/default-description language behavior if CSDL alone does not establish it.",
+    "future_sequence": ["Verify public contract and description semantics", "Freeze NEW two-record wave without DescriptionLanguageId and compute NEW canonical SHA256", "Obtain NEW exact human execution approval", "Fresh exact-key preflight", "Create unit once and persist exact field readback", "Only after verified unit success, create en-US translation once and reconcile"],
+    "failure_policy": "Stop on rejection, uncertainty or mismatch; no blind retry, field-removal-and-retry, compensation, deletion or route substitution."
+  }
+}
