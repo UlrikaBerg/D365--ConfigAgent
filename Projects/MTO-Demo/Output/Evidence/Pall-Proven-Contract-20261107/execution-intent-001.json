@@ -1,0 +1,24 @@
+{
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-003",
+  "intent_id": "PALL-003-EXECUTION-001",
+  "recorded_date": "2026-11-07",
+  "human_approval": {"response": "yes", "provenance": "Current Finanstant user turn directly responding to final exact wave003/hash approval request", "request_path": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-UOM-001-PALL-003-execution-request.json", "scope": "Only NEW wave003, two sequential one-record creates with exact persisted readback gates"},
+  "canonical_sha256": "3096ceac60ec7eacae18fbe0852a4d105c483b351ceccfba0eeddeea0c9437dc",
+  "contract_and_preflight_canonical_sha256": "8780b79782faaa4e35ba0e608797e81ef79f5f0475f7c703787b2d37499329fc",
+  "binding_validation": "10 offline tests passed in execution turn; frozen payload and evidence hashes match pending request; historical st evidence byte hash unchanged",
+  "pre_execution_clock_utc": "2026-11-07T07:28:24.4112820Z",
+  "executor_identity": {"user_id": "Ulrika.Bergstrom", "default_company": "MTO1", "source": "Rediscovered nonmutating Get current user action in current turn"},
+  "target": {"connector": "dynamics365", "host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1", "session_id": "26fd2c9c-7c5e-4f14-9e2a-84580d0403e4", "verification": "Current exact-key SELECT DeepLinks identify Standard host and cmp=MTO1; metadata currentCompany MTO1 and matching session"},
+  "fresh_preflight": {"performed": "After current-turn identity/metadata and clock check, immediately before this intent", "unit_pall_rows": [], "translation_pall_en_US_rows": [], "maximum_age_minutes": 15, "status": "PASS_BOTH_ABSENT"},
+  "prior_execution_check": "execution-intent-001.json absent before creation; wave003 has no prior approved execution result; old wave002 failure is preserved, not retried",
+  "approved_route": "Existing authenticated MCP data_create_entities, explicit companyId=MTO1, one record per call, maximum two calls",
+  "approved_records": [
+    {"action_id": "unit-pall", "entity_set": "UnitsOfMeasure", "payload": {"UnitSymbol": "pall", "UnitDescription": "pall", "UnitClass": "Quantity", "DecimalPrecision": 0, "IsBaseUnit": "No", "IsSystemUnit": "No", "SystemOfUnits": "Metric"}},
+    {"action_id": "unit-pall-translation-en-US", "entity_set": "UnitOfMeasureTranslations", "payload": {"UnitSymbol": "pall", "LanguageId": "en-US", "TranslatedDescription": "Pallets"}}
+  ],
+  "stage2_gate": "Stage1 response and exactly one matching seven-field pall readback with observed default sv must be persisted/reconciled before translation",
+  "stop_conditions": "Any failure, uncertainty, conflict, mismatch or persistence error; no retry, deletion, compensation, field removal or route substitution",
+  "excluded": ["st changes", "DescriptionLanguageId in create", "D0010 conversion", "sources", "ADO", "DMF", "transactions", "product release", "color"],
+  "creates_submitted_at_intent": 0
+}

@@ -4,14 +4,14 @@
   "project_id": "MTO-Demo",
   "mission_id": "MTO-TARGET-WAVE-PROOF-001",
   "authority": "Current human Remaining Work Inventory workflow; approved project scope remains separate authority",
-  "revision": 3,
+  "revision": 4,
   "as_of": "2026-11-07",
   "source_implementation_checkpoint": "8c2548f2c9f4268fd4fa815671770957fdf762dc",
   "active_business_package": "MTO-PRD-RELEASE-001",
-  "selected_next_blocker_package": "MTO-PRD-UOM-001-PALL-FOUNDATION-002",
-  "next_approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-UOM-001-PALL-003-execution-request.json",
-  "last_execution_result": "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-execution-result-001.json",
-  "next_blocker_action": "Await exact Finanstant approval for NEW pall wave003/hash3096ceac60ec7eacae18fbe0852a4d105c483b351ceccfba0eeddeea0c9437dc; then refresh identity/context and exact-key preflight, create unit once and reconcile before translation; original failed approval remains consumed",
+  "selected_next_blocker_package": "MTO-PRD-DIM-001",
+  "next_approval_reference": null,
+  "last_execution_result": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/execution-result-001.json",
+  "next_blocker_action": "Read-only verify exact approved MTO_COLOR dimension definition through supported non-UI surface; no further target write approved. Pall wave003 complete and approval consumed; conversion remains later separate wave",
   "next_autonomous_package": "MTO-ADO-READ-RECONCILIATION",
   "selection_priority": ["Finish exact approved/in-progress wave without retries or approval expansion", "Remove next active business blocker", "Independent read/comparison/preparation while approval pending", "Finish end-to-end capabilities before unrelated foundations", "Infrastructure only for demonstrated blocking capability gap"],
   "write_boundaries": {"source_reference": "NEVER_WRITE", "target": "EXACT_APPROVED_WAVE_ONLY", "ado": "SPECIFIC_ADO_UPDATE_APPROVAL_ONLY", "mutation_probes": "NEVER", "company_copy": "GOLDEN_GATE_AND_APPROVED_VARIATIONS_AND_EXACT_COPY_APPROVAL"},
@@ -25,10 +25,10 @@
       "next_autonomous_action": "Reuse completed19record slice; do not reopen without concrete downstream conflict", "required_finanstant_approval": "None for reuse; prior approval consumed, no extra writes", "affected_ado_deliverables": [], "ado_mapping_status": "No exact completed-color-specific mapping verified; do not mark broad product deliverables complete"
     },
     {
-      "package_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002", "area": "A", "status": "AWAITING_D365_EXECUTION_APPROVAL", "dependencies": [],
+      "package_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-002", "area": "A", "status": "COMPLETE", "dependencies": [],
       "replacement_wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-003", "replacement_canonical_sha256": "3096ceac60ec7eacae18fbe0852a4d105c483b351ceccfba0eeddeea0c9437dc", "prior_wave_disposition": "Original002 rejected and preserved; approval consumed; package identifier retained for stable dependency edges, not retry authority",
-      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-execution-result-001.json", "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/frozen-wave.json", "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/contract-and-preflight.json"], "latest_checkpoint": "Wave003 proven st contract and readable target translation prepared; no execution",
-      "next_autonomous_action": "Preparation complete; keep exact approval pending and safe parallel read-only work separate; refresh preflight only for approved execution", "required_finanstant_approval": "NEW wave003 exact hash and Standard/MTO1 sequential two-record execution; original approval cannot be reused", "affected_ado_deliverables": [8484, 8232], "ado_mapping_status": "Historical candidate references; verify title/field semantics before proposing any update"
+      "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/pall-execution-result-001.json", "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/frozen-wave.json", "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/execution-result-001.json"], "latest_checkpoint": "Wave003 two creates/two exact records reconciled; current human approval consumed",
+      "next_autonomous_action": "Reuse reconciled pall/sv and pall/en-US foundation; no recreate; D0010 conversion remains separate later wave", "required_finanstant_approval": "None for reuse; both old002 and new003 execution approvals consumed; any further write separately approved", "affected_ado_deliverables": [8484, 8232], "ado_mapping_status": "Historical candidate references; no broad UOM/deliverable completion or ADO update inferred"
     },
     {
       "package_id": "MTO-PRD-DIM-001", "area": "A", "status": "BLOCKED_REFERENCE_DEFINITION_INTERFACE", "dependencies": [],
@@ -63,7 +63,7 @@
     {
       "package_id": "MTO-PRD-RELEASE-001", "area": "B", "status": "ACTIVE_BLOCKED_PREREQUISITES", "dependencies": ["MTO-PRD-MASTER-001", "MTO-PRD-VARIANT-001", "MTO-PRD-CAT-001", "MTO-INV-POLICY-FOUNDATION", "MTO-RELEASE-R2R-TAX", "MTO-PRD-UOM-001-PALL-FOUNDATION-002"],
       "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/package-state.json", "Projects/MTO-Demo/Output/Evidence/Release-Advance-20261106/dependency-evidence.json"], "latest_checkpoint": "8c2548f",
-      "next_autonomous_action": "Remove pall blocker first; continue bounded reference/contract preparation only; no release before prerequisites", "required_finanstant_approval": "Release exact3products/9variants only once prerequisites and tax/posting disposition resolved", "affected_ado_deliverables": [8407, 5928], "ado_mapping_status": "Fresh ADO read in this checkpoint, no mutations",
+      "next_autonomous_action": "Pall complete; remove dimension/reference and remaining prerequisite blockers via bounded reads/preparation; no release before prerequisites", "required_finanstant_approval": "Release exact3products/9variants only once prerequisites and tax/posting disposition resolved", "affected_ado_deliverables": [8407, 5928], "ado_mapping_status": "Prior bounded ADO read retained; no ADO calls in pall execution",
       "transaction_readiness_dependencies": ["MTO-PRD-D0010-UOM-CONV-001"], "conversion_dependency_note": "D0010 functional conversion scope depends on localization after release; do not silently create a cyclic hard-release dependency or claim transaction readiness before conversion"
     },
     {
@@ -129,7 +129,7 @@
     "read_source": "wit_work_item get_batch IDs8407,5928 in this checkpoint; no writes",
     "mutation_count": 0,
     "items": [
-      {"id": 8407, "observed_rev": 1, "state": "New", "scope": "10 - Unspecified", "microsoft_id": "d6689987c57294v0", "title": "SOP - 40.20.040.500 Create and release product master in Dynamics 365 Supply Chain Management", "proposed_evidence": "Color19completed01fa8db; release still blocked and pall2prepared8c2548f", "proposed_state_or_scope_change": null, "target_evidence_field": null, "disposition": "NEEDS_EVIDENCE_FIELD_MAPPING_AND_EXACT_ADO_APPROVAL"},
+      {"id": 8407, "observed_rev": 1, "state": "New", "scope": "10 - Unspecified", "microsoft_id": "d6689987c57294v0", "title": "SOP - 40.20.040.500 Create and release product master in Dynamics 365 Supply Chain Management", "proposed_evidence": "Color19completed01fa8db; pall wave003 two records exact20261107; release still blocked by remaining prerequisites; no broad completion claim", "proposed_state_or_scope_change": null, "target_evidence_field": null, "disposition": "NEEDS_EVIDENCE_FIELD_MAPPING_AND_EXACT_ADO_APPROVAL"},
       {"id": 5928, "observed_rev": 2, "state": "New", "scope": "10 - Unspecified", "microsoft_id": "d6689987c54155v0", "title": "Cost management > Inventory accounting policies setup > Released products", "proposed_evidence": "FIFO/storage design retained; target reference/readiness and posting/tax blockers in8c2548f; no released product implementation claimed", "proposed_state_or_scope_change": null, "target_evidence_field": null, "disposition": "NEEDS_EVIDENCE_FIELD_MAPPING_AND_EXACT_ADO_APPROVAL"}
     ],
     "history_queue_handling": "ORCH045/047/048/049/050 prepared proposals retained read-only. Do not send stale revisions or overlapping overlays; reconcile exact fields and refresh rev immediately before any specifically approved update.",

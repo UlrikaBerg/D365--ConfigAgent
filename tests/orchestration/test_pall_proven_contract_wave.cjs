@@ -60,10 +60,27 @@ test('fresh absence evidence and exact sequential fail-stop gates preserved', ()
 
 test('inventory points to replacement without invalidating original rejection history', () => {
   const inventory = read('Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json');
-  const p = inventory.packages.find(p => p.package_id === inventory.selected_next_blocker_package);
+  const p = inventory.packages.find(p => p.package_id === 'MTO-PRD-UOM-001-PALL-FOUNDATION-002');
   assert.equal(p.replacement_wave_id, wave.wave_id);
   assert.equal(p.replacement_canonical_sha256, approval.canonical_sha256);
-  assert.equal(p.status, 'AWAITING_D365_EXECUTION_APPROVAL');
+  assert.ok(['AWAITING_D365_EXECUTION_APPROVAL', 'COMPLETE'].includes(p.status));
   assert.match(p.prior_wave_disposition, /approval consumed/);
-  assert.equal(inventory.next_approval_reference, 'Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-UOM-001-PALL-003-execution-request.json');
+  if (p.status === 'COMPLETE') {
+    assert.equal(inventory.next_approval_reference, null);
+    const result = read(base + 'execution-result-001.json');
+    assert.equal(result.canonical_sha256, approval.canonical_sha256);
+    assert.equal(result.status, 'COMPLETE_EXACT_TWO_RECORD_RECONCILIATION');
+    assert.equal(result.approval_consumed, true);
+    assert.equal(result.counts.create_calls, 2);
+    assert.equal(result.counts.successes, 2);
+    assert.equal(result.counts.failures, 0);
+    const unit = read(base + 'stage1-unit-result-001.json');
+    assert.equal(unit.stage2_gate_passed, true);
+    assert.equal(unit.translation_not_submitted_at_persistence, true);
+    assert.equal(result.final_readback.unit.DescriptionLanguageId, 'sv');
+    assert.equal(result.final_readback.translation.TranslatedDescription, 'Pallets');
+    assert.equal(result.next_write_authority, false);
+  } else {
+    assert.equal(inventory.next_approval_reference, 'Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-UOM-001-PALL-003-execution-request.json');
+  }
 });

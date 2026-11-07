@@ -1,0 +1,24 @@
+{
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-003",
+  "canonical_sha256": "3096ceac60ec7eacae18fbe0852a4d105c483b351ceccfba0eeddeea0c9437dc",
+  "status": "COMPLETE_EXACT_TWO_RECORD_RECONCILIATION",
+  "executed_date": "2026-11-07",
+  "approval_provenance": "Current Finanstant yes to exact wave003/hash request; intent persisted before first create",
+  "approval_consumed": true,
+  "intent_path": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/execution-intent-001.json",
+  "unit_stage_path": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/stage1-unit-result-001.json",
+  "target": {"connector": "dynamics365", "host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1", "session_id": "26fd2c9c-7c5e-4f14-9e2a-84580d0403e4", "caller": "Ulrika.Bergstrom"},
+  "translation_response": {"OperationType": "Create", "TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/UnitOfMeasureTranslations(UnitSymbol='pall',LanguageId='en-US')"]},
+  "final_readback": {
+    "unit": {"row_count": 1, "UnitSymbol": "pall", "UnitDescription": "pall", "UnitClass": 0, "DecimalPrecision": 0, "IsBaseUnit": 0, "IsSystemUnit": 0, "SystemOfUnits": 1, "DescriptionLanguageId": "sv", "RecId": 5637146076},
+    "translation": {"row_count": 1, "UnitSymbol": "pall", "LanguageId": "en-US", "TranslatedDescription": "Pallets", "RecId": 5637146077},
+    "verification": "Both final exact-key SELECTs used explicit MTO1 and returned target Standard DeepLinks with cmp=MTO1"
+  },
+  "reconciliation": {"unit": "EXACT_MATCH_ALL_SEVEN_FIELDS_AND_SWEDISH_DEFAULT", "translation": "EXACT_MATCH_ALL_THREE_FIELDS", "expected_records": 2, "verified_records": 2, "material_mismatches": [], "stage_order_verified": "Unit response/readback persisted before translation create; both final readbacks persisted before checkpoint"},
+  "counts": {"create_calls": 2, "requests": 2, "successes": 2, "failures": 0, "retries": 0, "deletions": 0, "compensations": 0, "source_mutations": 0, "ado_calls": 0},
+  "contract_lesson_confirmed": "Seven-field proven st create accepted for pall; DescriptionLanguageId omitted from create and sv observed on readback. Three-field UnitOfMeasureTranslations create now demonstrated successful on this deployed target, with exact en-US readback.",
+  "excluded": ["D0010 product-specific conversion", "st changes", "product master/variant/release", "color", "source/reference changes", "ADO updates", "transactions", "DMF"],
+  "old_wave002_and_rejection_evidence": "Preserved unchanged; no old-wave retry",
+  "next_write_authority": false
+}

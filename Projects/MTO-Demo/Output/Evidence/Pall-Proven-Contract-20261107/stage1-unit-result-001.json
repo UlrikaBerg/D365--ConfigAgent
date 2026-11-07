@@ -1,0 +1,15 @@
+{
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-UOM-001-PALL-FOUNDATION-003",
+  "intent": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/execution-intent-001.json",
+  "action_id": "unit-pall",
+  "session_id": "26fd2c9c-7c5e-4f14-9e2a-84580d0403e4",
+  "company_id": "MTO1",
+  "response": {"OperationType": "Create", "TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/UnitsOfMeasure('pall')"]},
+  "readback": {"row_count": 1, "UnitSymbol": "pall", "UnitDescription": "pall", "UnitClass": 0, "DecimalPrecision": 0, "IsBaseUnit": 0, "IsSystemUnit": 0, "SystemOfUnits": 1, "DescriptionLanguageId": "sv", "RecId": 5637146076},
+  "reconciliation": {"status": "EXACT_MATCH", "supplied_fields_match": ["UnitSymbol", "UnitDescription", "UnitClass", "DecimalPrecision", "IsBaseUnit", "IsSystemUnit", "SystemOfUnits"], "observed_swedish_default": "sv", "material_mismatches": [], "host": "fment-standard.operations.eu.dynamics.com", "deeplink_company": "MTO1"},
+  "stage2_gate_passed": true,
+  "translation_not_submitted_at_persistence": true,
+  "create_calls_so_far": 1,
+  "retry_count": 0
+}

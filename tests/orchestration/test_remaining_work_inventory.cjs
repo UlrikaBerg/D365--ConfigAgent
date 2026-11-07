@@ -47,8 +47,15 @@ test('hard dependency graph is acyclic; conversion scenario is not a circular re
 
 test('dependency-ready selection preserves pending approvals and chooses safe parallel work', () => {
   const selected = packages.get(inventory.selected_next_blocker_package);
-  assert.equal(selected.package_id, 'MTO-PRD-UOM-001-PALL-FOUNDATION-002');
-  assert.ok(['AWAITING_D365_EXECUTION_APPROVAL', 'BLOCKED_CREATE_REJECTED_PUBLIC_PROPERTY_MISMATCH'].includes(selected.status));
+  const pall = packages.get('MTO-PRD-UOM-001-PALL-FOUNDATION-002');
+  if (pall.status === 'COMPLETE') {
+    assert.equal(selected.package_id, 'MTO-PRD-DIM-001');
+    assert.equal(selected.status, 'BLOCKED_REFERENCE_DEFINITION_INTERFACE');
+    assert.equal(inventory.next_approval_reference, null);
+  } else {
+    assert.equal(selected.package_id, pall.package_id);
+    assert.ok(['AWAITING_D365_EXECUTION_APPROVAL', 'BLOCKED_CREATE_REJECTED_PUBLIC_PROPERTY_MISMATCH'].includes(selected.status));
+  }
   assert.ok(selected.dependencies.every(id => packages.get(id).status === 'COMPLETE'));
   const autonomous = packages.get(inventory.next_autonomous_package);
   assert.equal(autonomous.status, 'READY_READ_ONLY_WHILE_D365_APPROVAL_PENDING');
