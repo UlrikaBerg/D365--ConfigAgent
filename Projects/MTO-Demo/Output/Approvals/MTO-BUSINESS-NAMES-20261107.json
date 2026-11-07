@@ -1,0 +1,41 @@
+{
+  "approval_id": "MTO-BUSINESS-NAMES-20261107",
+  "project_id": "MTO-Demo",
+  "decision": "APPROVED_BUSINESS_DESIGN_ONLY",
+  "human_provenance": "Current user BUSINESS NAME APPROVAL; subsequent checkpoint-reference clarification selected ORCH046 / ORCH041 products + ORCH044 parties. Clarification identified the set, not a second approval request.",
+  "checkpoint_reference": ["ORCH046", "ORCH041 active product preparation", "ORCH044 party register"],
+  "row_counts": {"products": 51, "customers": 20, "vendors": 16, "total": 87},
+  "bindings": [
+    {"path": "Projects/MTO-Demo/Inputs/DMF/MTO-PRD-FULL-CATALOGUE-001/01-products.csv", "raw_sha256": "e1f30e9c10ce315612301c5db8ab82b7519e8f05139ab05ccd07aa8f9be3cfb4", "selection": "All 51 logical CSV rows, keyed by ProductNumber", "approved_columns": ["ProductNumber", "ProductName", "ProductType", "ProductSubType"], "interpretation": "Names and intended product roles settled; no product origin-country value exists in this file and none is inferred from USMF/SWE or source host"},
+    {"path": "Projects/MTO-Demo/Output/Evidence/MTO-CV-044-party-register.csv", "raw_sha256": "3be52b4c75fc938ac05f6b4be87cdecb0e9b597d4d2d5bdfcc87edac28701cd4", "selection": "All 36 logical CSV rows: CUSTOMER 20, VENDOR 16; keyed by Type and TargetAccount", "approved_columns": ["Type", "TargetAccount", "TargetName", "Country", "Region", "TransformationMode", "ProcurementRole", "Provenance", "IdentitySensitivity"], "interpretation": "Names, listed countries/regions, synthetic/borrow-and-transform approach and intended roles settled. Other commercial/tax/payment fields are not newly approved by this business-name decision."},
+    {"path": "Projects/MTO-Demo/Profiles/MTO-PRD-FULL-CATALOGUE-001-source-to-target-profile.yaml", "raw_sha256": "24c69633b93c7944a9f99206e8b20a33d7af2f72f1dce2613b9d8fe720a8ac22", "selection": "approved_transform language_presentation, existing_approved_product_names, all_other_swedish_names and T0004 naming/source-lineage rules", "interpretation": "Preserve source brands/models and retained English lineage; no unrelated category/color/variant or execution-policy change approved"}
+  ],
+  "lock_policy": {
+    "settled_business_decisions": true,
+    "request_names_again": false,
+    "exception": "Only a concrete conflict requiring a changed row; isolate exact row/current-approved value/conflict/proposed change, do not reopen unaffected rows",
+    "historical_overlap_handling": "Do not silently substitute other ORCH059/legacy payload versions for the exact approved ORCH041/044 bindings; differences trigger local reconciliation first",
+    "source_binding_changed": "Do not reuse silently; compare approved columns and preserve this approval. Non-name technical changes do not require name reapproval.",
+    "excluded_products": "D0008 parked and seven FUTURE source identities are not added to this 51-row set",
+    "insurance": "Skandia and Lansforsakringar names, Sweden country/region and intended pension/insurance roles approved; existing two-row tax/insurance execution holds remain unresolved"
+  },
+  "execution_authority": {"d365": false, "ado": false, "scope_expansion": false, "tax_or_posting_decisions": false, "name_approval_is_wave_approval": false},
+  "preparation_status": "BUSINESS_NAMES_LOCKED_REMOTE_WORK_STOPPED_AFTER_BOUNDARY_INCIDENT",
+  "boundary_incident": {
+    "date": "2026-11-07",
+    "description": "Parent issued two prohibited empty data_create_entities calls with empty odataPath and entityDefinitionsJson during this names-only/read-preparation task",
+    "session_id": "3c000afc-5791-40b0-bf4a-a468d879863f",
+    "response_each": "Parameter 'odataPath' is required.",
+    "mutation_capable_calls": 2,
+    "records_supplied": 0,
+    "successful_changes_reported": 0,
+    "route_identity_not_reverified_for_incident_session": true,
+    "source_or_target_host_not_inferred_from_namespace": true,
+    "violation_despite_rejection": true,
+    "response": "Stopped remote work; no retry, compensation or further remote request; local approval/evidence only",
+    "read_only_worker": "Worker performed local SELECT1 boundary fixture and stopped on unverified guard; no remote dependency result obtained. This is not dimension absence proof."
+  },
+  "exact_target_wave_ready": false,
+  "remaining_blockers": ["MTO_COLOR definition interface remains unverified, not missing", "Customer/vendor technical mappings/defaults and insurance tax holds are not resolved by name approval", "No exact target-write payload/preflight/approval has been advanced in this checkpoint"],
+  "historical_files_modified": false
+}
