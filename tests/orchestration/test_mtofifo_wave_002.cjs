@@ -59,12 +59,12 @@ test('fresh preflight binds both exact MTO1 keys and D061 transaction hold remai
   assert.equal(wave.execution_rules.delete_or_compensation, false);
 });
 
-test('historical wave result is retained; revised policy accepts linked state and advances to MTOSTD read', () => {
+test('historical wave result is retained; accepted linked state permits independent preparation after bounded MTOSTD check', () => {
   const inventory = read('Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json');
   const p = inventory.packages.find(x => x.package_id === 'MTO-INV-POLICY-FOUNDATION');
   const result = read('Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json');
-  assert.equal(inventory.selected_next_blocker_package, p.package_id);
-  assert.equal(p.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_READ_SURFACE');
+  assert.equal(inventory.selected_next_blocker_package, 'MTO-PRD-CAT-001');
+  assert.equal(p.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_BOUNDED_DMF_BLOCKER');
   assert.equal(p.canonical_payload_sha256, request.canonical_sha256);
   assert.equal(inventory.next_approval_reference, null);
   assert.equal(inventory.new_D365_or_ADO_write_authority, false);
@@ -80,4 +80,5 @@ test('historical wave result is retained; revised policy accepts linked state an
   assert.equal(accepted.status, 'MTOFIFO_CONFIGURATION_COMPLETE_AND_RECONCILED_BY_ACCEPTED_DEPLOYED_LINKED_STATE');
   assert.equal(p.component_states.MTOFIFO, 'COMPLETE_RECONCILED_BY_ACCEPTED_DEPLOYED_LINKED_STATE');
   assert.equal(p.component_states.MTOSTD, 'UNVERIFIED_BOUNDED_READ_INTERFACE_NOT_MISSING');
+  assert.equal(inventory.next_autonomous_package, 'MTO-CV-044-PREPARATION');
 });

@@ -36,9 +36,11 @@ test('historical stage2 rejection is preserved; revised policy accepts exact lin
   assert.equal(accepted.D061_R2R_BRIDGES.status, 'UNRESOLVED_HARD_TRANSACTION_HOLD');
   const inventory = read('Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json');
   const p = inventory.packages.find(x => x.package_id === 'MTO-INV-POLICY-FOUNDATION');
-  assert.equal(p.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_READ_SURFACE');
+  assert.equal(p.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_BOUNDED_DMF_BLOCKER');
   assert.equal(p.component_states.MTOFIFO, 'COMPLETE_RECONCILED_BY_ACCEPTED_DEPLOYED_LINKED_STATE');
   assert.equal(p.component_states.MTOSTD, 'UNVERIFIED_BOUNDED_READ_INTERFACE_NOT_MISSING');
   assert.equal(p.execution_approval_consumed, true);
   assert.equal(inventory.next_approval_reference, null);
+  assert.equal(inventory.selected_next_blocker_package, 'MTO-PRD-CAT-001');
+  assert.equal(inventory.next_autonomous_package, 'MTO-CV-044-PREPARATION');
 });

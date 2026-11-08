@@ -1,0 +1,56 @@
+{
+  "approval_id": "D061-PREPARATION-DISPOSITION-20261108",
+  "project_id": "MTO-Demo",
+  "date": "2026-11-08",
+  "provenance": {"source": "Current explicit human instruction in this VS Code conversation", "request_heading": "POLICY DISPOSITION — D061 R2R AND FINANCE/TAX", "authority": "Authorized preparation decisions as expressly stated by the user; no inferred external signatory identity"},
+  "supersedes_business_review_status_only": "Projects/MTO-Demo/Output/Reports/Decision-Packs-061/decisions.json",
+  "original_recommendations_and_historical_evidence_preserved": true,
+  "decisions": [
+    {
+      "id": "D061-R2R-BRIDGES", "disposition": "APPROVE", "preparation_direction_settled": true,
+      "purchase_receipt_bridges": {"300": ["1419", "1410"], "500": ["1440", "1450"]},
+      "uninvoiced_expenditure_clearing": "4940",
+      "invoice_expenditure_roles": ["4960", "4950"],
+      "invoice_expenditure_condition": "Combined reconciliation required",
+      "group_bounded_purchase_accrual_liability_nomination": {"300": "2993", "500": "2993"},
+      "2450_for_MTO_goods_purchase_accrual": "DO_NOT_USE",
+      "shared_All_selector_change_authorized": false,
+      "delivered_inventory_asset": {"100": "1450", "500": "1450"},
+      "invoiced_inventory_issue": {"500": "1450"},
+      "temporary_delivered_COGS": "1419", "final_COGS": "4950", "revenue": "3000",
+      "certifies_selectors_applicability_reversals_voucher_or_transaction_use": false,
+      "transaction_hold": {"status": "HELD", "release_requires_bounded_read_only_evidence": ["Selector and fallback precedence", "Applicable group/site/default-dimension conditions", "Physical and financial posting applicability", "Receipt/invoice and delivery/invoice reversal relationships", "Exact voucher readback and reconciliation design"], "voucher_execution_authorized": false}
+    },
+    {
+      "id": "D061-R2R-MANUFACTURING", "disposition": "APPROVE WITH HARD HOLD", "preparation_direction_settled": true,
+      "cost_inclusive_setup_and_run_time": true, "posting_direction": "Item and resource", "proposed_resource_WIP_account": "1440",
+      "absorbed_cost_offset": null, "valuation_rate": null,
+      "invent_copy_or_zero_fill_rate": false,
+      "financial_use_hold": "Until Finance endorses an existing absorbed-cost account and governed valuation basis",
+      "blocks_current_purchased_finished_slice": false,
+      "unaffected_slice": ["C0001", "C0003", "D0010"]
+    },
+    {
+      "id": "D061-TAX-DOMESTIC-EU", "disposition": "APPROVE WITH TAX HOLD", "preparation_direction_settled": true,
+      "classification_groups_retained": ["DOMC", "DOMV", "EUC", "EUV"],
+      "validation_candidates_only": ["DOM01", "EUG01"], "sales_and_purchases_reviewed_separately": true,
+      "EUV_flags": "UNCHANGED pending Finance/Tax validation",
+      "product_item_tax_fields": "Do not populate until exact common-code membership and applicability verified",
+      "rates_registrations_reverse_charge_zero_rating_exemptions_commercial_use_approved": false
+    },
+    {
+      "id": "D061-TAX-IMPORT-EXPORT-EXCEPTIONS", "disposition": "APPROVE WITH EXPLICIT HOLDS", "preparation_direction_settled": true,
+      "retained_group": "IMV", "validation_candidate_only": "IMG01", "validation_scope": "Import goods only",
+      "held": {"export_commercial_use": "MTO goods x EXC common-code intersection not evidenced", "MTO-V-O003": "Skandia", "MTO-V-O004": "Länsförsäkringar"},
+      "G00_EXG00_substitution": false,
+      "exemption_zero_rating_reverse_charge_registration_rate_legal_treatment_inferred": false
+    }
+  ],
+  "product_PREP": {"scope_id": "MTO-PRD-RELEASE-001", "products": ["C0001", "C0003", "D0010"], "variant_count": 9, "other48": "PARKED", "release_requires": ["MTOSTD/MTO_COLOR final disposition", "Category/master/variant prerequisites", "Posting applicability", "Allowable tax-field treatment sufficiently reconciled for exact wave"], "D0010_1_pall_25_st": "PARKED_UNTIL_D0010_EXISTS"},
+  "parallel_party_PREP": {"candidate": "MTO-C-001", "tasks": ["Deployed CustomersV3 create contract", "Generated party/location behavior", "LanguageId=sv readiness", "Narrowed parent-wave applicability", "Fresh collision/preflight and reconciliation design"], "tax_applicability_is_commercial_use_hold_not_technical_PREP_stop": true},
+  "authorized": ["Record four policy dispositions", "Saved-evidence reconciliation", "Read-only verification", "Local payload/preflight preparation", "Project/inventory checkpointing"],
+  "execution_authority": false,
+  "prohibited": ["D365 writes", "ADO writes", "Posting-profile changes", "Tax changes", "Transactions", "Product receipts", "Purchase orders", "Sales orders", "Invoices", "Vouchers", "Imports", "DMF submission"],
+  "source_reference_write_boundary": "NEVER_WRITE; no empty/test/probe mutation calls",
+  "state_promotions_from_approval_alone": 0
+}

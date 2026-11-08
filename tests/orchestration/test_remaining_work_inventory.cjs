@@ -49,8 +49,8 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
   const selected = packages.get(inventory.selected_next_blocker_package);
   const pall = packages.get('MTO-PRD-UOM-001-PALL-FOUNDATION-002');
   if (inventory.active_product_execution_slice && inventory.as_of >= '2026-11-08') {
-    assert.equal(selected.package_id, 'MTO-INV-POLICY-FOUNDATION');
-    assert.equal(selected.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_READ_SURFACE');
+    assert.equal(selected.package_id, 'MTO-PRD-CAT-001');
+    assert.equal(selected.status, 'EXACT_KEYS_ABSENT_DEPLOYED_ROOT_ROLE_CONTRACT_UNVERIFIED');
     assert.equal(inventory.next_approval_reference, null);
     assert.equal(packages.get('MTO-PRD-DIM-001').status, 'UNVERIFIED_BOUNDED_TECHNICAL_BLOCKER');
     assert.match(packages.get('MTO-PRD-DIM-001').next_autonomous_action, /do not let it block independently productive work/);
@@ -62,8 +62,10 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
   const autonomous = packages.get(inventory.next_autonomous_package);
   if (inventory.active_product_execution_slice) {
     if (inventory.as_of >= '2026-11-08') {
-      assert.equal(autonomous.package_id, 'MTO-INV-POLICY-FOUNDATION');
-      assert.equal(autonomous.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_READ_SURFACE');
+      assert.equal(autonomous.package_id, 'MTO-CV-044-PREPARATION');
+      assert.equal(autonomous.status, 'POPULATED_C001_CANDIDATE; TARGET_PREFLIGHT_COMPLETE; CREATE_CONTRACT_BLOCKED');
+      assert.match(inventory.current_remote_work_status, /MTOSTD\/MTO_COLOR remain bounded unverified\/not missing/);
+      assert.match(inventory.next_blocker_action, /no export executed/);
     } else {
       assert.equal(autonomous.package_id, 'MTO-CV-044-PREPARATION');
       assert.equal(autonomous.status, 'PARALLEL_PREPARATION_MAPPING_BLOCKED');
@@ -76,6 +78,21 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
   }
   assert.ok(!/DMF|AUTHENTICATION|CLEANUP|FRAMEWORK/.test(autonomous.package_id));
   assert.equal(packages.get('MTO-PRD-COLOR-001').status, 'COMPLETE');
+});
+
+test('bounded MTOSTD DMF check is evidence-only and preserves the unverified classification', () => {
+  const checkpointPath = path.join(root, 'Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOSTD-bounded-dmf-check-002.json');
+  const checkpoint = JSON.parse(fs.readFileSync(checkpointPath, 'utf8'));
+  assert.equal(checkpoint.project_id, 'MTO-Demo');
+  assert.equal(checkpoint.attempt_count, 1);
+  assert.equal(checkpoint.existing_export_artifact_search.current_export_project_or_job_found, false);
+  assert.equal(checkpoint.existing_export_artifact_search.current_execution_history_or_export_output_found, false);
+  assert.equal(checkpoint.existing_host_export_capability.read_only_action_discovery.returned_actions.length, 0);
+  assert.equal(checkpoint.export_action_invoked, false);
+  assert.equal(checkpoint.export_request_prepared, false);
+  assert.equal(checkpoint.classification, 'UNVERIFIED — BOUNDED TECHNICAL BLOCKER; NOT MISSING');
+  assert.equal(checkpoint.next_dependency.package, 'MTO-RELEASE-R2R-TAX');
+  assert.equal(checkpoint.protected_work.ado_writes, 0);
 });
 
 test('ADO and Golden copy gates grant no writes or inferred scope', () => {

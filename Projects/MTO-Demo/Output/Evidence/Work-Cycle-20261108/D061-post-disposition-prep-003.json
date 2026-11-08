@@ -1,0 +1,90 @@
+{
+  "checkpoint_id": "MTO-D061-POST-DISPOSITION-PREP-003",
+  "project_id": "MTO-Demo",
+  "date": "2026-11-08",
+  "policy_disposition_reference": "Projects/MTO-Demo/Output/Approvals/D061-Preparation-Disposition-20261108.json",
+  "current_policy_directions_unresolved": 0,
+  "implementation_and_commercial_holds_discharged": false,
+  "target_identity": {
+    "session_id": "8fea911f-5ca0-460f-8828-577ae8849d42",
+    "caller": {"user_id": "Ulrika.Bergstrom", "name": "Ulrika Bergström", "default_company": "MTO1"},
+    "identity_action": "McpGetCurrentUserCustomAPIActionMenuItem",
+    "identity_action_discovered_description": "Returns the signed-in user; non-mutating identity read",
+    "legal_entity_discovery_and_metadata_completed": true,
+    "query": "SELECT TOP 1 l.LegalEntityId AS Company FROM LegalEntities l WHERE l.LegalEntityId = 'MTO1'",
+    "returned": {"Company": "MTO1", "RecId": 5637145326},
+    "verified_deeplink_host": "fment-standard.operations.eu.dynamics.com",
+    "verified_deeplink_company": "MTO1",
+    "authentication": "Existing host-managed user context; no new transport/authentication",
+    "privilege_is_write_authority": false
+  },
+  "fresh_reads": [
+    {"entity": "ProductCategoryHierarchies", "discovery_metadata_completed": true, "companyId": "MTO1", "query": "SELECT TOP 2 h.HierarchyName AS HierarchyName, h.HierarchyDescription AS HierarchyDescription FROM ProductCategoryHierarchies h WHERE h.HierarchyName = 'Products'", "rows": [], "classification": "ABSENT_ON_QUERIED_SURFACE"},
+    {"entity": "ProductCategories", "discovery_metadata_completed": true, "companyId": "MTO1", "query": "SELECT TOP 3 c.ProductCategoryHierarchyName AS HierarchyName, c.CategoryName AS CategoryName, c.ParentProductCategoryName AS ParentCategoryName, c.CategoryDescription AS CategoryDescription FROM ProductCategories c WHERE c.ProductCategoryHierarchyName = 'Products' AND (c.CategoryName = 'Datortillbehör' OR c.CategoryName = 'Ljud & högtalare' OR c.CategoryName = 'Products')", "rows": [], "classification": "ABSENT_ON_QUERIED_SURFACE"},
+    {"entity": "ProductCategoryHierarchyRoles", "discovery_metadata_completed": true, "companyId": "MTO1", "query": "SELECT TOP 2 r.HierarchyRole AS HierarchyRole, r.ProductCategoryHierarchyName AS HierarchyName FROM ProductCategoryHierarchyRoles r WHERE r.ProductCategoryHierarchyName = 'Products'", "rows": [], "classification": "NO_EXISTING_ROLE_BINDING_ON_QUERIED_SURFACE"},
+    {"entity": "CustomersV3", "discovery_metadata_completed": true, "companyId": "MTO1", "query": "SELECT TOP 2 c.CustomerAccount AS CustomerAccount, c.PartyType AS PartyType, c.OrganizationName AS OrganizationName, c.CustomerGroupId AS CustomerGroupId, c.SalesCurrencyCode AS SalesCurrencyCode, c.PaymentTerms AS PaymentTerms, c.PaymentMethod AS PaymentMethod, c.DeliveryTerms AS DeliveryTerms, c.DeliveryMode AS DeliveryMode, c.SalesTaxGroup AS SalesTaxGroup, c.LanguageId AS LanguageId, c.AddressCountryRegionId AS AddressCountryRegionId, c.AddressDescription AS AddressDescription, c.AddressStreet AS AddressStreet, c.PrimaryContactEmail AS PrimaryContactEmail FROM CustomersV3 c WHERE c.CustomerAccount = 'MTO-C-001'", "rows": [], "classification": "EXACT_CUSTOMER_KEY_ABSENT_ON_QUERIED_MTO1_SURFACE_NOT_CREATE_PERMISSION"},
+    {"entity": "CustomersV3", "companyId": "MTO1", "query": "SELECT TOP 1 c.LanguageId AS LanguageId FROM CustomersV3 c WHERE c.LanguageId = 'sv'", "rows": [], "classification": "NO_STORED_sv_CUSTOMER_LANGUAGE_EXAMPLE_RETURNED; NOT_PROOF_SYSTEM_LANGUAGE_MISSING"}
+  ],
+  "category_PREP": {
+    "scope_id": "MTO-PRD-CAT-001",
+    "independent_of_transactions_manufacturing_and_product_existence": true,
+    "retained_design": {"hierarchy": "Products", "sv_presentation": "Produkter", "categories": ["Datortillbehör", "Ljud & högtalare"], "future_assignments": {"C0001": "Datortillbehör", "C0003": "Datortillbehör", "D0010": "Ljud & högtalare"}},
+    "design_provenance": "DEC-B7371EEB5D57 retained recorded direction; historical UNVERIFIED_USER_ENTRY does not certify a new execution approval",
+    "live_contract": {
+      "hierarchy": {"aot": "EcoResProductCategoryHierarchyEntity", "global": true, "key_required": "HierarchyName", "maximum_length": 128, "other_public_field": "HierarchyDescription"},
+      "category": {"aot": "EcoResProductCategoryEntity", "global": true, "required_keys": ["ProductCategoryHierarchyName", "CategoryName"], "category_name_maximum_length": 254, "parent_field": "ParentProductCategoryName", "target_owned_read_only_fields": ["CategoryRecordId", "ParentProductCategoryHierarchyName"]},
+      "role": {"aot": "EcoResProductCategoryHierarchyRoleEntity", "required_keys": ["HierarchyRole", "ProductCategoryHierarchyName"], "available_role_values": ["Procurement", "Sales", "Retail", "Commodity", "Financials", "RetailSpecialGroup", "RetailVendorProductHierarchy", "RetailChannelNavigation", "PackingMaterials_W", "CommonDataService", "CostManagement", "Traceability", "EngineeringProduct"], "role_selected": null}
+    },
+    "local_minimum_field_candidates_NOT_FROZEN_WAVE": [
+      {"entity": "ProductCategoryHierarchies", "properties": {"HierarchyName": "Products"}},
+      {"entity": "ProductCategories", "properties": {"ProductCategoryHierarchyName": "Products", "CategoryName": "Datortillbehör"}},
+      {"entity": "ProductCategories", "properties": {"ProductCategoryHierarchyName": "Products", "CategoryName": "Ljud & högtalare"}}
+    ],
+    "not_ready_reasons": ["Deployed hierarchy/root creation and parent-omission behavior not established by field metadata", "No authoritative role necessity/applicability or supported localized presentation contract for this exact generic hierarchy", "No certified deployed create/default contract or current route permission evidence; no mutation probe permitted"],
+    "future_readback_design": ["Exactly one Products hierarchy", "Exactly the two selected categories with target-owned IDs and verified intended parent/root links", "No invented role or extra language node", "Supported translation readback only after its separate contract is verified", "No product assignment before masters exist"],
+    "ready_for_separate_execution_approval": false
+  },
+  "customer_PREP": {
+    "candidate_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/customer-MTO-C-001-candidate.json",
+    "candidate_payload_unchanged": true,
+    "live_contract": {
+      "aot": "CustCustomerV3Entity", "company_specific": true,
+      "keys": ["dataAreaId", "CustomerAccount"],
+      "metadata_required": ["CustomerGroupId", "SalesCurrencyCode"],
+      "documented_organization_required_fields": ["CustomerAccount", "PartyType", "CustomerGroupId", "SalesCurrencyCode", "OrganizationName"],
+      "all_documented_required_fields_present_in_candidate": true,
+      "PartyNumber": {"IsReadOnly": true, "IsEditableOnCreate": true, "MaxLength": 40},
+      "PartyRecordId": {"IsReadOnly": true}, "AddressRecordId": {"IsReadOnly": true},
+      "AddressLocationId": {"Type": "String", "MaxLength": 40},
+      "LanguageId": {"Type": "String", "MaxLength": 7, "system_lookup_exposed_in_relationships": false},
+      "CDSParty_relationship": {"cardinality": "ExactlyOne", "target": "DirPartyCDSEntity", "binding": "PartyNumber -> PartyNumber", "does_not_prove_generation_when_omitted": true},
+      "address_conditional_requirement": "AddressCountryRegionId is required when AddressDescription included; candidate includes SWE"
+    },
+    "parent_applicability": {"historical_parent": "MTO-CV-SHARED-044", "parent_rows": ["JPY", "OPEX-INS"], "neither_referenced_by_MTO_C_001": true, "candidate_uses": ["SEK", "DOM"], "parent_marked_complete": false, "whole_parent_completion_is_candidate_dependency": false, "separate_exact_wave_must_bind_row_specific_references": true},
+    "row_reference_facts": "Prior read-preflight-001 evidenced DOM/SEK/30D/TRANSFER/DAP/TRUCK/DOMC/SWE. These are saved facts, not refreshed references in this checkpoint; refresh before freezing/submission.",
+    "language": {"exact_requested": "sv", "bounded_System_languages_discovery_returned": ["SystemParameters", "SystemGlobalConfigurations", "SystemUsers"], "system_language_registry_returned": false, "HCM_LanguageCodes_used_as_system_readiness": false, "conclusion": "UNVERIFIED_NOT_MISSING; no sv substitution or creation"},
+    "remaining_contract_gates": ["Current direct-create route and company binding; omitted/generated PartyNumber and AddressLocationId semantics", "Partial synthetic address and contact allocation behavior", "sv system-language acceptance", "Fresh row-specific reference preflight and immutable one-customer wave"],
+    "readback_design": {"customer": "Exactly one MTO1/MTO-C-001 with all 15 candidate fields equal", "generated": ["PartyNumber", "PartyRecordId", "AddressLocationId", "AddressRecordId"], "relationship_reconciliation": "Target-owned party/address keys must match the customer relationship; never submit copied source IDs", "stop_on": ["Missing", "Duplicate", "Field mismatch", "Unverified party/address relationship", "Uncertain create outcome"], "retry_or_compensation": false},
+    "tax_hold_blocks_technical_PREP": false,
+    "ready_for_separate_execution_approval": false
+  },
+  "posting_saved_evidence_reconciliation": {
+    "source": "Projects/MTO-Demo/Output/Evidence/MTO-ORCH052-resume-20261105-posting-matrix.csv",
+    "fresh_posting_selector_read_performed": false,
+    "approved_direction_not_installed_change": ["Retain 300 receipt1419/invoice1410 and 500 receipt1440/invoice1450", "Retain clearing4940 with observed4960/4950 subject combined reconciliation", "Group300/500 accrual2993 nomination; do not use2450 for MTO goods; preserve shared All", "Delivered asset100/500 to1450; group500 invoiced issue1450", "Retain deliveryCOGS1419, finalCOGS4950, revenue3000"],
+    "exact_readback_plan": ["Read all applicable item/group/All selectors plus site and dimension conditions for the active group500 slice, not merely the first fallback page", "Verify physical/financial model and parameter applicability; MTOFIFO installed receipt-accrual Yes does not certify selectors", "Resolve effective selector precedence against the exact selected item/site/default dimensions", "Document expected receipt/invoice and delivery/invoice reversal pairings plus combined expenditure reconciliation", "Prepare voucher-line readback by exact voucher/document identifiers, accounts, dimensions, currencies, debit/credit and offsets; expected totals/balance and reversal comparisons remain unexecutable without separate authority"],
+    "voucher_amounts_or_documents_invented": false,
+    "transaction_hold": "HELD",
+    "manufacturing_hold_is_active_slice_dependency": false,
+    "tax_candidates_or_empty_intersections_are_commercial_use_authority": false
+  },
+  "technical_references": [
+    "https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/data-entities/entity-customers-v3-customerv3",
+    "https://learn.microsoft.com/dynamics365/supply-chain/pim/tasks/create-hierarchy-product-classification"
+  ],
+  "reference_limit": "Microsoft Learn defines technical entity requirements and separate hierarchy/node/type steps, not deployed generated-value behavior, MTO role choice or tax applicability",
+  "worker_limit": "READ_ONLY delegate lacked current-user invocation and reported a local harmless session-store SELECT fixture was not denied. No remote calls or business writes by that delegate. Parent independently verified caller/host/company and performed the bounded reads. Worker boundary result is not adopted as a new business-scope or parent runtime blocker.",
+  "return_boundary": "D: No exact prerequisite or party wave is approval-ready; remaining deployed contract/generation and system-language evidence cannot be certified from the current bounded reads or generic documentation. No new account/rate/tax/name decision requested.",
+  "controls": {"source_reads": 0, "source_writes": 0, "target_business_writes": 0, "mutation_probes": 0, "ADO_calls": 0, "transactions": 0, "DMF_submissions": 0, "exports": 0, "MTOSTD_searches": 0, "MTO_COLOR_searches": 0, "other48_prepared": 0, "D0010_conversion_prepared": false, "excluded_historical_files_modified": false},
+  "preflight_limit": "These reads are dated PREP observations, not a reusable fresh execution preflight. Reverify caller, host, exact keys, references and approved route before any future separately authorized wave."
+}

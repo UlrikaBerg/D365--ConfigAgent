@@ -1,0 +1,39 @@
+{
+  "checkpoint_id": "MTO-WORK-CYCLE-20261108-MTOSTD-DMF-CHECK-002",
+  "project_id": "MTO-Demo",
+  "attempt_count": 1,
+  "bounded_read_only_attempt": true,
+  "target": {"declared_host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1", "session_context": "existing host-managed Dynamics MCP", "no_new_authentication_or_connector": true},
+  "target_contract_evidence": {
+    "entity": "EcoResStorageDimensionGroupEntity",
+    "staging": "EcoResStorageDimensionGroupStaging",
+    "key": "GroupName",
+    "source": "Projects/MTO-Demo/Output/Reports/Target-Certification-060/target-mapping-assessment.json and README.md",
+    "classification": "Historical Data Management Target-fields availability only; not a current row read, import template, export result or execution certification",
+    "mtoSTD_row": "No current exported/readable row located"
+  },
+  "existing_export_artifact_search": {
+    "searched_scoped_project_artifacts_for": ["export project", "export job", "execution history", "saved result/output", "package tied to EcoResStorageDimensionGroupEntity / EcoResStorageDimensionGroupStaging / MTOSTD"],
+    "current_export_project_or_job_found": false,
+    "current_execution_history_or_export_output_found": false,
+    "search_findings": "Project matches were limited to saved target-field metadata, logical MTOSTD specification, prepared assignment rows/queues, historical ORCH060/059 evidence and prior bounded read-interface blocker. No current exported output or one-entity export execution was found.",
+    "historical_customer_vendor_data_management_templates": "Only TemplateId/Description headers were exposed; no source-to-staging mapping or export result. Not evidence of an MTOSTD export project."
+  },
+  "existing_host_export_capability": {
+    "vscode_mcp_configuration": "Declared D365 MCP servers only; no separate DMF export connector/runtime configured.",
+    "available_data_tools": "Entity discovery, metadata and bounded SQL read surfaces; no export-project execute/result retrieval capability exposed in the connected host tools.",
+    "read_only_action_discovery": {"query": "Data management export project", "session_id": "7c4c9b7b-0497-4504-a58a-3ee6c5384e9b", "returned_actions": []},
+    "registry": "data.execute_dmf_import_or_package_deployment is an import action, not an export action; no export action for this exact read was discovered.",
+    "current_one_entity_export_project": false,
+    "GroupName_MTOSTD_filter_capability": "Not demonstrated for any existing DMF export project.",
+    "execution_status_and_output_retrieval": "Not exposed/proven for a current export job; no job ID/history exists in located evidence.",
+    "conclusion": "No existing authenticated bounded DMF export path/project/result was demonstrated. This does not prove the Dynamics environment has no such capability; this bounded checkpoint stops rather than building or repeatedly searching for one."
+  },
+  "export_action_invoked": false,
+  "export_request_prepared": false,
+  "approval_requested": false,
+  "classification": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER; NOT MISSING",
+  "approved_design_retained": {"GroupName": "MTOSTD", "WMS": false, "Site": "active/physical/financial Yes", "Warehouse": "active/physical/financial Yes", "Location": false, "InventoryStatus": false, "LicensePlate": false},
+  "next_dependency": {"package": "MTO-RELEASE-R2R-TAX", "reason": "MTOFIFO is reconciled; MTOSTD is parked at bounded technical blocker. Build-state and D061 identify R2R posting compatibility/Finance-Tax applicability as the next committed release gate.", "decision_reference": "Projects/MTO-Demo/Output/Reports/Decision-Packs-061/decisions.json", "writes_authorized": false},
+  "protected_work": {"mto_color_loop_repeated": false, "other48_products_prepared": false, "d0010_conversion_prepared": false, "ado_writes": 0, "company_copy_work": false, "historical_files_modified": false}
+}
