@@ -1,0 +1,45 @@
+{
+  "checkpoint_id": "MTO-WORK-CYCLE-20261108-002",
+  "project_id": "MTO-Demo",
+  "mode": "PREP",
+  "remote_d365_or_ado_calls": 0,
+  "primary_product": {
+    "active_package": "MTO-PRD-RELEASE-001",
+    "active_scope": {"products": ["C0001", "C0003", "D0010"], "approved_variants": 9, "other48": "PARKED_NO_PREPARATION_OR_CREATION"},
+    "MTOFIFO": {
+      "target_state": "UNVERIFIED_NOT_MISSING",
+      "read_plan": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-read-plan.json",
+      "read_plan_canonical_sha256": "169e3cf4befce8e892e93422631cd5981ab5960d8b3bd6e38fb157d2edb0203a",
+      "historically_certified_entity_sets": ["CostFlowAssumptionPolicies", "InventoryPolicies"],
+      "historical_contract": "ORCH060 target-mapping-assessment lists InventCostFlowAssumptionPolicyEntity and InventInventoryPolicyEntity fields/keys and exact approved value mapping. This is target contract availability evidence only; not current target readback, not current host/company identity and not proof records are missing.",
+      "approved_read_values": {"cost_flow": {"PolicyId": "MTOFIFO", "IsStockedProduct": "Yes", "InventoryModel": "FIFO", "IsPhysicalInventoryPosted": "Yes", "IsFinancialInventoryPosted": "Yes", "IsFixedReceiptPriceUsed": "No"}, "inventory_policy": {"PolicyId": "MTOFIFO", "IsNegativePhysicalInventoryAllowed": "No", "IsNegativeFinancialInventoryAllowed": "No"}},
+      "fresh_target_preflight": false,
+      "write_payload": null,
+      "write_hash": null,
+      "next": "Verify identity, discover each exact entity set, read metadata, then exact-key MTOFIFO SELECTs. Reconcile both linked records before advancing to MTOSTD."
+    },
+    "MTO_COLOR": {"status": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER", "search_loop": "DO_NOT_REPEAT", "design_and_completed_MTOCOLOR_evidence": "Retained unchanged", "revisit_only_if": ["supported read surface appears", "becomes final genuine blocker before product creation"]},
+    "D0010_conversion": {"design": "1 pall = 25 st", "status": "PARKED_UNTIL_D0010_PRODUCT_EXISTS_AND_ORDER_READY", "global_conversion": false}
+  },
+  "party_lane": {
+    "settled_population": {"customers": 20, "vendors": 16},
+    "name_approval_reference": "Projects/MTO-Demo/Output/Approvals/MTO-BUSINESS-NAMES-20261107.json",
+    "prepared_first_customer": {
+      "candidate_id": "MTO-CV-CUSTOMER-MTO-C-001-PREP-001",
+      "artifact": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/customer-MTO-C-001-candidate.json",
+      "canonical_candidate_digest": "8dc3d5ae221123c129e29bc673c930ba1f75d56f9a9ef33b5bb1d13dcdf421bc",
+      "source_sha256": "a876bb8a8087dfe692a8a2d157d655a1abef0934702def789662708d9f88ff45",
+      "exact_source_row_match": true,
+      "target_public_field_count": 15,
+      "status": "COMPLETE_POPULATED_LOCAL_CANDIDATE_NOT_READY_FOR_APPROVAL",
+      "fresh_exact_key_preflight": false,
+      "unresolved": ["historical MTO-CV-SHARED-044 dependency not freshly certified", "current identity/Standard/MTO1 query result absent", "current exact key collision not rechecked", "DMF staging template/field/default map uncertified", "sv system language not verified", "party/location allocation and full readback contract not certified", "tax group classification is not statutory applicability approval"]
+    },
+    "vendor": {"locked_rows": 16, "unheld_prepared_create_candidates": 14, "insurance_tax_held": ["MTO-V-O003", "MTO-V-O004"], "candidate_file_sha256": "555e4654f6254dc469103033e1e139c2c328337aaf16e9f719cb2b961d7022a5", "preparation_unchanged": true},
+    "customer_population_file_sha256": "a876bb8a8087dfe692a8a2d157d655a1abef0934702def789662708d9f88ff45",
+    "write_authority": false,
+    "ado_write": false
+  },
+  "other_lanes": {"ado_queue": "No calls/no material proposal", "company_copy": "Golden MTO1 NOT_PASSED; no deep mechanics", "golden_gate_material_change": false},
+  "return_condition": "No exact target wave is ready. Continue PREP with bounded MTOFIFO/MTOSTD reads when available; party candidate remains useful but waits on fresh target preflight and technical gates."
+}

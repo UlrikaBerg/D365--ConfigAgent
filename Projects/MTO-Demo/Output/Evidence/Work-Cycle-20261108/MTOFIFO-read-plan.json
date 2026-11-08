@@ -1,0 +1,32 @@
+{
+  "project_id": "MTO-Demo",
+  "package_id": "MTO-INV-POLICY-FOUNDATION",
+  "target": {"declared_host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1", "write_authority": false},
+  "status": "READ_PLAN_PREPARED_TARGET_UNVERIFIED",
+  "source_evidence": {
+    "build_state": "Projects/MTO-Demo/build-state.yaml",
+    "approved_logical_specification": "Projects/MTO-Demo/Output/Evidence/MTO-ORCH050-MTOFIFO-item-model-group.json",
+    "target_contract_evidence": "Projects/MTO-Demo/Output/Reports/Target-Certification-060/target-mapping-assessment.json",
+    "contract_evidence_scope": "Historical target DMF field availability and mapping evidence only; not current target readback, not import template certification, not proof of current configuration."
+  },
+  "expected_contract": [
+    {"entity_set": "CostFlowAssumptionPolicies", "aot": "InventCostFlowAssumptionPolicyEntity", "key": ["PolicyId"], "fields": ["PolicyId", "PolicyName", "IsStockedProduct", "InventoryModel", "IsPhysicalInventoryPosted", "IsFinancialInventoryPosted", "IsFixedReceiptPriceUsed", "IsUnitCostIncludingPhysicallyUpdatedInventory", "WillProductReceiptProcessingAccrueLiability", "WillSalesDeliveryProcessPostDeferredRevenue"]},
+    {"entity_set": "InventoryPolicies", "aot": "InventInventoryPolicyEntity", "key": ["PolicyId"], "fields": ["PolicyId", "IsNegativePhysicalInventoryAllowed", "IsNegativeFinancialInventoryAllowed", "DefaultSalesReservationMode", "IsPickingRequired", "IsReceivingRequired", "IsRegistrationRequired", "IsDeductionRequired"]}
+  ],
+  "discovery_sequence_required_before_sql": ["data_find_entity_type exact entity-set discovery", "data_get_entity_metadata for returned set including keys/constraints/enums", "bounded exact-key SELECT with explicit MTO1"],
+  "bounded_read_queries_after_metadata": [
+    "SELECT TOP 2 c.PolicyId AS PolicyId, c.PolicyName AS PolicyName, c.IsStockedProduct AS IsStockedProduct, c.InventoryModel AS InventoryModel, c.IsPhysicalInventoryPosted AS IsPhysicalInventoryPosted, c.IsFinancialInventoryPosted AS IsFinancialInventoryPosted, c.IsFixedReceiptPriceUsed AS IsFixedReceiptPriceUsed, c.IsUnitCostIncludingPhysicallyUpdatedInventory AS IsUnitCostIncludingPhysicallyUpdatedInventory, c.WillProductReceiptProcessingAccrueLiability AS WillProductReceiptProcessingAccrueLiability, c.WillSalesDeliveryProcessPostDeferredRevenue AS WillSalesDeliveryProcessPostDeferredRevenue FROM CostFlowAssumptionPolicies c WHERE c.PolicyId = 'MTOFIFO'",
+    "SELECT TOP 2 p.PolicyId AS PolicyId, p.IsNegativePhysicalInventoryAllowed AS IsNegativePhysicalInventoryAllowed, p.IsNegativeFinancialInventoryAllowed AS IsNegativeFinancialInventoryAllowed, p.DefaultSalesReservationMode AS DefaultSalesReservationMode, p.IsPickingRequired AS IsPickingRequired, p.IsReceivingRequired AS IsReceivingRequired, p.IsRegistrationRequired AS IsRegistrationRequired, p.IsDeductionRequired AS IsDeductionRequired FROM InventoryPolicies p WHERE p.PolicyId = 'MTOFIFO'"
+  ],
+  "expected_approved_values_to_reconcile": {
+    "CostFlowAssumptionPolicies": {"PolicyId": "MTOFIFO", "IsStockedProduct": "Yes", "InventoryModel": "FIFO", "IsPhysicalInventoryPosted": "Yes", "IsFinancialInventoryPosted": "Yes", "IsFixedReceiptPriceUsed": "No"},
+    "InventoryPolicies": {"PolicyId": "MTOFIFO", "IsNegativePhysicalInventoryAllowed": "No", "IsNegativeFinancialInventoryAllowed": "No"}
+  },
+  "do_not_infer_or_decide": ["IsUnitCostIncludingPhysicallyUpdatedInventory", "WillProductReceiptProcessingAccrueLiability", "WillSalesDeliveryProcessPostDeferredRevenue", "reservation mode", "picking/receiving/registration/deduction requirements", "valuation/posting account selector relationships"],
+  "target_read_result": "NOT_OBTAINED_IN_THIS_PREP_TURN",
+  "classification": "UNVERIFIED_NOT_MISSING",
+  "write_payload": null,
+  "fresh_preflight": null,
+  "canonical_write_wave_hash": null,
+  "next_step": "On an explicitly selected read-only session whose returned DeepLinks verify Standard host and MTO1, execute entity discovery/metadata then only the two exact MTOFIFO SELECTs. If both records reconcile exactly, continue to MTOSTD. If either is absent on a verified surface, establish create contract and dependencies before freezing any two-entity write candidate; do not infer missing from historical limited-surface absence."
+}
