@@ -1,0 +1,42 @@
+{
+  "decision_id": "MTOFIFO-POLICY-VALUES-20261108",
+  "project_id": "MTO-Demo",
+  "decision_type": "BUSINESS_POLICY_VALUES_ONLY",
+  "human_provenance": "Current Finanstant instruction: POLICY DECISION — MTOFIFO",
+  "status": "APPROVED_VALUES; EXECUTION_NOT_APPROVED",
+  "approved_values": {
+    "CostFlowAssumptionPolicies": {
+      "PolicyId": "MTOFIFO",
+      "PolicyName": "MTO demo stocked FIFO",
+      "IsStockedProduct": "Yes",
+      "InventoryModel": "FIFO",
+      "IsPhysicalInventoryPosted": "Yes",
+      "IsFinancialInventoryPosted": "Yes",
+      "IsFixedReceiptPriceUsed": "No",
+      "IsUnitCostIncludingPhysicallyUpdatedInventory": "No",
+      "WillProductReceiptProcessingAccrueLiability": "Yes",
+      "WillSalesDeliveryProcessPostDeferredRevenue": "No"
+    },
+    "InventoryPolicies": {
+      "PolicyId": "MTOFIFO",
+      "IsNegativePhysicalInventoryAllowed": "No",
+      "IsNegativeFinancialInventoryAllowed": "No",
+      "DefaultSalesReservationMode": "SalesDefault",
+      "IsPickingRequired": "No",
+      "IsReceivingRequired": "No",
+      "IsRegistrationRequired": "No",
+      "IsDeductionRequired": "No"
+    }
+  },
+  "d061_r2r_transaction_hold": {
+    "decision_id": "D061-R2R-BRIDGES",
+    "status": "UNRESOLVED_HARD_TRANSACTION_HOLD",
+    "receipt_accrual_yes_is_policy_intent_only": true,
+    "account_2450_approved": false,
+    "purchase_receipt_voucher_approved": false,
+    "transactional_use_authorized": false,
+    "required_before_transactional_use": ["Approve 2993 or another exact existing BAS account for goods purchase-accrual liability", "Confirm temporary receipt/uninvoiced expenditure/accrual/invoice reversal relationships", "Verify posting selector precedence and applicability", "Define required voucher readback and reconciliation"]
+  },
+  "not_authorized": {"mtofifo_d365_execution": true, "product_receipts": true, "purchase_orders": true, "invoices": true, "transactions": true, "ado_writes": true},
+  "reapproval_of_values_required": false
+}

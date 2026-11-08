@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "wave_id": "MTO-INV-POLICY-FOUNDATION-MTOFIFO-002",
+  "project_id": "MTO-Demo",
+  "package_id": "MTO-INV-POLICY-FOUNDATION",
+  "target": {"connector_id": "dynamics365", "environment_url": "https://fment-standard.operations.eu.dynamics.com/", "company_id": "MTO1"},
+  "decision_reference": "Projects/MTO-Demo/Output/Approvals/Inventory/MTOFIFO-policy-decision-20261108.json",
+  "record_count": 2,
+  "records": [
+    {"action_id": "MTOFIFO-cost-flow", "stage": 1, "entity_set": "CostFlowAssumptionPolicies", "entity_type": "Microsoft.Dynamics.DataEntities.CostFlowAssumptionPolicy", "operation": "CREATE", "natural_key": {"dataAreaId": "MTO1", "PolicyId": "MTOFIFO"}, "payload": {"PolicyId": "MTOFIFO", "PolicyName": "MTO demo stocked FIFO", "IsStockedProduct": "Yes", "InventoryModel": "FIFO", "IsPhysicalInventoryPosted": "Yes", "IsFinancialInventoryPosted": "Yes", "IsFixedReceiptPriceUsed": "No", "IsUnitCostIncludingPhysicallyUpdatedInventory": "No", "WillProductReceiptProcessingAccrueLiability": "Yes", "WillSalesDeliveryProcessPostDeferredRevenue": "No"}},
+    {"action_id": "MTOFIFO-inventory-policy", "stage": 2, "entity_set": "InventoryPolicies", "entity_type": "Microsoft.Dynamics.DataEntities.InventoryPolicy", "operation": "CREATE", "natural_key": {"dataAreaId": "MTO1", "PolicyId": "MTOFIFO"}, "payload": {"PolicyId": "MTOFIFO", "IsNegativePhysicalInventoryAllowed": "No", "IsNegativeFinancialInventoryAllowed": "No", "DefaultSalesReservationMode": "SalesDefault", "IsPickingRequired": "No", "IsReceivingRequired": "No", "IsRegistrationRequired": "No", "IsDeductionRequired": "No"}}
+  ],
+  "route": {"tool_operation": "dynamics365 MCP data_create_entities", "companyId": "MTO1", "calls": "one entity record per call; cost-flow record first, linked inventory policy second", "route_status": "Available existing non-UI entity-create operation; entity sets/fields/keys confirmed by read metadata. No create was invoked as a probe, and no prior successful create for these exact entities is asserted."},
+  "dependencies": {"business_values": "Settled by current MTOFIFO policy decision", "entity_contract": "Both discovered public entity sets; keys dataAreaId+PolicyId; PolicyId required and editable on create; all payload properties present in current entity metadata with enum semantics confirmed", "linkage": "InventoryPolicies has exactly-one relationship to InventCostFlowAssumptionPolicyEntity through PolicyId per ORCH060", "transactional_use": "Prohibited until D061-R2R-BRIDGES resolution and reconciliation; policy setup approval does not clear transaction hold"},
+  "execution_rules": {
+    "execution_authorized": false,
+    "max_create_calls": 2,
+    "preflight_max_age_minutes": 15,
+    "fresh_exact_key_preflight_before_execution": true,
+    "stop_if_either_key_not_absent": true,
+    "persist_intent_before_stage1": true,
+    "stage_order": ["CostFlowAssumptionPolicies MTOFIFO", "InventoryPolicies MTOFIFO"],
+    "stage2_requires_stage1_exact_readback": true,
+    "readback_cost_flow": "SELECT TOP 2 c.dataAreaId AS dataAreaId, c.PolicyId AS PolicyId, c.PolicyName AS PolicyName, c.IsStockedProduct AS IsStockedProduct, c.InventoryModel AS InventoryModel, c.IsPhysicalInventoryPosted AS IsPhysicalInventoryPosted, c.IsFinancialInventoryPosted AS IsFinancialInventoryPosted, c.IsFixedReceiptPriceUsed AS IsFixedReceiptPriceUsed, c.IsUnitCostIncludingPhysicallyUpdatedInventory AS IsUnitCostIncludingPhysicallyUpdatedInventory, c.WillProductReceiptProcessingAccrueLiability AS WillProductReceiptProcessingAccrueLiability, c.WillSalesDeliveryProcessPostDeferredRevenue AS WillSalesDeliveryProcessPostDeferredRevenue FROM CostFlowAssumptionPolicies c WHERE c.PolicyId = 'MTOFIFO'",
+    "readback_inventory_policy": "SELECT TOP 2 p.dataAreaId AS dataAreaId, p.PolicyId AS PolicyId, p.IsNegativePhysicalInventoryAllowed AS IsNegativePhysicalInventoryAllowed, p.IsNegativeFinancialInventoryAllowed AS IsNegativeFinancialInventoryAllowed, p.DefaultSalesReservationMode AS DefaultSalesReservationMode, p.IsPickingRequired AS IsPickingRequired, p.IsReceivingRequired AS IsReceivingRequired, p.IsRegistrationRequired AS IsRegistrationRequired, p.IsDeductionRequired AS IsDeductionRequired FROM InventoryPolicies p WHERE p.PolicyId = 'MTOFIFO'",
+    "reconcile_every_payload_field_and_exact_company_key": true,
+    "stop_conditions": ["Any create failure or uncertain result", "Any duplicate/non-absent key at execution preflight", "Stage1 mismatch or missing/duplicate readback", "Stage2 mismatch or missing/duplicate readback", "Persistence/reconciliation failure"],
+    "retry": false,
+    "delete_or_compensation": false,
+    "transactions_or_vouchers": false,
+    "ado_or_source_writes": false
+  },
+  "excluded": ["MTOSTD", "product releases/assignments", "product receipts", "purchase orders", "invoices", "vouchers", "any transaction", "ADO", "sources/references", "other 48 parked products"]
+}

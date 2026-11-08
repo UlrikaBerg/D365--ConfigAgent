@@ -1,0 +1,16 @@
+{
+  "wave_id": "MTO-INV-POLICY-FOUNDATION-MTOFIFO-002",
+  "performed_utc": "2026-11-08T09:43:52.5046545Z",
+  "session_id": "44a58efd-2939-4149-99f5-9e5080a98a63",
+  "host": "fment-standard.operations.eu.dynamics.com",
+  "company_id": "MTO1",
+  "identity_basis": "Exact-key read DeepLinks returned declared Standard host and cmp=MTO1; metadata currentCompany MTO1.",
+  "results": [
+    {"entity_set": "CostFlowAssumptionPolicies", "natural_key": {"dataAreaId": "MTO1", "PolicyId": "MTOFIFO"}, "query": "SELECT TOP 2 c.dataAreaId AS dataAreaId, c.PolicyId AS PolicyId FROM CostFlowAssumptionPolicies c WHERE c.PolicyId = 'MTOFIFO'", "rows": [], "deeplink_host_company": "Standard/MTO1", "classification": "ABSENT"},
+    {"entity_set": "InventoryPolicies", "natural_key": {"dataAreaId": "MTO1", "PolicyId": "MTOFIFO"}, "query": "SELECT TOP 2 p.dataAreaId AS dataAreaId, p.PolicyId AS PolicyId FROM InventoryPolicies p WHERE p.PolicyId = 'MTOFIFO'", "rows": [], "deeplink_host_company": "Standard/MTO1", "classification": "ABSENT"}
+  ],
+  "status": "PASS_BOTH_EXACT_KEYS_ABSENT",
+  "freshness_policy": "Evidence captured immediately before local freeze; repeat after separate execution approval and immediately before any write. This preflight is not carried across turns.",
+  "transactions_authorized": false,
+  "writes_performed": 0
+}

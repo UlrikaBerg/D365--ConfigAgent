@@ -66,7 +66,7 @@ test('inventory points to replacement without invalidating original rejection hi
   assert.ok(['AWAITING_D365_EXECUTION_APPROVAL', 'COMPLETE'].includes(p.status));
   assert.match(p.prior_wave_disposition, /approval consumed/);
   if (p.status === 'COMPLETE') {
-    assert.equal(inventory.next_approval_reference, null);
+    assert.equal(inventory.next_approval_reference, 'Projects/MTO-Demo/Output/Approvals/Inventory/MTOFIFO-wave-002-execution-request.json');
     const result = read(base + 'execution-result-001.json');
     assert.equal(result.canonical_sha256, approval.canonical_sha256);
     assert.equal(result.status, 'COMPLETE_EXACT_TWO_RECORD_RECONCILIATION');

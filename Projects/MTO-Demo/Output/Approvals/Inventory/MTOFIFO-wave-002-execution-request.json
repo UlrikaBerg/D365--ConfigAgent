@@ -1,0 +1,23 @@
+{
+  "approval_request_id": "MTOFIFO-WAVE-002-EXECUTION-APPROVAL",
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-INV-POLICY-FOUNDATION-MTOFIFO-002",
+  "prepared_at_utc": "2026-11-08T09:45:31.775Z",
+  "decision": "PENDING_EXACT_FINANSTANT_EXECUTION_APPROVAL",
+  "execution_authorized": false,
+  "frozen_payload_path": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002.json",
+  "canonical_sha256": "22b9a138ff6717026763f305c3141247b9d9f7f7da929d6836ed41aa3d424a92",
+  "canonical_algorithm": "SHA256 UTF8 JSON recursively sorted object keys, unchanged array order, unescaped Unicode, no whitespace; hash maintained outside frozen payload",
+  "preflight_path": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-preflight.json",
+  "preflight_canonical_sha256": "4ec6363240662729dbe4ac3fce0845f44b515abb10627c79a418919a5c2efca1",
+  "target": {"connector_id": "dynamics365", "host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1"},
+  "action_ids": ["MTOFIFO-cost-flow", "MTOFIFO-inventory-policy"],
+  "expected_records": {"CostFlowAssumptionPolicies": 1, "InventoryPolicies": 1, "total": 2},
+  "route": "Existing authenticated MCP data_create_entities; explicit companyId=MTO1; exactly one create per entity, cost-flow first then linked inventory policy; no route substitution.",
+  "request": "Finanstant: approve one execution of wave MTO-INV-POLICY-FOUNDATION-MTOFIFO-002, canonical SHA256 22b9a138ff6717026763f305c3141247b9d9f7f7da929d6836ed41aa3d424a92, on Standard/MTO1, for exactly the two records and fields in the bound frozen payload? YES or NO.",
+  "approval_scope_exclusions": ["No product assignments, releases, variants, MTOSTD or other policy records", "No product receipts, purchase orders, invoices, vouchers or transactions", "No ADO writes", "No source/reference writes", "No MTOSTD until MTOFIFO is read back and reconciled"],
+  "d061_r2r_hard_transaction_hold": {"decision_id": "D061-R2R-BRIDGES", "status": "UNRESOLVED", "MTOFIFO_receipt_accrual_Yes_is_policy_only": true, "account_2450_approved": false, "receipt_voucher_approved": false, "transactional_use_authorized": false, "required_before_transactional_use": ["Approve 2993 or another exact existing BAS purchase-accrual liability account", "Confirm temporary receipt, uninvoiced expenditure, accrual and invoice reversal relationships", "Verify selector precedence/applicability", "Define voucher readback/reconciliation"]},
+  "execution_conditions": ["Immediately before execution, reverify caller/host/company and both exact-key absences; preflight must be no older than 15 minutes", "Confirm frozen wave and preflight canonical hashes match these bindings", "Persist intent before first create", "Create CostFlowAssumptionPolicies once", "Read back exactly one row and reconcile every CostFlowAssumptionPolicies payload field before stage 2", "Only if stage 1 is exact, create InventoryPolicies once", "Read back exactly one row and reconcile every InventoryPolicies payload field and key", "Stop on failure, uncertainty, duplicate/conflict, mismatch or evidence persistence error", "No blind retry, deletion, compensation or route substitution"],
+  "prior_policy_decision_reused": "MTOFIFO-POLICY-VALUES-20261108; values settled, not execution authority",
+  "human_confirmation_reference": null
+}
