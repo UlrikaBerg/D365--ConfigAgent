@@ -1,0 +1,24 @@
+{
+  "project_id": "MTO-Demo",
+  "scope_id": "MTO-PRD-VARIANT-001",
+  "entity_set": "ProductVariantsV2",
+  "kind": "EXACT_APPROVED_NATURAL_TUPLES_LOCAL_PREP_NOT_EXECUTION_WAVE",
+  "specification_reference": "Projects/MTO-Demo/Output/Reports/MTO-PRD-VARIANT-001-Implementation-Specification.md",
+  "lineage_reference": "Projects/MTO-Demo/Output/Evidence/MTO-ORCH041-product-source-wave.yaml",
+  "rows": [
+    {"ProductMasterNumber": "C0001", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "Black", "ProductStyleId": "", "ProductVersionId": ""},
+    {"ProductMasterNumber": "C0001", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "White", "ProductStyleId": "", "ProductVersionId": ""},
+    {"ProductMasterNumber": "C0003", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "Black", "ProductStyleId": "", "ProductVersionId": ""},
+    {"ProductMasterNumber": "C0003", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "Blue", "ProductStyleId": "", "ProductVersionId": ""},
+    {"ProductMasterNumber": "C0003", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "Green", "ProductStyleId": "", "ProductVersionId": ""},
+    {"ProductMasterNumber": "C0003", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "Purple", "ProductStyleId": "", "ProductVersionId": ""},
+    {"ProductMasterNumber": "C0003", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "Red", "ProductStyleId": "", "ProductVersionId": ""},
+    {"ProductMasterNumber": "D0010", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "Black", "ProductStyleId": "", "ProductVersionId": ""},
+    {"ProductMasterNumber": "D0010", "ProductConfigurationId": "", "ProductSizeId": "", "ProductColorId": "White", "ProductStyleId": "", "ProductVersionId": ""}
+  ],
+  "freeze_requires": ["Reconciled shared masters", "Verified MTO_COLOR definition and assignment", "Exact variant create/generated-number/name behavior"],
+  "frozen": false,
+  "execution_hash": null,
+  "execution_authorized": false,
+  "source_RecIds_InventDimIds_or_generated_numbers_supplied": false
+}

@@ -1,0 +1,98 @@
+{
+  "checkpoint_id": "MTO-THREE-MASTER-STAGE-CONTRACT-005",
+  "project_id": "MTO-Demo",
+  "resume_checkpoint": "c75a8fe",
+  "date": "2026-11-08",
+  "authority": "Current human instruction ADVANCE THREE PRODUCT MASTERS FIRST; PREP only, no mutation or action invocation",
+  "execution_authorized": false,
+  "input_candidates": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/category-decoupled-product-contract-004.json#local_category_free_master_candidates",
+  "identity": {"session_id": "8fea911f-5ca0-460f-8828-577ae8849d42", "caller_evidence": "Prior same-session category-decoupled-product-contract-004.json; no identity action invoked this turn", "current_host": "fment-standard.operations.eu.dynamics.com", "companyId": "MTO1", "legal_entity_discovery_metadata_and_exact_TOP1_read": true, "returned_company": "MTO1", "DeepLinks_host_company_match": true},
+  "reconciliation_sources": [
+    "Projects/MTO-Demo/Output/Approvals/MTO-BUSINESS-NAMES-20261107.json",
+    "Projects/MTO-Demo/Output/Reports/MTO-PRD-MASTER-001-Implementation-Specification.md",
+    "Projects/MTO-Demo/Output/Reports/MTO-PRD-VARIANT-001-Implementation-Specification.md",
+    "Projects/MTO-Demo/Output/Evidence/MTO-ORCH041-product-source-wave.yaml",
+    "Projects/MTO-Demo/Design/Product/product-design.yaml",
+    "Current ProductsV2/ProductTranslations/ProductVariantsV2/ReleasedProductMastersV2/ReleasedProductVariantsV2 metadata"
+  ],
+  "historical_specification_corrections_without_rewriting_history": ["Category is optional post-release and excluded", "Color/MTO_COLOR product dimension group differs from installed MTOCOLOR color group", "Source EXP/STD/Site/Ware/Consume/Audio/ALL are lineage, never MTO payload defaults", "ORCH041 proves C0001/C0003 English descriptions available; no Swedish description or description write prepared", "C0003 source trademark spelling retained separately; ORCH041 approved English target transformation is Microsoft Arc Mouse"],
+  "products": [
+    {"ProductNumber": "C0001", "approved_swedish": "Fellowmind ergonomiskt tangentbord", "preserved_en_US": "Microsoft Natural Keyboard Elite", "source_en_US": "Microsoft Natural Keyboard Elite", "colors": ["Black", "White"]},
+    {"ProductNumber": "C0003", "approved_swedish": "Fellowmind bågformad mus", "preserved_en_US": "Microsoft Arc Mouse", "source_en_US": "Microsoft Arc™ Mouse", "English_target_provenance": "ORCH041 transformation_reconciliation.C0003_en_US_name KEEP_APPROVED_TARGET_VALUE plus exact approved profile binding; not a new transformation", "colors": ["Black", "Blue", "Green", "Purple", "Red"]},
+    {"ProductNumber": "D0010", "approved_swedish": "Fellowmind aktiv högtalare", "preserved_en_US": "Active speaker", "source_en_US": "Active speaker", "colors": ["Black", "White"]}
+  ],
+  "Stage_A": {
+    "entity_set": "ProductsV2", "aot": "EcoResProductV2Entity", "global": true,
+    "documented_mandatory_identity_fields": ["ProductNumber", "ProductType", "ProductSubType"],
+    "metadata_flagged_required": ["ProductType"],
+    "mandatory_set_complete_runtime_proof": false,
+    "fields_same_classification_for_all_three": [
+      {"field": "ProductNumber", "classification": "REQUIRED AND VERIFIED", "basis": "Primary key and official entity-required field; editable on create, max70; exact approved source/target IDs"},
+      {"field": "ProductType", "classification": "REQUIRED AND VERIFIED", "value": "Item", "basis": "Metadata and official docs required; editable on create, allowed enum and approved source/target role"},
+      {"field": "ProductSubType", "classification": "REQUIRED AND VERIFIED", "value": "ProductMaster", "basis": "Official docs required though generic metadata lacks IsRequired; editable on create, approved subtype enum; do not accept default Product"},
+      {"field": "ProductName", "classification": "UNRESOLVED CONTRACT FIELD", "business_value_status": "Approved Swedish name verified; each fits max60", "basis": "Official docs says current-user-language dependent. No LanguageId on ProductsV2. Prior same-session current user language en-us does not guarantee Swedish binding; not a language-neutral base-name field"},
+      {"field": "ProductDimensionGroupName", "classification": "UNRESOLVED CONTRACT FIELD", "value": "MTO_COLOR", "basis": "Public field max10; not flagged required, relation ZeroMore. Neither existing group readiness nor safe omission at shared-master create is proved; no broad lookup or substitute"},
+      {"field": "ProductColorGroupId", "classification": "VERIFIED EXISTING REFERENCE", "value": "MTOCOLOR", "basis": "Fresh exact ProductColorGroups read one row GroupId=MTOCOLOR; supplied deliberately, not equivalent to MTO_COLOR dimension group"},
+      {"field": "VariantConfigurationTechnology", "classification": "OPTIONAL AND INTENTIONALLY SUPPLIED", "value": "PredefinedVariants", "basis": "Not metadata-required; editable on create and approved predefined-variant design. Runtime mandatory conditional behavior not certified; avoid relying on default"},
+      {"field": "IsAutomaticVariantGenerationEnabled", "classification": "OPTIONAL AND INTENTIONALLY SUPPLIED", "value": "No", "basis": "NoYes enum; exact saved source and approved bounded design prohibit unlisted generation. Not inferred default"}
+    ],
+    "conditional_mandatory_dimension_rule": {
+      "MTO_COLOR_proved_mandatory_for_Stage_A_by_metadata": false,
+      "MTOSTD_proved_mandatory_for_Stage_A_by_metadata": false,
+      "safe_omission_proved_for_Stage_A": false,
+      "MTO_COLOR_required_for_color_variant_identity": "At least one enabled product dimension required to create variants per Microsoft Learn; actual Color-only group definition must reconcile before Stage B",
+      "MTOSTD_role": "Storage/release dependency, not proved mandatory shared-create field; not supplied in Stage A candidates",
+      "alternative_MTO_COLOR_or_MTOSTD_attempt_count": 0,
+      "reason_no_alternative_attempt": "User's conditional trigger requires metadata proving mandatory Stage A dimension; returned metadata does not. Do not substitute absence of IsRequired for runtime omission certification or restart parked searches"
+    },
+    "fresh_collision_query": "SELECT TOP 4 p.ProductNumber AS ProductNumber, p.ProductName AS ProductName, p.ProductType AS ProductType, p.ProductSubType AS ProductSubType, p.ProductDimensionGroupName AS ProductDimensionGroupName, p.ProductColorGroupId AS ProductColorGroupId, p.VariantConfigurationTechnology AS VariantConfigurationTechnology, p.IsAutomaticVariantGenerationEnabled AS IsAutomaticVariantGenerationEnabled FROM ProductsV2 p WHERE p.ProductNumber = 'C0001' OR p.ProductNumber = 'C0003' OR p.ProductNumber = 'D0010'",
+    "fresh_collision_rows": [],
+    "translation_contract": {"entity_set": "ProductTranslations", "aot": "EcoResProductTranslationEntity", "global": true, "required_editable_on_create_keys": ["ProductNumber", "LanguageId"], "name_field": "ProductName", "description_field": "Description", "name_max_length": 60, "language_max_length": 7, "language_specific_route_exposed": true, "create_behavior_and_language_acceptance_certified": false, "sv_vs_sv_SE": "System sv from completed MTO language evidence is not silently interchangeable with BCP47 sv-SE; route must be reconciled", "current_exact_three_products_sv_en_US_rows": [], "English_preservation": "Three preserved approved English names above; future exact ProductNumber/LanguageId=en-US readback must match. No duplicate or blind replacement if base create already populated en-us", "Swedish_preservation": "Exact approved Swedish names must be captured on verified Swedish translation key; no current user language change/action or unapproved write proposed"},
+    "canary_readback_design_NOT_EXECUTION_REQUEST": {"first_record": "C0001", "reason": "All three have the same8field contract; no evidence of different dependency readiness. C0001 is deterministic first if later approved", "governed_fields": ["ProductNumber", "ProductType", "ProductSubType", "ProductName", "ProductDimensionGroupName", "ProductColorGroupId", "VariantConfigurationTechnology", "IsAutomaticVariantGenerationEnabled"], "verify_language_explicitly": true, "cross_read_master_and_exact_translations": true, "stop_before_remaining_two_on": ["Failed or uncertain response", "Missing or duplicate exact key", "Wrong name/language", "Wrong subtype/technology/group", "Unexpected variants"], "retry_compensation": false},
+    "frozen_payload": false, "execution_hash": null, "wave_approval_requested": false,
+    "smallest_remaining_contract_question": "Supported deployed Stage A minimum-create behavior when ProductDimensionGroupName is omitted, combined with language-correct ProductName/ProductTranslations binding. Names and scope are settled; no guessed reduced payload or culture-changing action"
+  },
+  "Stage_B": {
+    "entity_set": "ProductVariantsV2", "aot_from_metadata": "EcoResProductVariantV2Entity", "aot_from_discovery": "EcoResProductVariantEntity", "discrepancy_retained_not_substituted": true,
+    "public_natural_key": ["ProductMasterNumber", "ProductConfigurationId", "ProductSizeId", "ProductColorId", "ProductStyleId", "ProductVersionId"],
+    "required_field": "ProductMasterNumber", "number_field": "ProductVariantNumber", "number_editable_on_create": true,
+    "number_generation_when_omitted_certified": false,
+    "required_before_freeze": ["Shared masters exist and reconcile", "MTO_COLOR Color-only enabled definition and correct master assignment", "Exact variant create/number/name contract verified"],
+    "tuples_prepared_locally": 9, "frozen": false, "execution_hash": null
+  },
+  "Stage_C": {"public_candidate": "ReleasedProductMastersV2", "aot": "EcoResReleasedProductMasterV2Entity", "company_specific": true, "key": ["dataAreaId", "ItemNumber"], "metadata_required_editable_on_create": ["ItemNumber", "ProductNumber"], "sales_purchase_item_tax_fields_flagged_required": false, "tax_values_supplied": [], "runtime_tax_omission_and_release_create_proof": false, "Released_product_creation_V2_OData_writability_assumed": false, "no_discovery_or_execution_of_combined_creation_route": true, "DMF_investigated": false},
+  "Stage_D": {"public_candidate": "ReleasedProductVariantsV2", "aot_from_metadata": "EcoResReleasedProductVariantV2Entity", "company_specific": true, "key": ["dataAreaId", "ProductMasterNumber", "ProductConfigurationId", "ProductSizeId", "ProductColorId", "ProductStyleId", "ProductVersionId"], "required_fields": ["ProductMasterNumber", "ItemNumber"], "target_owned_read_only": ["InventDimId", "ProductVariantNumber"], "tax_fields_flagged_required": false, "tax_values_supplied": [], "create_and_generated_bindings_verified": false},
+  "customer_parallel": {
+    "candidate_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/customer-MTO-C-001-candidate.json",
+    "payload_unchanged": true,
+    "field_checks": [
+      {"field": "CustomerAccount", "length": 9, "max": 20}, {"field": "PartyType", "length": 12, "max": 13}, {"field": "OrganizationName", "length": 30, "max": 160},
+      {"field": "CustomerGroupId", "length": 3, "max": 10}, {"field": "SalesCurrencyCode", "length": 3, "max": 3}, {"field": "PaymentTerms", "length": 3, "max": 100},
+      {"field": "PaymentMethod", "length": 8, "max": 10}, {"field": "DeliveryTerms", "length": 3, "max": 10}, {"field": "DeliveryMode", "length": 5, "max": 10},
+      {"field": "SalesTaxGroup", "length": 4, "max": 10}, {"field": "LanguageId", "length": 2, "max": 7}, {"field": "AddressCountryRegionId", "length": 3, "max": 10},
+      {"field": "AddressDescription", "length": 36, "max": 60}, {"field": "AddressStreet", "length": 45, "max": 250}, {"field": "PrimaryContactEmail", "length": 28, "max": 255}
+    ],
+    "all_fields_present_in_live_metadata_not_read_only_and_within_limits": true,
+    "references": [
+      {"entity": "CustomerGroups", "query": "SELECT TOP 2 g.CustomerGroupId AS CustomerGroupId, g.TaxGroupId AS TaxGroupId FROM CustomerGroups g WHERE g.CustomerGroupId = 'DOM'", "row": {"CustomerGroupId": "DOM", "TaxGroupId": "DOMC"}},
+      {"entity": "Currencies", "query": "SELECT TOP 2 c.CurrencyCode AS CurrencyCode FROM Currencies c WHERE c.CurrencyCode = 'SEK'", "row": {"CurrencyCode": "SEK"}},
+      {"entity": "PaymentTerms", "query": "SELECT TOP 2 t.Name AS Name, t.NumberOfDays AS NumberOfDays FROM PaymentTerms t WHERE t.Name = '30D'", "row": {"Name": "30D", "NumberOfDays": 30}},
+      {"entity": "CustomerPaymentMethods", "query": "SELECT TOP 2 p.Name AS Name FROM CustomerPaymentMethods p WHERE p.Name = 'TRANSFER'", "row": {"Name": "TRANSFER"}},
+      {"entity": "DeliveryTerms", "query": "SELECT TOP 2 t.TermsCode AS TermsCode FROM DeliveryTerms t WHERE t.TermsCode = 'DAP'", "row": {"TermsCode": "DAP"}},
+      {"entity": "DeliveryModesV2", "query": "SELECT TOP 2 m.ModeCode AS ModeCode FROM DeliveryModesV2 m WHERE m.ModeCode = 'TRUCK'", "row": {"ModeCode": "TRUCK"}},
+      {"entity": "TaxGroups", "query": "SELECT TOP 2 t.TaxGroupCode AS TaxGroupCode FROM TaxGroups t WHERE t.TaxGroupCode = 'DOMC'", "row": {"TaxGroupCode": "DOMC"}},
+      {"entity": "AddressCountryRegions", "query": "SELECT TOP 2 c.CountryRegion AS CountryRegion, c.ISOcode AS ISOcode FROM AddressCountryRegions c WHERE c.CountryRegion = 'SWE'", "row": {"CountryRegion": "SWE", "ISOcode": "SE"}}
+    ],
+    "all_eight_reference_discovery_metadata_and_reads_current_same_Standard_MTO1_session": true,
+    "key_query": "SELECT TOP 2 c.CustomerAccount AS CustomerAccount FROM CustomersV3 c WHERE c.CustomerAccount = 'MTO-C-001'", "key_rows": [],
+    "generated_identity_capture": {"read_fields": ["PartyNumber", "PartyRecordId", "AddressLocationId", "AddressRecordId"], "submit_generated_ids": false, "PartyNumber_metadata": {"IsReadOnly": true, "IsEditableOnCreate": true}, "readback": "Exactly one customer plus all15 unchanged candidate fields; record returned target IDs; verify party/address linkage on supported relationship read surfaces; stop if any identity/linkage unverified. Never claim generation from metadata or guess returned IDs"},
+    "system_sv_evidence": "Completed pall default DescriptionLanguageId=sv and approved language translations are scoped evidence, not CustomersV3 creation proof",
+    "history_search_repeated": false, "status": "PREPARED_BUT_PARKED_GENERATED_PARTY_ADDRESS_CONTRACT_UNVERIFIED", "execution_hash": null,
+    "tax_configuration_changed": false, "commercial_tax_hold_blocks_technical_prep": false, "write_priority": "Behind active product path"
+  },
+  "docs": ["https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/data-entities/entity-products-v2-productsv2", "https://learn.microsoft.com/dynamics365/supply-chain/pim/product-dimensions"],
+  "no_runtime_default_assumptions": true,
+  "controls": {"business_mutations": 0, "action_invocations": 0, "ADO_calls": 0, "source_live_reads": 0, "category_preparation": 0, "MTO_COLOR_MTOSTD_broad_searches": 0, "customer_history_repeats": 0, "DMF_investigation": 0, "other48_prepared": 0, "D0010_conversion_prepared": false, "excluded336_modified": false},
+  "return_boundary": "D_MATERIAL_PRODUCT_VARIANT_CONTRACT_PREPARATION_WITH_PRECISE_STAGE_A_OMISSION_AND_LANGUAGE_GATE",
+  "next_dependency_ready_action": "Continue only supported read/local Stage A omission/language-contract reconciliation; do not dispatch variant/release writes or freeze a three-master execution hash on generic metadata alone"
+}
