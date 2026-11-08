@@ -1,0 +1,79 @@
+{
+  "checkpoint_id": "MTO-WORK-CYCLE-20261108-READ-PREFLIGHT-001",
+  "project_id": "MTO-Demo",
+  "mode": "PREP_READ_DISCOVERY_METADATA_SELECT_ONLY",
+  "target": {
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "company_id": "MTO1",
+    "session_id": "c70c2b0b-d879-4445-b1a3-03b517615f8b",
+    "host_company_evidence": "Every returned SQL DeepLink host is fment-standard.operations.eu.dynamics.com with cmp=MTO1; metadata responses report currentCompany MTO1.",
+    "caller_identity": "Not separately queried in this read-only batch."
+  },
+  "mtofifo": {
+    "classification": "CONFIRMED MISSING",
+    "approved_source": "Projects/MTO-Demo/Output/Evidence/MTO-ORCH050-MTOFIFO-item-model-group.json",
+    "approved_values": {
+      "CostFlowAssumptionPolicies": {"PolicyId": "MTOFIFO", "IsStockedProduct": "Yes", "InventoryModel": "FIFO", "IsPhysicalInventoryPosted": "Yes", "IsFinancialInventoryPosted": "Yes", "IsFixedReceiptPriceUsed": "No"},
+      "InventoryPolicies": {"PolicyId": "MTOFIFO", "IsNegativePhysicalInventoryAllowed": "No", "IsNegativeFinancialInventoryAllowed": "No"}
+    },
+    "CostFlowAssumptionPolicies": {
+      "discovery": {"Name": "CostFlowAssumptionPolicy", "EntitySetName": "CostFlowAssumptionPolicies", "AOT": "InventCostFlowAssumptionPolicyEntity", "session_id": "c70c2b0b-d879-4445-b1a3-03b517615f8b"},
+      "metadata": {"currentCompany": "MTO1", "key": ["dataAreaId", "PolicyId"], "PolicyId_required": true, "fields_verified": ["PolicyName", "IsStockedProduct", "InventoryModel", "IsPhysicalInventoryPosted", "IsFinancialInventoryPosted", "IsFixedReceiptPriceUsed", "IsUnitCostIncludingPhysicallyUpdatedInventory", "WillProductReceiptProcessingAccrueLiability", "WillSalesDeliveryProcessPostDeferredRevenue"], "enum_values": {"NoYes": {"No": 0, "Yes": 1}, "InventModel": {"FIFO": 0, "LIFO": 1, "LIFODate": 2, "AverageCost": 3, "AverageCostDate": 4, "StdCost": 5, "MovingAverage": 6, "MonthlyAverageCost": 7, "NonValuated": 8}}},
+      "query": "SELECT TOP 2 c.PolicyId AS PolicyId, c.PolicyName AS PolicyName, c.IsStockedProduct AS IsStockedProduct, c.InventoryModel AS InventoryModel, c.IsPhysicalInventoryPosted AS IsPhysicalInventoryPosted, c.IsFinancialInventoryPosted AS IsFinancialInventoryPosted, c.IsFixedReceiptPriceUsed AS IsFixedReceiptPriceUsed, c.IsUnitCostIncludingPhysicallyUpdatedInventory AS IsUnitCostIncludingPhysicallyUpdatedInventory, c.WillProductReceiptProcessingAccrueLiability AS WillProductReceiptProcessingAccrueLiability, c.WillSalesDeliveryProcessPostDeferredRevenue AS WillSalesDeliveryProcessPostDeferredRevenue FROM CostFlowAssumptionPolicies c WHERE c.PolicyId = 'MTOFIFO'",
+      "company_id": "MTO1",
+      "rows": [],
+      "deeplink": "https://fment-standard.operations.eu.dynamics.com/?mi=action%3aMcpDeepLinkNavigator&nav=InventCostFlowAssumptionPolicyEntity&nt=entity&filters=%5b{\"f\":\"ModelGroupId\",\"op\":\"Is\",\"v\":\"MTOFIFO\"}%5d&cmp=MTO1"
+    },
+    "InventoryPolicies": {
+      "discovery": {"Name": "InventoryPolicy", "EntitySetName": "InventoryPolicies", "AOT": "InventInventoryPolicyEntity", "session_id": "c70c2b0b-d879-4445-b1a3-03b517615f8b"},
+      "metadata": {"currentCompany": "MTO1", "key": ["dataAreaId", "PolicyId"], "PolicyId_required": true, "fields_verified": ["IsNegativePhysicalInventoryAllowed", "IsNegativeFinancialInventoryAllowed", "DefaultSalesReservationMode", "IsPickingRequired", "IsReceivingRequired", "IsRegistrationRequired", "IsDeductionRequired"], "enum_values": {"NoYes": {"No": 0, "Yes": 1}, "MCRItemReservation": {"SalesDefault": 0, "Automatic": 1, "Explosion": 2, "Manual": 3}}},
+      "query": "SELECT TOP 2 p.PolicyId AS PolicyId, p.IsNegativePhysicalInventoryAllowed AS IsNegativePhysicalInventoryAllowed, p.IsNegativeFinancialInventoryAllowed AS IsNegativeFinancialInventoryAllowed, p.DefaultSalesReservationMode AS DefaultSalesReservationMode, p.IsPickingRequired AS IsPickingRequired, p.IsReceivingRequired AS IsReceivingRequired, p.IsRegistrationRequired AS IsRegistrationRequired, p.IsDeductionRequired AS IsDeductionRequired FROM InventoryPolicies p WHERE p.PolicyId = 'MTOFIFO'",
+      "company_id": "MTO1",
+      "rows": [],
+      "deeplink": "https://fment-standard.operations.eu.dynamics.com/?mi=action%3aMcpDeepLinkNavigator&nav=InventInventoryPolicyEntity&nt=entity&filters=%5b{\"f\":\"ModelGroupId\",\"op\":\"Is\",\"v\":\"MTOFIFO\"}%5d&cmp=MTO1"
+    },
+    "reconciliation": "Both required linked MTO1 records return zero rows from their discovered, metadata-confirmed entity sets. Classified CONFIRMED MISSING on these supported target surfaces; not inferred from prior historical reads.",
+    "unresolved_candidate_fields": ["IsUnitCostIncludingPhysicallyUpdatedInventory", "WillProductReceiptProcessingAccrueLiability", "WillSalesDeliveryProcessPostDeferredRevenue", "DefaultSalesReservationMode", "IsPickingRequired", "IsReceivingRequired", "IsRegistrationRequired", "IsDeductionRequired"],
+    "write_wave_ready": false,
+    "reason_not_ready": "Approved design does not settle the listed fields, and omission/default/create semantics have not been established. No payload, write hash or approval request prepared."
+  },
+  "mto_customer_MTO_C_001": {
+    "candidate_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/customer-MTO-C-001-candidate.json",
+    "source_sha256": "a876bb8a8087dfe692a8a2d157d655a1abef0934702def789662708d9f88ff45",
+    "fresh_exact_account_collision": {
+      "entity_set": "CustomersV3",
+      "AOT": "CustCustomerV3Entity",
+      "company_id": "MTO1",
+      "session_id": "c70c2b0b-d879-4445-b1a3-03b517615f8b",
+      "query": "SELECT TOP 2 c.dataAreaId AS dataAreaId, c.CustomerAccount AS CustomerAccount, c.PartyType AS PartyType, c.OrganizationName AS OrganizationName, c.CustomerGroupId AS CustomerGroupId, c.SalesCurrencyCode AS SalesCurrencyCode, c.PaymentTerms AS PaymentTerms, c.PaymentMethod AS PaymentMethod, c.DeliveryTerms AS DeliveryTerms, c.DeliveryMode AS DeliveryMode, c.SalesTaxGroup AS SalesTaxGroup, c.LanguageId AS LanguageId, c.AddressCountryRegionId AS AddressCountryRegionId, c.AddressDescription AS AddressDescription, c.AddressStreet AS AddressStreet, c.PrimaryContactEmail AS PrimaryContactEmail FROM CustomersV3 c WHERE c.CustomerAccount = 'MTO-C-001'",
+      "rows": [],
+      "deeplink_host_company": "https://fment-standard.operations.eu.dynamics.com/ ... cmp=MTO1",
+      "classification": "ABSENT_ON_FRESH_EXACT_KEY_READ"
+    },
+    "live_dependencies": {
+      "CustomerGroups.DOM": {"rows": [{"dataAreaId": "mto1", "CustomerGroupId": "DOM", "Description": "Domestic Customers", "PaymentTermId": "", "TaxGroupId": "DOMC", "CustomerAccountNumberSequence": ""}], "deeplink_host_company": "Standard/MTO1", "comparison": "Group and default tax group match candidate; group default payment terms and account sequence are blank; customer row supplies explicit 30D and account MTO-C-001. Sequence/creation semantics remain unverified."},
+      "Currencies.SEK": {"rows": [{"CurrencyCode": "SEK", "Name": "Swedish Krona"}], "deeplink_host_company": "Standard/MTO1"},
+      "PaymentTerms.30D": {"rows": [{"dataAreaId": "mto1", "Name": "30D", "Description": "30 dagar netto", "NumberOfDays": 30, "NumberOfMonths": 0}], "deeplink_host_company": "Standard/MTO1"},
+      "CustomerPaymentMethods.TRANSFER": {"rows": [{"dataAreaId": "mto1", "Name": "TRANSFER", "Description": "Bank transfer inbound SEK"}], "deeplink_host_company": "Standard/MTO1"},
+      "DeliveryTerms.DAP": {"rows": [{"dataAreaId": "mto1", "TermsCode": "DAP", "TermsDescription": "Delivered At Place", "FreightChargeTerms": 0, "FreightChargeTerms_Label": "Prepaid"}], "deeplink_host_company": "Standard/MTO1"},
+      "DeliveryModesV2.TRUCK": {"rows": [{"dataAreaId": "mto1", "ModeCode": "TRUCK", "ModeDescription": "TRUCK"}], "deeplink_host_company": "Standard/MTO1"},
+      "TaxGroups.DOMC": {"rows": [{"TaxGroupCode": "DOMC", "Description": "Inhemska kunder", "DefaultCriteriaCountryId": "", "EUTrade_W": 0, "EUTrade_W_Label": "No"}], "deeplink_host_company": "Standard/MTO1", "caution": "Code/group existence does not certify legal tax applicability, rate or transaction treatment."},
+      "AddressCountryRegions.SWE": {"rows": [{"CountryRegion": "SWE", "ISOcode": "SE", "CurrencyCode": "", "AddressFormat": "0009"}], "deeplink_host_company": "Standard/MTO1"}
+    },
+    "technical_contract": {
+      "entity_discovery": "CustomersV3 / CustCustomerV3Entity",
+      "current_metadata_session": "c70c2b0b-d879-4445-b1a3-03b517615f8b; currentCompany=MTO1",
+      "key_from_ORCH060_certification": ["dataAreaId", "CustomerAccount"],
+      "public_required_fields_from_ORCH060": ["CustomerGroupId", "SalesCurrencyCode"],
+      "candidate_fields": "All 15 data fields are in the historically certified public field/length list; current SELECT projection accepted all named fields, but the row was absent.",
+      "create_semantics": "No successful deployed CustomersV3 create contract is evidenced; metadata/field availability is not proof of party/location generation, staging/default or create semantics.",
+      "system_language_sv": "Still unverified by an appropriate system-language read surface.",
+      "parent_wave": "Historical MTO-CV-SHARED-044 import-wave declares parent dependency. Its prepared JPY currency and OPEX-INS vendor group are not row-specific dependencies for C-001; parent-wave applicability would need to be explicitly dispositioned rather than silently bypassed."
+    },
+    "candidate_disposition": "Target key and listed dependencies are present/absent as stated. Do not rebuild row. NOT READY FOR FINANSTANT WRITE APPROVAL because create/party identity semantics, language validation and parent dependency disposition remain unresolved.",
+    "write_wave_hash": null
+  },
+  "scope": {"active_products": ["C0001", "C0003", "D0010"], "approved_variants": 9, "other48": "PARKED_NO_PREPARATION_OR_CREATION", "MTO_COLOR": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER", "D0010_conversion": "1 pall = 25 st; parked until D0010 exists and dependency ordering is ready"},
+  "mutations_or_actions": 0,
+  "ado_calls": 0
+}

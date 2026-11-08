@@ -4,19 +4,19 @@
   "project_id": "MTO-Demo",
   "mission_id": "MTO-TARGET-WAVE-PROOF-001",
   "authority": "Current human Remaining Work Inventory workflow; approved project scope remains separate authority",
-  "revision": 8,
+  "revision": 9,
   "active_product_execution_slice": {"products": ["C0001", "C0003", "D0010"], "approved_variant_count": 9, "other48_name_approved_products": "PARKED_NO_PREPARATION_OR_CREATION", "authority": "Current NEXT MTO WORK CYCLE user instruction; not write approval"},
-  "latest_work_cycle_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/prep-checkpoint-002.json",
+  "latest_work_cycle_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/read-preflight-001.json",
   "business_name_approval_reference": "Projects/MTO-Demo/Output/Approvals/MTO-BUSINESS-NAMES-20261107.json",
   "business_name_approval_status": "87 named rows settled; exact bound ORCH041 products51 plus ORCH044 customers20/vendors16; no D365/ADO write authority",
-  "current_remote_work_status": "STOPPED_AFTER_FOUR_PROHIBITED_EMPTY_CREATE_ATTEMPTS_DURING_READ_PREPARATION; one executed/rejected, three user-skipped; no record payloads or successful changes reported; no ready target wave",
+  "current_remote_work_status": "READ_ONLY_STANDARD_MTO1_PREFLIGHT_COMPLETED_2026-11-08; no mutation or ADO calls in this read checkpoint; earlier boundary incidents remain preserved in historical evidence",
   "as_of": "2026-11-08",
   "source_implementation_checkpoint": "8c2548f2c9f4268fd4fa815671770957fdf762dc",
   "active_business_package": "MTO-PRD-RELEASE-001",
   "selected_next_blocker_package": "MTO-INV-POLICY-FOUNDATION",
   "next_approval_reference": null,
   "last_execution_result": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/execution-result-001.json",
-  "next_blocker_action": "Verify approved MTOFIFO target configuration read-only, then MTOSTD; MTO_COLOR remains UNVERIFIED—BOUNDED TECHNICAL BLOCKER and is not searched again unless a supported surface appears or it becomes the final genuine blocker before product creation",
+  "next_blocker_action": "MTOFIFO is confirmed absent on both linked MTO1 policy entities; resolve approved/default-field and public create-contract questions before freezing its two-entity wave. Do not advance dependency order to MTOSTD until MTOFIFO is implemented/reconciled. MTO_COLOR remains bounded/unverified and is not loop-searched.",
   "next_autonomous_package": "MTO-INV-POLICY-FOUNDATION",
   "selection_priority": ["Finish exact approved/in-progress wave without retries or approval expansion", "Remove next active business blocker", "Independent read/comparison/preparation while approval pending", "Finish end-to-end capabilities before unrelated foundations", "Infrastructure only for demonstrated blocking capability gap"],
   "write_boundaries": {"source_reference": "NEVER_WRITE", "target": "EXACT_APPROVED_WAVE_ONLY", "ado": "SPECIFIC_ADO_UPDATE_APPROVAL_ONLY", "mutation_probes": "NEVER", "company_copy": "GOLDEN_GATE_AND_APPROVED_VARIATIONS_AND_EXACT_COPY_APPROVAL"},
@@ -46,9 +46,9 @@
       "next_autonomous_action": "Reuse chosen hierarchy/category design; validate exact existing keys and recorded approval provenance before preparing missing-only wave", "required_finanstant_approval": "Exact target creation wave once identity/contract readiness resolved", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact category mapping"
     },
     {
-      "package_id": "MTO-INV-POLICY-FOUNDATION", "area": "A", "status": "SELECTED_NEXT_READ_ONLY_VERIFICATION; TARGET_STATE_UNVERIFIED", "dependencies": [],
-        "latest_evidence": ["Projects/MTO-Demo/Design/Inventory/inventory-design.yaml", "Projects/MTO-Demo/Output/Evidence/MTO-ORCH050-MTOFIFO-item-model-group.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-read-plan.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/prep-checkpoint-002.json"], "latest_checkpoint": "ORCH060 historical entity/key/field map reconciled locally; exact bounded read plan prepared; target MTOFIFO remains unverified, not missing",
-        "next_autonomous_action": "Using a verified read-only Standard/MTO1 session, discover both mapped entity sets, inspect metadata and run exact-key queries from MTOFIFO-read-plan.json; if both reconcile, proceed to MTOSTD. No write payload until current read proves a genuine absence and public execution contract is complete", "required_finanstant_approval": "Exact two-entity MTOFIFO target wave only if fresh verified reads show required record absent and dependencies/public contract are complete; no current approval request", "affected_ado_deliverables": [5926, 5929, 5931], "ado_mapping_status": "Candidate package-level references, not completion claims"
+      "package_id": "MTO-INV-POLICY-FOUNDATION", "area": "A", "status": "CONFIRMED_MISSING_TWO_LINKED_MTO1_RECORDS; PREP_GATE_OPEN", "dependencies": [],
+        "latest_evidence": ["Projects/MTO-Demo/Design/Inventory/inventory-design.yaml", "Projects/MTO-Demo/Output/Evidence/MTO-ORCH050-MTOFIFO-item-model-group.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/read-preflight-001.json"], "latest_checkpoint": "Fresh session c70c2b0b: CostFlowAssumptionPolicies and InventoryPolicies exact MTOFIFO reads both empty; both DeepLinks Standard/MTO1",
+        "next_autonomous_action": "Prepare exact two-entity candidate only after resolving approved omissions/default semantics and confirming public create field contract; keep MTOFIFO at head of dependency sequence; do not advance to MTOSTD until installed values are read back/reconciled", "required_finanstant_approval": "Exact immutable two-entity MTOFIFO wave only after all approved values/create contract/readback gates complete; no approval requested now", "affected_ado_deliverables": [5926, 5929, 5931], "ado_mapping_status": "Candidate package-level references, not completion claims"
     },
     {
       "package_id": "MTO-RELEASE-R2R-TAX", "area": "A", "status": "AWAITING_ACCOUNTING_TAX_OWNER_DECISIONS", "dependencies": [],
@@ -82,10 +82,10 @@
       "next_autonomous_action": "Park until D0010/applicable master exists and dependency order is ready; no current conversion payload preparation and no global substitute", "required_finanstant_approval": "Exact product-specific conversion payload after dependencies, factor25 design unchanged", "affected_ado_deliverables": [8232], "ado_mapping_status": "Historical reference to verify before update"
     },
     {
-      "package_id": "MTO-CV-044-PREPARATION", "area": "B", "status": "PARALLEL_PREPARATION_MAPPING_BLOCKED", "dependencies": [],
+      "package_id": "MTO-CV-044-PREPARATION", "area": "B", "status": "POPULATED_C001_CANDIDATE; TARGET_PREFLIGHT_COMPLETE; CREATE_CONTRACT_BLOCKED", "dependencies": [],
         "candidate_id": "MTO-CV-CUSTOMER-MTO-C-001-PREP-001", "candidate_canonical_digest": "8dc3d5ae221123c129e29bc673c930ba1f75d56f9a9ef33b5bb1d13dcdf421bc", "candidate_status": "COMPLETE_POPULATED_LOCAL_CANDIDATE_NOT_READY_FOR_APPROVAL",
-        "latest_evidence": ["Projects/MTO-Demo/Profiles/MTO-CV-044-factory-profile.json", "Projects/MTO-Demo/Output/Reports/Target-Certification-060/README.md", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/customer-MTO-C-001-candidate.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/prep-checkpoint-002.json"], "latest_checkpoint": "MTO-C-001 15-field candidate exactly matches locked source row and is locally hashed; current target collision/shared dependencies/entity staging/default/language gates remain unresolved",
-        "next_autonomous_action": "Keep candidate intact; obtain fresh verified Standard/MTO1 exact-key and references reads via safe read-only path, resolve MTO-CV-SHARED-044 dependency and technical contracts; then freeze an execution wave/hash only when all gates pass", "required_finanstant_approval": "Separate exact first party write wave only when target preflight and dependencies are resolved; no name reapproval absent changed-row conflict", "affected_ado_deliverables": [6129, 6795, 6130, 6611], "ado_mapping_status": "Historical references; no ADO calls this cycle"
+        "latest_evidence": ["Projects/MTO-Demo/Profiles/MTO-CV-044-factory-profile.json", "Projects/MTO-Demo/Output/Reports/Target-Certification-060/README.md", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/customer-MTO-C-001-candidate.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/read-preflight-001.json"], "latest_checkpoint": "Fresh MTO1 C-001 key absent; DOM/SEK/30D/TRANSFER/DAP/TRUCK/DOMC/SWE references exist; account creation/party-location, language, parent-wave applicability and tax-use certification unresolved",
+        "next_autonomous_action": "Preserve exact row; finish only safe contract/reference clarification without mutation. Public key/fields/lengths are mapped but deployed create and generated party/location behavior remain unproven; no approval-ready party wave yet", "required_finanstant_approval": "Separate exact first party write wave only when public create contract, dependencies and fresh preflight all pass; no name reapproval absent changed-row conflict", "affected_ado_deliverables": [6129, 6795, 6130, 6611], "ado_mapping_status": "Historical references; no ADO calls this cycle"
     },
     {
       "package_id": "MTO-FINANCE-MASTER-REMAINING", "area": "A", "status": "PARALLEL_INVENTORY_PARTIAL_HISTORICAL_EVIDENCE", "dependencies": [],
