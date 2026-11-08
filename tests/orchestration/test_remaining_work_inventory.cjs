@@ -48,10 +48,12 @@ test('hard dependency graph is acyclic; conversion scenario is not a circular re
 test('dependency-ready selection preserves pending approvals and chooses safe parallel work', () => {
   const selected = packages.get(inventory.selected_next_blocker_package);
   const pall = packages.get('MTO-PRD-UOM-001-PALL-FOUNDATION-002');
-  if (pall.status === 'COMPLETE') {
-    assert.equal(selected.package_id, 'MTO-PRD-DIM-001');
-    assert.equal(selected.status, 'BLOCKED_REFERENCE_DEFINITION_INTERFACE');
+  if (inventory.active_product_execution_slice && inventory.as_of >= '2026-11-08') {
+    assert.equal(selected.package_id, 'MTO-INV-POLICY-FOUNDATION');
+    assert.equal(selected.status, 'SELECTED_NEXT_READ_ONLY_VERIFICATION; TARGET_STATE_UNVERIFIED');
     assert.equal(inventory.next_approval_reference, null);
+    assert.equal(packages.get('MTO-PRD-DIM-001').status, 'UNVERIFIED_BOUNDED_TECHNICAL_BLOCKER');
+    assert.match(packages.get('MTO-PRD-DIM-001').next_autonomous_action, /do not let it block independently productive work/);
   } else {
     assert.equal(selected.package_id, pall.package_id);
     assert.ok(['AWAITING_D365_EXECUTION_APPROVAL', 'BLOCKED_CREATE_REJECTED_PUBLIC_PROPERTY_MISMATCH'].includes(selected.status));
@@ -59,8 +61,13 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
   assert.ok(selected.dependencies.every(id => packages.get(id).status === 'COMPLETE'));
   const autonomous = packages.get(inventory.next_autonomous_package);
   if (inventory.active_product_execution_slice) {
-    assert.equal(autonomous.package_id, 'MTO-CV-044-PREPARATION');
-    assert.equal(autonomous.status, 'PARALLEL_PREPARATION_MAPPING_BLOCKED');
+    if (inventory.as_of >= '2026-11-08') {
+      assert.equal(autonomous.package_id, 'MTO-INV-POLICY-FOUNDATION');
+      assert.equal(autonomous.status, 'SELECTED_NEXT_READ_ONLY_VERIFICATION; TARGET_STATE_UNVERIFIED');
+    } else {
+      assert.equal(autonomous.package_id, 'MTO-CV-044-PREPARATION');
+      assert.equal(autonomous.status, 'PARALLEL_PREPARATION_MAPPING_BLOCKED');
+    }
     assert.deepEqual(inventory.active_product_execution_slice.products, ['C0001', 'C0003', 'D0010']);
     assert.equal(inventory.active_product_execution_slice.approved_variant_count, 9);
     assert.equal(packages.get('MTO-FULL-CATALOGUE-PREPARATION').status, 'NAME_APPROVED_PARKED_NO_ACTIVE_PREPARATION');
