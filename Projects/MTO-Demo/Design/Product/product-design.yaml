@@ -122,6 +122,15 @@ dimensions:
   configuration_display_translations: unresolved_not_explicitly_approved
   physical_target_group_field_mapping: unresolved
 categories:
+  current_disposition: PARKED_OPTIONAL_POST_RELEASE_CLASSIFICATION_FOUNDATION
+  current_write_preparation_authorized: false
+  mandatory_for_current_master_release: false
+  future_slice_mapping:
+    C0001: {hierarchy: Products, category: Datortillbehör}
+    C0003: {hierarchy: Products, category: Datortillbehör}
+    D0010: {hierarchy: Products, category: Ljud & högtalare}
+  substitution_policy: Intrastat/Procurment/Sales are not approved substitutes
+  mandatory_exception: Only explicit deployed product create contract evidence may establish category as mandatory
   hierarchy: Products
   hierarchy_labels: {sv-SE: Produkter, en-US: Products}
   default_category: Ljud & högtalare
@@ -149,6 +158,8 @@ localization:
 release_design:
   nonvariant_and_master_families: separate
   require_exact_explicit_variant_tuples: true
-  prerequisite_domains: [product_foundation, units, categories, dimensions, inventory_policy, posting_validation, tax_applicability]
+  prerequisite_domains: [product_foundation, units, dimensions, inventory_policy, posting_validation, tax_applicability]
+  optional_post_release_domains: [categories]
+  current_PREP_slice: {products: [C0001, C0003, D0010], approved_variants: 9, other48: PARKED}
   scope_includes_party_creation: false
   scope_includes_transactions: false

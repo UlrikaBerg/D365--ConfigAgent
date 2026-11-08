@@ -1,0 +1,97 @@
+{
+  "checkpoint_id": "MTO-CATEGORY-DECOUPLED-PRODUCT-CONTRACT-004",
+  "project_id": "MTO-Demo",
+  "date": "2026-11-08",
+  "authority": "Current explicit human request: OK GO — DECOUPLE CATEGORY FOUNDATION AND ADVANCE CUSTOMER PREP",
+  "execution_authority": false,
+  "category_disposition": {
+    "scope_id": "MTO-PRD-CAT-001",
+    "classification": "PARKED — OPTIONAL POST-RELEASE CLASSIFICATION FOUNDATION",
+    "scope_state": "FUTURE", "execution_state": "DEFERRED",
+    "future_mapping": {"C0001": {"hierarchy": "Products", "category": "Datortillbehör"}, "C0003": {"hierarchy": "Products", "category": "Datortillbehör"}, "D0010": {"hierarchy": "Products", "category": "Ljud & högtalare"}},
+    "unsuitable_substitutes_not_approved": ["Intrastat", "Procurment", "Sales"],
+    "category_hierarchy_role_root_translation_assignment_write_preparation": false,
+    "current_hard_dependencies_removed_from": ["MTO-PRD-MASTER-001", "MTO-PRD-RELEASE-001", "MTO-PRD-READBACK-001"],
+    "indirect_variant_dependency_removed_via_master": true,
+    "future_root_parent_role_gaps_block_current_products": false,
+    "mandatory_exception": "Only explicit deployed product create contract evidence proving category mandatory",
+    "historical_fixture_and_recipes": "Existing mto_production_capability_scope fixture and historical product specifications retain old edges as history/reference; not invoked as current authority or planner input in this checkpoint. Any future planning must resolve current scope/build-state/inventory first, not dispatch that stale fixture."
+  },
+  "target_identity": {
+    "session_id": "8fea911f-5ca0-460f-8828-577ae8849d42",
+    "caller": {"user_id": "Ulrika.Bergstrom", "name": "Ulrika Bergström", "default_company": "MTO1"},
+    "identity_action_rediscovered_as_non_mutating": "McpGetCurrentUserCustomAPIActionMenuItem",
+    "legal_entity_discovery_metadata_completed": true,
+    "query": "SELECT TOP 1 l.LegalEntityId AS Company FROM LegalEntities l WHERE l.LegalEntityId = 'MTO1'",
+    "returned_company": "MTO1", "verified_host": "fment-standard.operations.eu.dynamics.com",
+    "returned_deeplinks_company": "MTO1", "authentication": "Existing host-managed user context; no credentials persisted"
+  },
+  "product_contract": {
+    "discovery_metadata_completed_for": ["ProductsV2", "ProductMasters"],
+    "ProductsV2": {
+      "aot": "EcoResProductV2Entity", "global": true, "key": ["ProductNumber"],
+      "ProductNumber": {"IsReadOnly": true, "IsEditableOnCreate": true, "MaxLength": 70},
+      "ProductType": {"IsRequired": true, "IsReadOnly": true, "IsEditableOnCreate": true, "approved_value": "Item"},
+      "ProductSubType": {"IsReadOnly": true, "IsEditableOnCreate": true, "approved_value": "ProductMaster"},
+      "VariantConfigurationTechnology": {"IsReadOnly": true, "IsEditableOnCreate": true, "approved_value": "PredefinedVariants"},
+      "ProductName": {"MaxLength": 60}, "ProductDimensionGroupName": {"MaxLength": 10}, "ProductColorGroupId": {"MaxLength": 10},
+      "IsAutomaticVariantGenerationEnabled": {"enum": "NoYes", "approved_candidate": "No"},
+      "category_fields_not_marked_required": ["RetailProductCategoryName", "RetailCategoryRecId", "EngChgProductCategoryDetailsName"],
+      "category_relationship": {"name": "ProductCategoryDetails", "target": "EngChgEngineeringProductCategoryDetailsEntity", "cardinality": "ZeroMore"},
+      "no_required_Products_category_assignment_proved": true,
+      "dimension_and_color_relationships": {"ProductDimensionGroupName": "GroupName", "ProductColorGroupId": "GroupId"}
+    },
+    "ProductMasters": {
+      "aot": "EcoResProductMasterEntity", "global": true, "key": ["ProductNumber"],
+      "explicit_product_number_and_variant_technology_editable_on_create": true,
+      "ProductSubType_property_present": false,
+      "RetailProductCategoryName_marked_required": false,
+      "relationships_returned": {},
+      "route_difference": "ProductMasters does not expose ProductSubType; do not copy a ProductsV2 payload verbatim to it"
+    },
+    "category_omission_conclusion": "No category assignment is proved mandatory by the deployed public metadata; current explicit human optional-classification disposition applies. This is not a successful POST/default-behavior certificate.",
+    "no_field_alias_change_claimed": "The deployed property is VariantConfigurationTechnology. Legacy files are not rewritten or treated as deployed execution contracts.",
+    "successful_create_and_default_contract_certified": false
+  },
+  "fresh_product_reads": [
+    {"entity": "ProductsV2", "companyId": "MTO1", "query": "SELECT TOP 4 p.ProductNumber AS ProductNumber, p.ProductType AS ProductType, p.ProductSubType AS ProductSubType, p.ProductName AS ProductName, p.ProductDimensionGroupName AS ProductDimensionGroupName, p.ProductColorGroupId AS ProductColorGroupId, p.VariantConfigurationTechnology AS VariantConfigurationTechnology, p.IsAutomaticVariantGenerationEnabled AS IsAutomaticVariantGenerationEnabled, p.RetailProductCategoryName AS RetailProductCategoryName FROM ProductsV2 p WHERE p.ProductNumber = 'C0001' OR p.ProductNumber = 'C0003' OR p.ProductNumber = 'D0010'", "rows": [], "classification": "ABSENT_ON_QUERIED_SHARED_SURFACE"},
+    {"entity": "ProductMasters", "companyId": "MTO1", "query": "SELECT TOP 4 p.ProductNumber AS ProductNumber, p.ProductName AS ProductName, p.ProductType AS ProductType, p.VariantConfigurationTechnology AS VariantConfigurationTechnology, p.ProductDimensionGroupName AS ProductDimensionGroupName, p.ProductColorGroupId AS ProductColorGroupId, p.IsAutomaticVariantGenerationEnabled AS IsAutomaticVariantGenerationEnabled, p.RetailProductCategoryName AS RetailProductCategoryName FROM ProductMasters p WHERE p.ProductNumber = 'C0001' OR p.ProductNumber = 'C0003' OR p.ProductNumber = 'D0010'", "rows": [], "classification": "ABSENT_ON_QUERIED_SHARED_MASTER_SURFACE"}
+  ],
+  "local_category_free_master_candidates": {
+    "kind": "CONTRACT_PREPARATION_ONLY_NOT_FROZEN_EXECUTION_WAVE",
+    "route_candidate": "ProductsV2",
+    "rows": [
+      {"ProductNumber": "C0001", "ProductType": "Item", "ProductSubType": "ProductMaster", "ProductName": "Fellowmind ergonomiskt tangentbord", "ProductDimensionGroupName": "MTO_COLOR", "ProductColorGroupId": "MTOCOLOR", "VariantConfigurationTechnology": "PredefinedVariants", "IsAutomaticVariantGenerationEnabled": "No"},
+      {"ProductNumber": "C0003", "ProductType": "Item", "ProductSubType": "ProductMaster", "ProductName": "Fellowmind bågformad mus", "ProductDimensionGroupName": "MTO_COLOR", "ProductColorGroupId": "MTOCOLOR", "VariantConfigurationTechnology": "PredefinedVariants", "IsAutomaticVariantGenerationEnabled": "No"},
+      {"ProductNumber": "D0010", "ProductType": "Item", "ProductSubType": "ProductMaster", "ProductName": "Fellowmind aktiv högtalare", "ProductDimensionGroupName": "MTO_COLOR", "ProductColorGroupId": "MTOCOLOR", "VariantConfigurationTechnology": "PredefinedVariants", "IsAutomaticVariantGenerationEnabled": "No"}
+    ],
+    "excluded_fields": ["RetailProductCategoryName", "RetailCategoryRecId", "EngChgProductCategoryDetailsName", "ProductDescription", "StorageDimensionGroupName", "Tax fields", "Generated RecIds"],
+    "description_handling": "No descriptions or English translation payload invented; separate lineage unchanged",
+    "dimension_assignment": "MTO_COLOR is retained design only; definition/readiness remains parked and unverified, not certified by this candidate",
+    "color_group": "MTOCOLOR is the distinct completed color group; not a substitute for product dimension group MTO_COLOR",
+    "execution_hash": null, "ready_for_separate_approval": false,
+    "remaining": ["MTO_COLOR final disposition and applicable language/name/default contract", "Exact deployed ProductsV2 create/minimum/default behavior", "Fresh exact-key/reference and submission-history preflight before any later wave"],
+    "readback_design": ["Exactly three shared product keys, exact8 governed values", "Cross-read ProductMasters confirms master identities and variant technology", "No generated automatic combinations, no invented category assignment", "No variant/release/translation/conversion creation implied", "Stop on missing/duplicate/conflicting field or identity, no blind retry or compensation"]
+  },
+  "customer_history_check": {
+    "attempt_count": 1,
+    "path": "Existing project Standard/MTO1 customer execution/import/package/create-readback evidence, local read-only only",
+    "searched_evidence": ["Projects/MTO-Demo/Output/Evidence/MTO-CV-044-target-wave-results.json", "Projects/MTO-Demo/Output/Logs/MTO-CV-044-continuation-log.json", "Projects/MTO-Demo/Output/Reports/Target-Certification-060/README.md and scoped certification results", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261107 and Work-Cycle-20261108", "Scoped customer execution/import/package-result filenames under Output/Evidence, Output/Logs and Execution-Runway-059/execution-queue.json"],
+    "qualifying_successful_payload_plus_generated_relationship_readback_found": false,
+    "findings": "ORCH044 contains read/preparation only; ORCH060 public fields not generated defaults; work-cycle files have candidates/preflight only. Saved customer queue has NOT_SUBMITTED, null execution_id and zero certified rows; no successful matching deployed payload/readback pair found. Authoritative live job history remains unknown, not asserted empty.",
+    "classification": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER",
+    "unverified_behaviors": ["Organization create omitting PartyNumber/PartyRecordId", "Omitted AddressLocationId/AddressRecordId with generated party/address relationship", "Integrated partial synthetic address allocation", "LanguageId=sv acceptance"],
+    "candidate_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/customer-MTO-C-001-candidate.json",
+    "candidate_file_sha256": "9a5f5280185c9ec7cee48371254d799b867c3cb70137c2dacd8ed944f7ecc46a",
+    "candidate_unchanged": true,
+    "retained_verified_existing_references": ["DOM", "SEK", "30D", "TRANSFER", "DAP", "TRUCK", "DOMC", "SWE"],
+    "reference_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/read-preflight-001.json; retained observations, not newly refreshed for execution",
+    "customer_reference_or_key_refresh_performed_this_checkpoint": false,
+    "conditional_refresh_and_freeze_not_triggered": "Required successful evidence was not found; no new execution hash or frozen customer wave",
+    "repeat_search": false, "source_records_used_as_target_execution_proof": false,
+    "technical_PREP_not_stopped_by_commercial_tax_hold": true
+  },
+  "controls": {"D365_business_writes": 0, "ADO_calls": 0, "mutation_probes": 0, "DMF_submissions": 0, "infrastructure_restoration": false, "browser_business_execution": false, "source_reads": 0, "MTOSTD_or_MTO_COLOR_searches": 0, "category_write_candidates_prepared": 0, "other48_prepared": 0, "D0010_conversion_prepared": false, "excluded336_files_modified": false},
+  "return_boundary": "B_CATEGORY_DECOUPLED_AND_PRODUCT_MASTER_CONTRACT_MATERIALLY_ADVANCED",
+  "readiness_limit": "No product or customer execution approval requested; category optionality does not certify dimensions, deployed create behavior, release/posting/tax readiness or fresh preflight."
+}

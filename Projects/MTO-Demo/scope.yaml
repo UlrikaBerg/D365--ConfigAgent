@@ -82,22 +82,31 @@ scope:
       execution_authorization: false
 
     - scope_id: MTO-PRD-CAT-001
-      title: MTO product-category design for first-wave products
+      title: Optional post-release classification foundation
       owning_e2e_skill: Design-to-Retire
-      status: IN_SCOPE
-      execution_status: NOT_STARTED
+      status: FUTURE
+      execution_status: DEFERRED
       dependencies: []
+      current_disposition: PARKED_OPTIONAL_POST_RELEASE_CLASSIFICATION_FOUNDATION
+      current_preparation_authorized: false
+      future_mapping:
+        C0001: {hierarchy: Products, category: Datortillbehör}
+        C0003: {hierarchy: Products, category: Datortillbehör}
+        D0010: {hierarchy: Products, category: Ljud & högtalare}
       design_intent: >-
-        Design MTO computer-accessory and audio category treatment for the
-        first-wave products. Do not copy source category hierarchies
-        automatically. Resolve exact target category names and ownership during
-        implementation review; no suitable target category was verified.
+        Current explicit human instruction parks category classification until
+        post-release. Preserve the future Products hierarchy mapping only.
+        No hierarchy/category/role/root/translation/assignment write preparation.
+        Intrastat, Procurment and Sales structures are not approved substitutes.
+        Root/parent/role/presentation gaps block only future hierarchy creation,
+        not current masters unless a deployed create contract proves mandatory
+        category assignment. Do not force unsuitable reuse.
       evidence_references:
         - EV-SRC-CATEGORY-COMPUTER
         - EV-TGT-CATEGORIES
       validation_readback: >-
-        Read back the approved MTO category design and product assignments;
-        verify no source hierarchy was copied without explicit authorization.
+        Deferred. Validate only under a later separately authorized category
+        wave; current product master/release readiness excludes category.
       execution_authorization: false
 
     - scope_id: MTO-PRD-MASTER-001
@@ -110,7 +119,6 @@ scope:
         - MTO-PRD-UOM-001
         - MTO-PRD-DIM-001
         - MTO-PRD-COLOR-001
-        - MTO-PRD-CAT-001
       products:
         - C0001
         - C0003
@@ -166,7 +174,6 @@ scope:
       dependencies:
         - MTO-PRD-MASTER-001
         - MTO-PRD-VARIANT-001
-        - MTO-PRD-CAT-001
       design_intent: >-
         Release only the approved C0001, C0003, and D0010 product design to
         legal entity MTO1 after prerequisites and product records are validated.
@@ -176,7 +183,8 @@ scope:
         - EV-TGT-CATEGORIES
       validation_readback: >-
         Read back released-product records in MTO1 and reconcile identifiers,
-        product/variant links, dimensions, units, categories, and localization.
+        product/variant links, dimensions, units and localization. Optional
+        category classification is post-release and is not a current prerequisite.
       execution_authorization: false
 
     - scope_id: MTO-PRD-LOCALIZATION-001
@@ -244,7 +252,6 @@ scope:
         - MTO-PRD-UOM-001
         - MTO-PRD-DIM-001
         - MTO-PRD-COLOR-001
-        - MTO-PRD-CAT-001
         - MTO-PRD-MASTER-001
         - MTO-PRD-VARIANT-001
         - MTO-PRD-RELEASE-001

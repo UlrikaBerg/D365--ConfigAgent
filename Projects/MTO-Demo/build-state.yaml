@@ -40,16 +40,16 @@ build_state:
         source IDs and do not duplicate IDs per product.
       specification_reference: Output/Reports/MTO-PRD-COLOR-001-Implementation-Specification.md
     - scope_id: MTO-PRD-CAT-001
-      design_prerequisite_status: RESOLVED_WITH_IMPLEMENTATION_VALIDATION
-      implementation_status: NOT_STARTED
+      design_prerequisite_status: OPTIONAL_POST_RELEASE_NOT_CURRENT_PREREQUISITE
+      implementation_status: DEFERRED
       execution_authorization: false
       implementation_validation: >-
-        Bounded Standard/MTO1 reads found no suitable computer-accessory or
-        audio/speaker categories; Procurement matches are hire, leasing, or
-        repair services and are excluded. Before any separately authorized
-        write, verify the proposed reusable Swedish hierarchy/category design
-        and applicable hierarchy role, then reuse/create shared categories
-        idempotently. No hierarchy/category identifier is inferred.
+        PARKED by current human direction: optional post-release classification.
+        Preserve C0001/C0003 Products/Datortillbehör and D0010
+        Products/Ljud & högtalare. No hierarchy/category/role/root/translation/
+        assignment write preparation or unsuitable substitute. Future root,
+        parent and role gaps do not block current master/release PREP unless
+        deployed create evidence explicitly proves category mandatory.
       specification_reference: Output/Reports/MTO-PRD-CAT-001-Implementation-Specification.md
     - scope_id: MTO-PRD-MASTER-001
       design_prerequisite_status: RESOLVED_WITH_IMPLEMENTATION_VALIDATION
@@ -60,8 +60,11 @@ build_state:
         and D0010 returned no rows in either shared ProductMasters or MTO1
         ReleasedProductMastersV2. Before any separately authorized master
         creation, recheck both identities and validate/reuse the LANG, UOM,
-        DIM, COLOR, and CAT prerequisites. No product, prerequisite, variant,
+        DIM and COLOR prerequisites; CAT is optional post-release and excluded.
+        No product, prerequisite, variant,
         release, or conversion is authorized by this design.
+      current_contract_overlay: Output/Evidence/Work-Cycle-20261108/category-decoupled-product-contract-004.json
+      historical_category_required_recipe_is_current_authority: false
       specification_reference: Output/Reports/MTO-PRD-MASTER-001-Implementation-Specification.md
     - scope_id: MTO-PRD-VARIANT-001
       design_prerequisite_status: RESOLVED_WITH_IMPLEMENTATION_VALIDATION

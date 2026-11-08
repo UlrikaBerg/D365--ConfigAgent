@@ -4,26 +4,27 @@
   "project_id": "MTO-Demo",
   "mission_id": "MTO-TARGET-WAVE-PROOF-001",
   "authority": "Current human Remaining Work Inventory workflow; approved project scope remains separate authority",
-  "revision": 16,
+  "revision": 17,
   "active_product_execution_slice": {"products": ["C0001", "C0003", "D0010"], "approved_variant_count": 9, "other48_name_approved_products": "PARKED_NO_PREPARATION_OR_CREATION", "authority": "Current NEXT MTO WORK CYCLE user instruction; not write approval"},
-  "latest_work_cycle_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/D061-post-disposition-prep-003.json",
+  "latest_work_cycle_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/category-decoupled-product-contract-004.json",
   "policy_disposition_reference": "Projects/MTO-Demo/Output/Approvals/D061-Preparation-Disposition-20261108.json",
   "current_D061_preparation_directions_unresolved": 0,
   "manufacturing_hold_blocks_current_purchased_finished_slice": false,
   "commercial_tax_hold_blocks_technical_party_PREP": false,
   "business_name_approval_reference": "Projects/MTO-Demo/Output/Approvals/MTO-BUSINESS-NAMES-20261107.json",
   "business_name_approval_status": "87 named rows settled; exact bound ORCH041 products51 plus ORCH044 customers20/vendors16; no D365/ADO write authority",
-  "current_remote_work_status": "Four D061 preparation directions approved with explicit holds; Standard/MTO1 caller and host verified; exact Products hierarchy/category/role and MTO-C-001 reads empty; customer/category deployed generation contracts and sv readiness unverified. MTOFIFO complete; MTOSTD/MTO_COLOR remain bounded unverified/not missing; no export executed or business writes/ADO calls",
+  "current_remote_work_status": "Category parked optional post-release; master/release hard edges removed. Fresh Standard/MTO1 ProductsV2/ProductMasters metadata and exact3key reads completed; category not proved mandatory, category-free master candidates prepared only. One bounded customer history path found no successful matching create/readback; generation/sv unverified. MTOSTD/MTO_COLOR remain bounded unverified/not missing; no export executed or business writes/ADO calls",
   "as_of": "2026-11-08",
   "source_implementation_checkpoint": "8c2548f2c9f4268fd4fa815671770957fdf762dc",
   "active_business_package": "MTO-PRD-RELEASE-001",
-  "selected_next_blocker_package": "MTO-PRD-CAT-001",
+  "selected_next_blocker_package": "MTO-PRD-MASTER-001",
+  "selection_readiness": "READ_ONLY_CONTRACT_PREPARATION_NOT_DEPENDENCY_READY_EXECUTION",
   "next_approval_reference": null,
   "last_execution_result": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json",
   "next_business_decision_reference": null,
-  "next_blocker_action": "Do not reopen settled D061 directions. Category foundation is independent: exact Products/two category keys absent, but deployed root/parent omission and role/localization contracts unverified. MTO-C-001 parallel direct-create party/location generation and sv system language remain unverified; JPY/OPEX-INS parent rows are not its prerequisites and tax is a commercial-use hold only. Obtain supported deployed contract/read evidence, not mutation probes or new transport, before freezing any exact wave. D061 transaction hold remains; no export executed and no MTOSTD/MTO_COLOR search loop.",
-  "next_autonomous_package": "MTO-CV-044-PREPARATION",
-  "current_return_boundary": "D_BOUNDED_DEPLOYED_CONTRACT_EVIDENCE_LIMITATION_NO_APPROVAL_READY_WAVE",
+  "next_blocker_action": "Category classification is optional post-release, not a master/variant/release dependency unless explicit deployed contract proves mandatory. Product PREP now has exact public ProductsV2 identity/type/subtype/technology fields and3 category-free candidates; MTO_COLOR final disposition and deployed create/default behavior remain gates, no writes. Customer single history path exhausted: generation/partial-address/sv UNVERIFIED bounded blocker; do not loop or change candidate. Preserve existing refs and D061 holds; no export executed or dimension search loop.",
+  "next_autonomous_package": "MTO-PRD-MASTER-001",
+  "current_return_boundary": "B_CATEGORY_DECOUPLED_PRODUCT_MASTER_CONTRACT_MATERIALLY_ADVANCED",
   "selection_priority": ["Finish exact approved/in-progress wave without retries or approval expansion", "Remove next active business blocker", "Independent read/comparison/preparation while approval pending", "Finish end-to-end capabilities before unrelated foundations", "Infrastructure only for demonstrated blocking capability gap"],
   "write_boundaries": {"source_reference": "NEVER_WRITE", "target": "EXACT_APPROVED_WAVE_ONLY", "ado": "SPECIFIC_ADO_UPDATE_APPROVAL_ONLY", "mutation_probes": "NEVER", "company_copy": "GOLDEN_GATE_AND_APPROVED_VARIATIONS_AND_EXACT_COPY_APPROVAL"},
   "historical_inventory_is_scope": false,
@@ -47,9 +48,12 @@
         "next_autonomous_action": "Return only if a supported read surface is discovered or MTO_COLOR is the final genuine blocker before product creation; do not let it block independently productive work", "required_finanstant_approval": "Only a later exact target wave after technical definition is verified and a true missing configuration established", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact mapping"
     },
     {
-      "package_id": "MTO-PRD-CAT-001", "area": "A", "status": "EXACT_KEYS_ABSENT_DEPLOYED_ROOT_ROLE_CONTRACT_UNVERIFIED", "dependencies": [],
+      "package_id": "MTO-PRD-CAT-001", "area": "A", "status": "PARKED_OPTIONAL_POST_RELEASE_CLASSIFICATION_FOUNDATION", "dependencies": [],
       "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-PRD-CAT-001-Implementation-Specification.md", "Projects/MTO-Demo/Design/Product/product-design.yaml", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/D061-post-disposition-prep-003.json"], "latest_checkpoint": "Fresh Standard/MTO1 exact Products hierarchy/category/role reads returned no rows; required keys/reference fields narrowed. No deployed root/parent omission, role applicability or localization/create contract certified.",
-      "next_autonomous_action": "Resume only on supported deployed hierarchy/root/parent and role/presentation contract evidence; retain Products/Datortillbehör/Ljud & högtalare direction without selecting a role/default. No exact wave ready, no probe or dimension search.", "required_finanstant_approval": "Exact category-foundation wave after contract/provenance and any actually required role/root values reconcile", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact category mapping"
+      "current_disposition_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/category-decoupled-product-contract-004.json",
+      "current_scope_status": "FUTURE_DEFERRED",
+      "future_mapping": {"C0001": "Products / Datortillbehör", "C0003": "Products / Datortillbehör", "D0010": "Products / Ljud & högtalare"},
+      "next_autonomous_action": "Park. No hierarchy/category/role/root/translation/assignment write preparation; no unsuitable Intrastat/Procurment/Sales reuse. Future root/parent/role behavior blocks only future classification, not current products unless deployed create proves it mandatory.", "required_finanstant_approval": "Future explicit reactivation and exact category wave only; none sought now", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact category mapping"
     },
     {
       "package_id": "MTO-INV-POLICY-FOUNDATION", "area": "A", "status": "MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_BOUNDED_DMF_BLOCKER", "dependencies": [],
@@ -67,9 +71,9 @@
       "next_autonomous_action": "Use approved 2993/group-bounded and 1450 bridge/issue directions for exact selector/site/default-dimension applicability and reversal/readback design; no shared All changes. Retain tax candidate-only rules and commercial holds; technical product/party PREP continues. Manufacturing absorption/valuation hold is not a current3product dependency.", "required_finanstant_approval": "No repeat approval of the four preparation directions. Exact D365/ADO waves require separate approval; commercial tax applicability/common membership remains held; manufacturing offset/valuation endorsement applies only to its separate lane.", "affected_ado_deliverables": [5928, 5935, 7029, 7032], "ado_mapping_status": "5928 live read; other IDs historical owner references"
     },
     {
-      "package_id": "MTO-PRD-MASTER-001", "area": "B", "status": "PREPARED_MISSING_ON_LAST_QUERIED_SURFACES", "dependencies": ["MTO-PRD-DIM-001", "MTO-PRD-CAT-001", "MTO-PRD-COLOR-001", "MTO-PRD-UOM-001-PALL-FOUNDATION-002"],
-      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-PRD-MASTER-001-Implementation-Specification.md", "Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/comparison.json"], "latest_checkpoint": "9c897e6a design;6b0071a absence comparison",
-      "next_autonomous_action": "Reuse3 approved names/master keys; prepare exact ProductsV2 payload once foundations verified; no source re-discovery", "required_finanstant_approval": "Exact immutable3master target wave after fresh preflight", "affected_ado_deliverables": [8407], "ado_mapping_status": "Broad SOP link, not a3master completion flag"
+      "package_id": "MTO-PRD-MASTER-001", "area": "B", "status": "CATEGORY_DECOUPLED_PUBLIC_CONTRACT_PREPARED_DIMENSION_GATE_RETAINED", "dependencies": ["MTO-PRD-DIM-001", "MTO-PRD-COLOR-001", "MTO-PRD-UOM-001-PALL-FOUNDATION-002"],
+      "latest_evidence": ["Projects/MTO-Demo/Output/Reports/MTO-PRD-MASTER-001-Implementation-Specification.md", "Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/comparison.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/category-decoupled-product-contract-004.json"], "latest_checkpoint": "Fresh ProductsV2/ProductMasters exact3keys absent; public identity/type/subtype/technology editable-on-create fields narrowed; no category mandatory proof. Three category-free8field local candidates only, MTO_COLOR still unverified and no frozen execution hash.",
+      "next_autonomous_action": "Continue category-free ProductsV2 minimum/create/default and name-language contract preparation using only3approved names and9tuples. No source discovery, category work or dimension search loop; MTO_COLOR final disposition required before exact master wave.", "required_finanstant_approval": "Exact immutable3master wave only after applicable dimension/default/language and fresh preflight gates; category approval not required by current metadata/human disposition", "affected_ado_deliverables": [8407], "ado_mapping_status": "Broad SOP link, not a3master completion flag"
     },
     {
       "package_id": "MTO-PRD-VARIANT-001", "area": "B", "status": "PREPARED_MISSING_ON_LAST_QUERIED_SURFACES", "dependencies": ["MTO-PRD-MASTER-001", "MTO-PRD-DIM-001", "MTO-PRD-COLOR-001"],
@@ -77,10 +81,11 @@
       "next_autonomous_action": "Retain9exact tuples and target numbering rules; wait for reconciled masters and dimension prerequisites", "required_finanstant_approval": "Exact9variant target wave", "affected_ado_deliverables": [8411], "ado_mapping_status": "Historical candidate reference"
     },
     {
-      "package_id": "MTO-PRD-RELEASE-001", "area": "B", "status": "ACTIVE_BLOCKED_PREREQUISITES", "dependencies": ["MTO-PRD-MASTER-001", "MTO-PRD-VARIANT-001", "MTO-PRD-CAT-001", "MTO-INV-POLICY-FOUNDATION", "MTO-RELEASE-R2R-TAX", "MTO-PRD-UOM-001-PALL-FOUNDATION-002"],
+      "package_id": "MTO-PRD-RELEASE-001", "area": "B", "status": "ACTIVE_BLOCKED_PREREQUISITES", "dependencies": ["MTO-PRD-MASTER-001", "MTO-PRD-VARIANT-001", "MTO-INV-POLICY-FOUNDATION", "MTO-RELEASE-R2R-TAX", "MTO-PRD-UOM-001-PALL-FOUNDATION-002"],
         "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/package-state.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-linked-state-reconciliation-002.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOSTD-read-surface-001.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOSTD-bounded-dmf-check-002.json"], "latest_checkpoint": "MTOFIFO complete by accepted policy/reconciliation. MTOSTD remains unverified/not missing after bounded DMF check. Next dependency is R2R/Finance-Tax saved-evidence and owner decisions; MTO_COLOR stays bounded.",
-        "current_preparation_checkpoint": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/D061-post-disposition-prep-003.json",
-        "next_autonomous_action": "No repeat MTOSTD/MTO_COLOR search. Continue transaction-independent category/master/variant/release contracts for only3products/9variants; no release until final dimension/storage disposition, prerequisites, posting applicability and allowable tax-field treatment reconcile. Manufacturing hard hold does not block these purchased-finished products.", "required_finanstant_approval": "Separate exact prerequisite/release wave after readiness; four D061 preparation directions already settled, not transaction/tax-use approval", "affected_ado_deliverables": [8407, 5928], "ado_mapping_status": "No ADO calls in this checkpoint",
+        "current_preparation_checkpoint": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/category-decoupled-product-contract-004.json",
+        "category_current_hard_prerequisite": false,
+        "next_autonomous_action": "No category preparation or MTOSTD/MTO_COLOR search loop. Continue transaction-independent master/variant/release contracts for only3products/9variants; release still requires actual dimension/storage disposition, master/variant readiness, posting applicability and allowable tax-field treatment. Manufacturing hold does not block this slice.", "required_finanstant_approval": "Separate exact prerequisite/release wave after readiness; category optional post-release and D061 preparation direction already settled", "affected_ado_deliverables": [8407, 5928], "ado_mapping_status": "No ADO calls in this checkpoint",
       "transaction_readiness_dependencies": ["MTO-PRD-D0010-UOM-CONV-001"], "conversion_dependency_note": "D0010 functional conversion scope depends on localization after release; do not silently create a cyclic hard-release dependency or claim transaction readiness before conversion"
     },
     {
@@ -94,14 +99,14 @@
       "next_autonomous_action": "Park until D0010/applicable master exists and dependency order is ready; no current conversion payload preparation and no global substitute", "required_finanstant_approval": "Exact product-specific conversion payload after dependencies, factor25 design unchanged", "affected_ado_deliverables": [8232], "ado_mapping_status": "Historical reference to verify before update"
     },
     {
-      "package_id": "MTO-CV-044-PREPARATION", "area": "B", "status": "POPULATED_C001_CANDIDATE; TARGET_PREFLIGHT_COMPLETE; CREATE_CONTRACT_BLOCKED", "dependencies": [],
+      "package_id": "MTO-CV-044-PREPARATION", "area": "B", "status": "C001_UNCHANGED_GENERATION_SV_UNVERIFIED_BOUNDED_HISTORY_BLOCKER", "dependencies": [],
         "candidate_id": "MTO-CV-CUSTOMER-MTO-C-001-PREP-001", "candidate_canonical_digest": "8dc3d5ae221123c129e29bc673c930ba1f75d56f9a9ef33b5bb1d13dcdf421bc", "candidate_status": "COMPLETE_POPULATED_LOCAL_CANDIDATE_NOT_READY_FOR_APPROVAL",
         "latest_evidence": ["Projects/MTO-Demo/Profiles/MTO-CV-044-factory-profile.json", "Projects/MTO-Demo/Output/Reports/Target-Certification-060/README.md", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/customer-MTO-C-001-candidate.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/read-preflight-001.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-contract-decision-table.json"], "latest_checkpoint": "Fresh MTO1 C-001 key absent; all row-specific refs exist; MTO-CV-SHARED-044 JPY/OPEX-INS rows not row prerequisites, original manifest unchanged; create/party-location and sv readiness unresolved",
-        "current_contract_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/D061-post-disposition-prep-003.json",
-        "current_checkpoint": "Fresh exact key absent; live PartyNumber IsEditableOnCreate and target-owned party/address ID constraints narrowed; documented organization required fields present. sv registry and omitted/generated identities remain unverified; no payload change.",
+        "current_contract_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/category-decoupled-product-contract-004.json",
+        "current_checkpoint": "One bounded Standard/MTO1 saved execution/import/package history path found no qualifying payload/generated party/address readback. Generation/partial address/sv UNVERIFIED bounded blocker; locked candidate and verified8refs retained; no new key/reference refresh or execution hash because sufficient evidence not found.",
         "whole_JPY_OPEX_INS_parent_is_required": false,
         "tax_hold_blocks_technical_PREP": false,
-        "next_autonomous_action": "Resume from supported deployed CustomersV3 company/create and omitted party/location generation contract plus sv readiness evidence; refresh exact row references/key before freezing. Do not create HCM language rows, change payload to guessed IDs, or require JPY/OPEX-INS parent completion. Commercial tax hold is not a technical preparation stop.", "required_finanstant_approval": "Separate exact first party wave after deployed contract/language/preflight passes; no name or D061 direction reapproval absent changed-row conflict", "affected_ado_deliverables": [6129, 6795, 6130, 6611], "ado_mapping_status": "Historical references; no ADO calls this cycle"
+        "next_autonomous_action": "Do not repeat bounded customer-history search, change identity, guess party/location IDs or create language records. Resume only when supported matching target execution/readback evidence arrives; then refresh exact key/8refs and freeze one-customer wave. Continue independent product/party technical PREP; commercial tax is a usage hold only.", "required_finanstant_approval": "Separate exact first party wave only after evidence/preflight gates; no approval-ready wave now", "affected_ado_deliverables": [6129, 6795, 6130, 6611], "ado_mapping_status": "Historical references; no ADO calls this cycle"
     },
     {
       "package_id": "MTO-FINANCE-MASTER-REMAINING", "area": "A", "status": "PARALLEL_INVENTORY_PARTIAL_HISTORICAL_EVIDENCE", "dependencies": [],

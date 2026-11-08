@@ -41,6 +41,6 @@ test('historical stage2 rejection is preserved; revised policy accepts exact lin
   assert.equal(p.component_states.MTOSTD, 'UNVERIFIED_BOUNDED_READ_INTERFACE_NOT_MISSING');
   assert.equal(p.execution_approval_consumed, true);
   assert.equal(inventory.next_approval_reference, null);
-  assert.equal(inventory.selected_next_blocker_package, 'MTO-PRD-CAT-001');
-  assert.equal(inventory.next_autonomous_package, 'MTO-CV-044-PREPARATION');
+  assert.equal(inventory.selected_next_blocker_package, 'MTO-PRD-MASTER-001');
+  assert.equal(inventory.next_autonomous_package, 'MTO-PRD-MASTER-001');
 });

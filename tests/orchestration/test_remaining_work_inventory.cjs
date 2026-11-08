@@ -49,8 +49,8 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
   const selected = packages.get(inventory.selected_next_blocker_package);
   const pall = packages.get('MTO-PRD-UOM-001-PALL-FOUNDATION-002');
   if (inventory.active_product_execution_slice && inventory.as_of >= '2026-11-08') {
-    assert.equal(selected.package_id, 'MTO-PRD-CAT-001');
-    assert.equal(selected.status, 'EXACT_KEYS_ABSENT_DEPLOYED_ROOT_ROLE_CONTRACT_UNVERIFIED');
+    assert.equal(selected.package_id, 'MTO-PRD-MASTER-001');
+    assert.equal(selected.status, 'CATEGORY_DECOUPLED_PUBLIC_CONTRACT_PREPARED_DIMENSION_GATE_RETAINED');
     assert.equal(inventory.next_approval_reference, null);
     assert.equal(packages.get('MTO-PRD-DIM-001').status, 'UNVERIFIED_BOUNDED_TECHNICAL_BLOCKER');
     assert.match(packages.get('MTO-PRD-DIM-001').next_autonomous_action, /do not let it block independently productive work/);
@@ -58,12 +58,18 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
     assert.equal(selected.package_id, pall.package_id);
     assert.ok(['AWAITING_D365_EXECUTION_APPROVAL', 'BLOCKED_CREATE_REJECTED_PUBLIC_PROPERTY_MISMATCH'].includes(selected.status));
   }
-  assert.ok(selected.dependencies.every(id => packages.get(id).status === 'COMPLETE'));
+  if (inventory.selection_readiness === 'READ_ONLY_CONTRACT_PREPARATION_NOT_DEPENDENCY_READY_EXECUTION') {
+    assert.equal(inventory.next_approval_reference, null);
+    assert.equal(inventory.new_D365_or_ADO_write_authority, false);
+    assert.ok(selected.dependencies.some(id => packages.get(id).status !== 'COMPLETE'));
+  } else {
+    assert.ok(selected.dependencies.every(id => packages.get(id).status === 'COMPLETE'));
+  }
   const autonomous = packages.get(inventory.next_autonomous_package);
   if (inventory.active_product_execution_slice) {
     if (inventory.as_of >= '2026-11-08') {
-      assert.equal(autonomous.package_id, 'MTO-CV-044-PREPARATION');
-      assert.equal(autonomous.status, 'POPULATED_C001_CANDIDATE; TARGET_PREFLIGHT_COMPLETE; CREATE_CONTRACT_BLOCKED');
+      assert.equal(autonomous.package_id, 'MTO-PRD-MASTER-001');
+      assert.equal(autonomous.status, 'CATEGORY_DECOUPLED_PUBLIC_CONTRACT_PREPARED_DIMENSION_GATE_RETAINED');
       assert.match(inventory.current_remote_work_status, /MTOSTD\/MTO_COLOR remain bounded unverified\/not missing/);
       assert.match(inventory.next_blocker_action, /no export executed/);
     } else {
