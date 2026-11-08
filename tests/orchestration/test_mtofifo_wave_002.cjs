@@ -59,12 +59,12 @@ test('fresh preflight binds both exact MTO1 keys and D061 transaction hold remai
   assert.equal(wave.execution_rules.delete_or_compensation, false);
 });
 
-test('partial execution is recorded, approval is consumed, and dependency does not advance', () => {
+test('historical wave result is retained; revised policy accepts linked state and advances to MTOSTD read', () => {
   const inventory = read('Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json');
   const p = inventory.packages.find(x => x.package_id === 'MTO-INV-POLICY-FOUNDATION');
   const result = read('Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json');
   assert.equal(inventory.selected_next_blocker_package, p.package_id);
-  assert.equal(p.status, 'PARTIAL_TARGET_CONFIGURATION_CONFLICT_STAGE2_CREATE_REJECTED');
+  assert.equal(p.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_READ_SURFACE');
   assert.equal(p.canonical_payload_sha256, request.canonical_sha256);
   assert.equal(inventory.next_approval_reference, null);
   assert.equal(inventory.new_D365_or_ADO_write_authority, false);
@@ -75,4 +75,9 @@ test('partial execution is recorded, approval is consumed, and dependency does n
   assert.equal(result.stage2_inventory_policy.readback_after_rejection.IsNegativeFinancialInventoryAllowed, 'Yes');
   assert.equal(result.stage2_inventory_policy.reconciliation.mismatch_fields[0].approved, 'No');
   assert.equal(result.stop_disposition.includes('No retry'), true);
+  const accepted = read('Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-linked-state-reconciliation-002.json');
+  assert.equal(accepted.InventoryPolicies.IsNegativeFinancialInventoryAllowed, 'Yes');
+  assert.equal(accepted.status, 'MTOFIFO_CONFIGURATION_COMPLETE_AND_RECONCILED_BY_ACCEPTED_DEPLOYED_LINKED_STATE');
+  assert.equal(p.component_states.MTOFIFO, 'COMPLETE_RECONCILED_BY_ACCEPTED_DEPLOYED_LINKED_STATE');
+  assert.equal(p.component_states.MTOSTD, 'UNVERIFIED_BOUNDED_READ_INTERFACE_NOT_MISSING');
 });

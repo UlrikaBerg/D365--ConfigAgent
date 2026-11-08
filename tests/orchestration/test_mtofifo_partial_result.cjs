@@ -19,7 +19,7 @@ test('MTOFIFO stage 1 is exact and stage 2 duplicate rejection is preserved', ()
   assert.match(result.stage2_inventory_policy.response.Errors[0].ErrorMessage, /record already exists/);
 });
 
-test('policy mismatch causes stop; no retry, compensation, transaction or further authority', () => {
+test('historical stage2 rejection is preserved; revised policy accepts exact linked state', () => {
   const mismatch = result.stage2_inventory_policy.reconciliation.mismatch_fields;
   assert.deepEqual(mismatch, [{field: 'IsNegativeFinancialInventoryAllowed', approved: 'No', observed: 'Yes'}]);
   assert.equal(result.counts.retries, 0);
@@ -29,9 +29,16 @@ test('policy mismatch causes stop; no retry, compensation, transaction or furthe
   assert.equal(result.stop_disposition.includes('No retry'), true);
   assert.equal(result.d061_r2r_hold.account_2450_approved, false);
   assert.equal(result.d061_r2r_hold.transactional_use_authorized, false);
+  const accepted = read('Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-linked-state-reconciliation-002.json');
+  assert.equal(accepted.status, 'MTOFIFO_CONFIGURATION_COMPLETE_AND_RECONCILED_BY_ACCEPTED_DEPLOYED_LINKED_STATE');
+  assert.equal(accepted.CostFlowAssumptionPolicies.RecId, accepted.InventoryPolicies.RecId);
+  assert.equal(accepted.InventoryPolicies.IsNegativeFinancialInventoryAllowed, 'Yes');
+  assert.equal(accepted.D061_R2R_BRIDGES.status, 'UNRESOLVED_HARD_TRANSACTION_HOLD');
   const inventory = read('Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json');
   const p = inventory.packages.find(x => x.package_id === 'MTO-INV-POLICY-FOUNDATION');
-  assert.equal(p.status, 'PARTIAL_TARGET_CONFIGURATION_CONFLICT_STAGE2_CREATE_REJECTED');
+  assert.equal(p.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_READ_SURFACE');
+  assert.equal(p.component_states.MTOFIFO, 'COMPLETE_RECONCILED_BY_ACCEPTED_DEPLOYED_LINKED_STATE');
+  assert.equal(p.component_states.MTOSTD, 'UNVERIFIED_BOUNDED_READ_INTERFACE_NOT_MISSING');
   assert.equal(p.execution_approval_consumed, true);
   assert.equal(inventory.next_approval_reference, null);
 });

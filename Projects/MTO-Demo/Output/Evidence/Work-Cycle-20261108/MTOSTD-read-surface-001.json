@@ -1,0 +1,20 @@
+{
+  "checkpoint_id": "MTO-WORK-CYCLE-20261108-MTOSTD-READ-SURFACE-001",
+  "project_id": "MTO-Demo",
+  "target": {"declared_host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1", "session_id": "44a58efd-2939-4149-99f5-9e5080a98a63"},
+  "status": "UNVERIFIED_BOUNDED_READ_INTERFACE",
+  "approved_design_reference": "Projects/MTO-Demo/Output/Evidence/MTO-ORCH050-MTOSTD-storage-dimension-group.json",
+  "approved_intent": {"GroupName": "MTOSTD", "WMS": false, "Site": "active/physical/financial Yes", "Warehouse": "active/physical/financial Yes", "Location": false, "InventoryStatus": false, "LicensePlate": false},
+  "discovery_attempts": [
+    {"search": "Storage dimension groups", "resulting_sets": ["PhysicalDimensionGroups", "TrackingDimensionGroups", "StaffPermissionGroups", "BudgetDimensions", "CustomerRebateAndDeductionsGroups", "B2BContactPermissionGroup", "DepreciationGroups", "CodaTransactionGroups", "DataManagementDefinitionGroups", "RetailPosPermissionGroups", "LedgerMatrixDimensionReports"], "MTOSTD_definition_entity_returned": false},
+    {"search": "EcoResStorageDimensionGroupEntity", "resulting_sets": [], "MTOSTD_definition_entity_returned": false},
+    {"search": "Storage dimension groups entity", "resulting_sets": ["PhysicalDimensionGroupDetails", "StaffPermissionGroups"], "MTOSTD_definition_entity_returned": false}
+  ],
+  "other_read_surface": {"menu_discovery": {"search": "Storage dimension groups", "returned_display_item": "EcoResStorageDimensionGroup"}, "open_attempts": [{"name": "EcoResStorageDimensionGroup", "type": "Display", "result": "No menu item found matching name or label; no form opened"}, {"name": "Storage dimension groups", "type": "Display", "result": "No menu item found matching name or label; no form opened"}], "configuration_values_read": false, "write_or_submit": false},
+  "historical_target_contract": {"source": "Projects/MTO-Demo/Output/Reports/Target-Certification-060/target-mapping-assessment.json", "AOT": "EcoResStorageDimensionGroupEntity", "staging": "EcoResStorageDimensionGroupStaging", "key": "GroupName", "fields_exposed_by_ORCH060": 20, "field_map_certified_as_DMFTargetFieldAvailabilityOnly": true, "current_OData_entity_set": "NOT_RESOLVED"},
+  "classification": "UNVERIFIED_NOT_MISSING",
+  "no_exact_target_query_run": true,
+  "no_payload_or_hash": true,
+  "next_step": "Select the exact supported read-only entity interface or approved form open route for EcoResStorageDimensionGroupEntity; inspect current MTO1 key and all 20 fields, then compare MTOSTD. Do not infer missing from discovery search results.",
+  "mutations_or_actions": 0
+}

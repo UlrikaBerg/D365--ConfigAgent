@@ -1,0 +1,45 @@
+{
+  "decision_id": "MTOFIFO-POLICY-VALUES-20261108-REV1",
+  "supersedes": "Projects/MTO-Demo/Output/Approvals/Inventory/MTOFIFO-policy-decision-20261108.json",
+  "project_id": "MTO-Demo",
+  "decision_type": "POLICY_VALUE_REVISION_AND_DEPLOYED_LINK_ACCEPTANCE",
+  "human_provenance": "Current Finanstant instruction: POLICY DECISION — ACCEPT DEPLOYED MTOFIFO LINKED STATE",
+  "status": "APPROVED_POLICY_VALUES; DEPLOYED_LINKED_STATE_ACCEPTED_BY_RECONCILIATION; EXECUTION_NOT_AUTHORIZED",
+  "approved_values": {
+    "CostFlowAssumptionPolicies": {
+      "PolicyId": "MTOFIFO",
+      "PolicyName": "MTO demo stocked FIFO",
+      "IsStockedProduct": "Yes",
+      "InventoryModel": "FIFO",
+      "IsPhysicalInventoryPosted": "Yes",
+      "IsFinancialInventoryPosted": "Yes",
+      "IsFixedReceiptPriceUsed": "No",
+      "IsUnitCostIncludingPhysicallyUpdatedInventory": "No",
+      "WillProductReceiptProcessingAccrueLiability": "Yes",
+      "WillSalesDeliveryProcessPostDeferredRevenue": "No"
+    },
+    "InventoryPolicies": {
+      "PolicyId": "MTOFIFO",
+      "IsNegativePhysicalInventoryAllowed": "No",
+      "IsNegativeFinancialInventoryAllowed": "Yes",
+      "DefaultSalesReservationMode": "SalesDefault",
+      "IsPickingRequired": "No",
+      "IsReceivingRequired": "No",
+      "IsRegistrationRequired": "No",
+      "IsDeductionRequired": "No"
+    }
+  },
+  "superseded_field": {"entity": "InventoryPolicies", "field": "IsNegativeFinancialInventoryAllowed", "prior_approved_value": "No", "revised_approved_value": "Yes", "rationale": "Accept the deployed linked InventoryPolicies state, which shares the same underlying item-model-group row/RecId; financial negative inventory is acceptable for this purchased-stock non-WMS showroom design."},
+  "deployed_linked_state_acceptance": {"same_RecId": 5637146076, "CostFlowAssumptionPolicies": "All ten approved fields match current Standard/MTO1 readback.", "InventoryPolicies": "All eight revised approved fields match current Standard/MTO1 readback.", "second_wave002_CREATE": "Rejected as existing row; no retry is permitted or required. This is historical execution evidence, not an accepted successful second request."},
+  "d061_r2r_transaction_hold": {
+    "decision_id": "D061-R2R-BRIDGES",
+    "status": "UNRESOLVED_HARD_TRANSACTION_HOLD",
+    "receipt_accrual_yes_is_policy_intent_only": true,
+    "account_2450_approved": false,
+    "purchase_receipt_voucher_approved": false,
+    "transactional_use_authorized": false,
+    "required_before_transactional_use": ["Approve 2993 or another exact existing BAS account for goods purchase-accrual liability", "Confirm temporary receipt/uninvoiced expenditure/accrual/invoice reversal relationships", "Verify selector precedence and applicability", "Define required voucher readback/reconciliation"]
+  },
+  "not_authorized": {"any_new_d365_write": true, "product_receipts": true, "purchase_orders": true, "sales_orders": true, "invoices": true, "inventory_transactions": true, "ado_writes": true},
+  "reapproval_of_policy_values_required": false
+}

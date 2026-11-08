@@ -25,7 +25,7 @@ item_model_group:
   post_physical_inventory: true
   post_financial_inventory: true
   physical_negative_inventory: false
-  financial_negative_inventory: false
+  financial_negative_inventory: true
   fixed_receipt_price: false
   copy_source_cost_method_distinctions: false
 item_group_roles:

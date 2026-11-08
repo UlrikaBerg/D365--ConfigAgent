@@ -50,7 +50,7 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
   const pall = packages.get('MTO-PRD-UOM-001-PALL-FOUNDATION-002');
   if (inventory.active_product_execution_slice && inventory.as_of >= '2026-11-08') {
     assert.equal(selected.package_id, 'MTO-INV-POLICY-FOUNDATION');
-    assert.equal(selected.status, 'PARTIAL_TARGET_CONFIGURATION_CONFLICT_STAGE2_CREATE_REJECTED');
+    assert.equal(selected.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_READ_SURFACE');
     assert.equal(inventory.next_approval_reference, null);
     assert.equal(packages.get('MTO-PRD-DIM-001').status, 'UNVERIFIED_BOUNDED_TECHNICAL_BLOCKER');
     assert.match(packages.get('MTO-PRD-DIM-001').next_autonomous_action, /do not let it block independently productive work/);
@@ -63,7 +63,7 @@ test('dependency-ready selection preserves pending approvals and chooses safe pa
   if (inventory.active_product_execution_slice) {
     if (inventory.as_of >= '2026-11-08') {
       assert.equal(autonomous.package_id, 'MTO-INV-POLICY-FOUNDATION');
-      assert.equal(autonomous.status, 'PARTIAL_TARGET_CONFIGURATION_CONFLICT_STAGE2_CREATE_REJECTED');
+      assert.equal(autonomous.status, 'MTOFIFO_COMPLETE_MTOSTD_UNVERIFIED_READ_SURFACE');
     } else {
       assert.equal(autonomous.package_id, 'MTO-CV-044-PREPARATION');
       assert.equal(autonomous.status, 'PARALLEL_PREPARATION_MAPPING_BLOCKED');
