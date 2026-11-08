@@ -19,7 +19,7 @@ function canonical(v) {
 }
 const digest = v => crypto.createHash('sha256').update(JSON.stringify(canonical(v)), 'utf8').digest('hex');
 
-test('frozen two-record payload and preflight digests match exact pending approval', () => {
+test('frozen two-record payload and preflight digests match the consumed approval request', () => {
   assert.equal(digest(wave), request.canonical_sha256);
   assert.equal(digest(preflight), request.preflight_canonical_sha256);
   assert.equal(wave.wave_id, request.wave_id);
@@ -59,12 +59,20 @@ test('fresh preflight binds both exact MTO1 keys and D061 transaction hold remai
   assert.equal(wave.execution_rules.delete_or_compensation, false);
 });
 
-test('remaining-work inventory awaits exact execution approval and keeps MTOFIFO first', () => {
+test('partial execution is recorded, approval is consumed, and dependency does not advance', () => {
   const inventory = read('Projects/MTO-Demo/Output/Evidence/Remaining-Work/current-inventory.json');
   const p = inventory.packages.find(x => x.package_id === 'MTO-INV-POLICY-FOUNDATION');
+  const result = read('Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json');
   assert.equal(inventory.selected_next_blocker_package, p.package_id);
-  assert.equal(p.status, 'AWAITING_EXACT_MTOFIFO_WAVE_002_EXECUTION_APPROVAL');
+  assert.equal(p.status, 'PARTIAL_TARGET_CONFIGURATION_CONFLICT_STAGE2_CREATE_REJECTED');
   assert.equal(p.canonical_payload_sha256, request.canonical_sha256);
-  assert.equal(inventory.next_approval_reference, 'Projects/MTO-Demo/Output/Approvals/Inventory/MTOFIFO-wave-002-execution-request.json');
+  assert.equal(inventory.next_approval_reference, null);
   assert.equal(inventory.new_D365_or_ADO_write_authority, false);
+  assert.equal(result.overall_status, 'PARTIAL_CREATE_AND_READBACK_CONFLICT; STOPPED_AFTER_STAGE2_REJECTION');
+  assert.equal(result.counts.create_successes, 1);
+  assert.equal(result.counts.create_failures, 1);
+  assert.equal(result.stage2_inventory_policy.reconciliation.status, 'CONFLICT');
+  assert.equal(result.stage2_inventory_policy.readback_after_rejection.IsNegativeFinancialInventoryAllowed, 'Yes');
+  assert.equal(result.stage2_inventory_policy.reconciliation.mismatch_fields[0].approved, 'No');
+  assert.equal(result.stop_disposition.includes('No retry'), true);
 });

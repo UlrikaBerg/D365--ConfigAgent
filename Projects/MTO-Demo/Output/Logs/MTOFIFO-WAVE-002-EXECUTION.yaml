@@ -1,0 +1,70 @@
+schema_version: 1
+project_id: MTO-Demo
+wave_id: MTO-INV-POLICY-FOUNDATION-MTOFIFO-002
+execution_result: PARTIAL_CREATE_AND_READBACK_CONFLICT
+canonical_payload_sha256: 22b9a138ff6717026763f305c3141247b9d9f7f7da929d6836ed41aa3d424a92
+execution_approval:
+  request_id: MTOFIFO-WAVE-002-EXECUTION-APPROVAL
+  response: YES
+  scope: exact two-record setup wave on Standard/MTO1 only
+  consumed: true
+target:
+  host: fment-standard.operations.eu.dynamics.com
+  company: MTO1
+  session_id: 44a58efd-2939-4149-99f5-9e5080a98a63
+stage1:
+  entity_set: CostFlowAssumptionPolicies
+  operation: CREATE
+  total_requests: 1
+  success_count: 1
+  failure_count: 0
+  key: {dataAreaId: mto1, PolicyId: MTOFIFO}
+  rec_id: 5637146076
+  readback_reconciliation: EXACT_MATCH_ALL_TEN_APPROVED_FIELDS
+stage2:
+  entity_set: InventoryPolicies
+  operation: CREATE
+  total_requests: 1
+  success_count: 0
+  failure_count: 1
+  rejected_reason: >-
+    Write failed for table row of type 'InventInventoryPolicyEntity'. Infolog:
+    Cannot create a record in Item model groups (InventModelGroup).
+    Item model group: MTOFIFO. The record already exists.
+  exact_key_readback:
+    row_count: 1
+    key: {dataAreaId: mto1, PolicyId: MTOFIFO}
+    rec_id: 5637146076
+    IsNegativePhysicalInventoryAllowed: No
+    IsNegativeFinancialInventoryAllowed: Yes
+    DefaultSalesReservationMode: SalesDefault
+    IsPickingRequired: No
+    IsReceivingRequired: No
+    IsRegistrationRequired: No
+    IsDeductionRequired: No
+  reconciliation: CONFLICT_IsNegativeFinancialInventoryAllowed_approved_No_observed_Yes
+  relationship_observation: >-
+    InventoryPolicies and CostFlowAssumptionPolicies return the same RecId and
+    the second create reports the shared InventModelGroup key already exists.
+    This indicates the linked entity views share the created underlying row in
+    this target; preserve as observed behavior, do not repeat create.
+controls:
+  create_requests: 2
+  successes: 1
+  failures: 1
+  retries: 0
+  deletes: 0
+  compensations: 0
+  transaction_or_voucher_operations: 0
+  ado_operations: 0
+  source_operations: 0
+  further_mutation_authorized: false
+  next_step: STOP_AND_REVIEW_NEW_CORRECTIVE_WAVE; do_not_retry
+transaction_hold:
+  decision_id: D061-R2R-BRIDGES
+  status: UNRESOLVED
+  purchase_accrual_yes_is_policy_only: true
+  account_2450_approved: false
+  product_receipt_voucher_approved: false
+  transactional_use_authorized: false
+evidence_json: Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json

@@ -4,20 +4,20 @@
   "project_id": "MTO-Demo",
   "mission_id": "MTO-TARGET-WAVE-PROOF-001",
   "authority": "Current human Remaining Work Inventory workflow; approved project scope remains separate authority",
-  "revision": 10,
+  "revision": 11,
   "active_product_execution_slice": {"products": ["C0001", "C0003", "D0010"], "approved_variant_count": 9, "other48_name_approved_products": "PARKED_NO_PREPARATION_OR_CREATION", "authority": "Current NEXT MTO WORK CYCLE user instruction; not write approval"},
-  "latest_work_cycle_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002.json",
+  "latest_work_cycle_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json",
   "business_name_approval_reference": "Projects/MTO-Demo/Output/Approvals/MTO-BUSINESS-NAMES-20261107.json",
   "business_name_approval_status": "87 named rows settled; exact bound ORCH041 products51 plus ORCH044 customers20/vendors16; no D365/ADO write authority",
-  "current_remote_work_status": "READ_ONLY_STANDARD_MTO1_PREFLIGHT_COMPLETED_2026-11-08; no mutation or ADO calls in this read checkpoint; earlier boundary incidents remain preserved in historical evidence",
+  "current_remote_work_status": "MTOFIFO_WAVE002_PARTIAL: stage1 create succeeded/exact; stage2 create rejected duplicate; readback conflict found; stopped with no retry/update/delete/compensation; ADO unchanged",
   "as_of": "2026-11-08",
   "source_implementation_checkpoint": "8c2548f2c9f4268fd4fa815671770957fdf762dc",
   "active_business_package": "MTO-PRD-RELEASE-001",
   "selected_next_blocker_package": "MTO-INV-POLICY-FOUNDATION",
-  "next_approval_reference": "Projects/MTO-Demo/Output/Approvals/Inventory/MTOFIFO-wave-002-execution-request.json",
-  "last_execution_result": "Projects/MTO-Demo/Output/Evidence/Pall-Proven-Contract-20261107/execution-result-001.json",
+  "next_approval_reference": null,
+  "last_execution_result": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json",
   "next_business_decision_reference": "Projects/MTO-Demo/Output/Reports/MTOFIFO-Contract-Decisions-20261108.md",
-  "next_blocker_action": "Seven MTOFIFO values settled by current Finanstant decision and frozen into exact two-record wave002/hash22b9a138ff6717026763f305c3141247b9d9f7f7da929d6836ed41aa3d424a92. Await one exact setup-wave execution approval; refresh both keys immediately before any execution. D061-R2R remains a hard transaction hold. Do not advance to MTOSTD until MTOFIFO is read back/reconciled. MTO_COLOR remains bounded/unverified.",
+  "next_blocker_action": "Stop after MTOFIFO wave002 stage2 create rejection. Preserve exact stage1 success and InventoryPolicies readback conflict (financial-negative Yes vs approved No); no retry/update/delete/compensation. Any correction needs a new exact wave and approval after contract review. Do not advance to MTOSTD. D061-R2R transaction hold remains.",
   "next_autonomous_package": "MTO-INV-POLICY-FOUNDATION",
   "selection_priority": ["Finish exact approved/in-progress wave without retries or approval expansion", "Remove next active business blocker", "Independent read/comparison/preparation while approval pending", "Finish end-to-end capabilities before unrelated foundations", "Infrastructure only for demonstrated blocking capability gap"],
   "write_boundaries": {"source_reference": "NEVER_WRITE", "target": "EXACT_APPROVED_WAVE_ONLY", "ado": "SPECIFIC_ADO_UPDATE_APPROVAL_ONLY", "mutation_probes": "NEVER", "company_copy": "GOLDEN_GATE_AND_APPROVED_VARIATIONS_AND_EXACT_COPY_APPROVAL"},
@@ -47,10 +47,10 @@
       "next_autonomous_action": "Reuse chosen hierarchy/category design; validate exact existing keys and recorded approval provenance before preparing missing-only wave", "required_finanstant_approval": "Exact target creation wave once identity/contract readiness resolved", "affected_ado_deliverables": [], "ado_mapping_status": "Unresolved exact category mapping"
     },
     {
-      "package_id": "MTO-INV-POLICY-FOUNDATION", "area": "A", "status": "AWAITING_EXACT_MTOFIFO_WAVE_002_EXECUTION_APPROVAL", "dependencies": [],
-        "wave_id": "MTO-INV-POLICY-FOUNDATION-MTOFIFO-002", "canonical_payload_sha256": "22b9a138ff6717026763f305c3141247b9d9f7f7da929d6836ed41aa3d424a92",
-        "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/read-preflight-001.json", "Projects/MTO-Demo/Output/Approvals/Inventory/MTOFIFO-policy-decision-20261108.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-preflight.json"], "latest_checkpoint": "Exact two-record wave002 prepared with seven Finanstant-settled values; fresh both-absent preflight; no mutation",
-        "next_autonomous_action": "Wait for exact wave002 execution decision; if approved, reverify caller/host/MTO1, hashes and both keys within15m, then cost-flow create/readback followed by linked inventory-policy create/readback; transaction use remains blocked by D061-R2R", "required_finanstant_approval": "Approve only exact MTOFIFO-wave-002 hash on Standard/MTO1 for the two listed setup records; not vouchers/receipts/transactions", "affected_ado_deliverables": [5926, 5929, 5931], "ado_mapping_status": "Candidate package-level references, not completion claims"
+      "package_id": "MTO-INV-POLICY-FOUNDATION", "area": "A", "status": "PARTIAL_TARGET_CONFIGURATION_CONFLICT_STAGE2_CREATE_REJECTED", "dependencies": [],
+        "wave_id": "MTO-INV-POLICY-FOUNDATION-MTOFIFO-002", "canonical_payload_sha256": "22b9a138ff6717026763f305c3141247b9d9f7f7da929d6836ed41aa3d424a92", "execution_approval_consumed": true,
+        "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-intent-001.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-stage1-result.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json"], "latest_checkpoint": "Stage1 CostFlowAssumptionPolicies create exact; stage2 InventoryPolicies create rejected duplicate; readback has IsNegativeFinancialInventoryAllowed=Yes conflicting with approved No",
+        "next_autonomous_action": "Stop target writes. Do not retry wave002. Preserve partial result and conflict; any corrective action requires reviewed exact update/create contract and a new approved wave. Do not advance to MTOSTD until MTOFIFO is reconciled", "required_finanstant_approval": "Wave002 approval consumed. Any corrective write requires a new exact wave approval. D061-R2R still blocks transactional use", "affected_ado_deliverables": [5926, 5929, 5931], "ado_mapping_status": "Candidate package-level references, not completion claims"
     },
     {
       "package_id": "MTO-RELEASE-R2R-TAX", "area": "A", "status": "AWAITING_ACCOUNTING_TAX_OWNER_DECISIONS", "dependencies": [],
@@ -69,8 +69,8 @@
     },
     {
       "package_id": "MTO-PRD-RELEASE-001", "area": "B", "status": "ACTIVE_BLOCKED_PREREQUISITES", "dependencies": ["MTO-PRD-MASTER-001", "MTO-PRD-VARIANT-001", "MTO-PRD-CAT-001", "MTO-INV-POLICY-FOUNDATION", "MTO-RELEASE-R2R-TAX", "MTO-PRD-UOM-001-PALL-FOUNDATION-002"],
-        "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/package-state.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/prep-checkpoint-002.json"], "latest_checkpoint": "Active three-product-only scope; MTOFIFO contract/read plan prepared, current state unverified; no release-ready wave",
-        "next_autonomous_action": "Read both MTOFIFO records, then MTOSTD, R2R posting and Finance/Tax dependencies; keep MTO_COLOR bounded and revisit only on trigger; no release before all applicable prerequisites reconcile", "required_finanstant_approval": "Release exact3products/9variants only once prerequisites and tax/posting disposition resolved", "affected_ado_deliverables": [8407, 5928], "ado_mapping_status": "Prior bounded ADO read retained; no ADO calls in this cycle",
+        "latest_evidence": ["Projects/MTO-Demo/Output/Evidence/Read-Comparisons/MTO-PRD-RELEASE-001/20261106/package-state.json", "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-result-001.json"], "latest_checkpoint": "Active three-product-only scope; MTOFIFO stage2 conflict blocks dependency progression; no release-ready wave",
+        "next_autonomous_action": "Resolve MTOFIFO InventoryPolicies conflict through a new reviewed and separately approved correction before MTOSTD; keep MTO_COLOR bounded and revisit only on trigger; no product release until prerequisites reconcile", "required_finanstant_approval": "Release exact3products/9variants only once prerequisites and tax/posting disposition resolved", "affected_ado_deliverables": [8407, 5928], "ado_mapping_status": "Prior bounded ADO read retained; no ADO calls in MTOFIFO execution",
       "transaction_readiness_dependencies": ["MTO-PRD-D0010-UOM-CONV-001"], "conversion_dependency_note": "D0010 functional conversion scope depends on localization after release; do not silently create a cyclic hard-release dependency or claim transaction readiness before conversion"
     },
     {

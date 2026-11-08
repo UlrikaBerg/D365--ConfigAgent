@@ -1,0 +1,29 @@
+{
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-INV-POLICY-FOUNDATION-MTOFIFO-002",
+  "canonical_payload_sha256": "22b9a138ff6717026763f305c3141247b9d9f7f7da929d6836ed41aa3d424a92",
+  "preflight_canonical_sha256": "4ec6363240662729dbe4ac3fce0845f44b515abb10627c79a418919a5c2efca1",
+  "intent_path": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-execution-intent-001.json",
+  "execution_date": "2026-11-08",
+  "approval": {"response": "YES", "request": "MTOFIFO-WAVE-002-EXECUTION-APPROVAL", "scope": "Exact wave002 two policy records only", "consumed": true},
+  "target": {"host": "fment-standard.operations.eu.dynamics.com", "company_id": "MTO1", "session_id": "44a58efd-2939-4149-99f5-9e5080a98a63", "caller": "Ulrika.Bergstrom"},
+  "stage1_cost_flow": {
+    "response": {"OperationType": "Create", "TotalRequests": 1, "SuccessCount": 1, "FailureCount": 0, "CreatedEntities": ["https://fment-standard.operations.eu.dynamics.com/data/CostFlowAssumptionPolicies(dataAreaId='mto1',PolicyId='MTOFIFO')"]},
+    "readback": {"row_count": 1, "dataAreaId": "mto1", "PolicyId": "MTOFIFO", "PolicyName": "MTO demo stocked FIFO", "IsStockedProduct": "Yes", "InventoryModel": "FIFO", "IsPhysicalInventoryPosted": "Yes", "IsFinancialInventoryPosted": "Yes", "IsFixedReceiptPriceUsed": "No", "IsUnitCostIncludingPhysicallyUpdatedInventory": "No", "WillProductReceiptProcessingAccrueLiability": "Yes", "WillSalesDeliveryProcessPostDeferredRevenue": "No", "RecId": 5637146076},
+    "reconciliation": "EXACT_MATCH",
+    "evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/MTOFIFO-wave-002-stage1-result.json"
+  },
+  "stage2_inventory_policy": {
+    "response": {"OperationType": "Create", "TotalRequests": 1, "SuccessCount": 0, "FailureCount": 1, "Errors": [{"Index": 0, "ODataPath": "InventoryPolicies", "ErrorMessage": "Write failed for table row of type 'InventInventoryPolicyEntity'. Infolog: Info: Cannot create a record in Item model groups (InventModelGroup). Item model group: MTOFIFO. The record already exists.."}]},
+    "readback_after_rejection": {"row_count": 1, "dataAreaId": "mto1", "PolicyId": "MTOFIFO", "IsNegativePhysicalInventoryAllowed": "No", "IsNegativeFinancialInventoryAllowed": "Yes", "DefaultSalesReservationMode": "SalesDefault", "IsPickingRequired": "No", "IsReceivingRequired": "No", "IsRegistrationRequired": "No", "IsDeductionRequired": "No", "RecId": 5637146076},
+    "reconciliation": {"status": "CONFLICT", "mismatch_fields": [{"field": "IsNegativeFinancialInventoryAllowed", "approved": "No", "observed": "Yes"}], "other_stage2_fields_match": true, "cost_flow_and_inventory_policy_same_RecId": true},
+    "interpretation": "CostFlowAssumptionPolicies create returned a row and exact readback. The subsequent linked InventoryPolicies create was rejected because the underlying InventModelGroup row already exists. The following InventoryPolicies read returned the same RecId as the cost-flow row, demonstrating these entity views share the created underlying record in this target. Its negative-financial-inventory value is a conflicting default (Yes) versus approved No; do not retry create or silently accept/default it.",
+    "target_readback_deeplink": "https://fment-standard.operations.eu.dynamics.com/?mi=action%3aMcpDeepLinkNavigator&nav=InventInventoryPolicyEntity&nt=entity&filters=...&cmp=MTO1"
+  },
+  "overall_status": "PARTIAL_CREATE_AND_READBACK_CONFLICT; STOPPED_AFTER_STAGE2_REJECTION",
+  "counts": {"approved_records": 2, "create_requests": 2, "create_successes": 1, "create_failures": 1, "verified_policy_views": 2, "exact_views": 1, "conflicting_views": 1, "retries": 0, "deletes": 0, "compensations": 0, "transactions": 0, "ado_writes": 0},
+  "stop_disposition": "No retry, update, delete, compensation or further D365 write. Any correction requires a new exact wave and separate human approval after contract review. MTOSTD is not advanced; MTOFIFO is not complete.",
+  "d061_r2r_hold": {"decision_id": "D061-R2R-BRIDGES", "status": "UNRESOLVED_HARD_TRANSACTION_HOLD", "WillProductReceiptProcessingAccrueLiability_Yes_is_policy_only": true, "account_2450_approved": false, "receipt_voucher_approved": false, "transactional_use_authorized": false},
+  "mto_color": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER",
+  "scope": {"active_products": ["C0001", "C0003", "D0010"], "approved_variants": 9, "other48": "PARKED_NO_PREPARATION_OR_CREATION", "D0010_conversion": "1 pall = 25 st; remains parked"}
+}
