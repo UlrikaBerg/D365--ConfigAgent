@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "approval_request_id": "MTO-PRD-MASTER-001-STAGE-A-002-EXECUTION-APPROVAL",
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-MASTER-001-STAGE-A-002",
+  "status": "REQUESTED_NOT_GRANTED",
+  "approval_type": "NEW_EXACT_WAVE_D365_EXECUTION_AUTHORIZATION",
+  "authority_boundary": "The prior Stage A wave and its C0001 canary approval/hash were consumed and are historical. This request is for a new payload/hash only. No D365 or ADO write is authorized until a separate YES is received.",
+  "bindings": {
+    "canonical_sha256": "167129cce91e609ca48b109839f1dcffcbb51f8cc2351103dbd323b9321fc527",
+    "payload_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261109/stage-A-color-key-reuse-wave-011.json",
+    "project_scope_id": "MTO-PRD-MASTER-001",
+    "target_environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "target_company": "MTO1",
+    "required_authenticated_user": "Ulrika.Bergstrom",
+    "required_authenticated_language": "sv",
+    "entity_set": "ProductsV2",
+    "operation": "CREATE",
+    "logical_wave_record_count": 3,
+    "approved_action_ids_if_granted": ["d365.configure_approved_setup"],
+    "first_canary": "C0001",
+    "execution_order": ["C0001", "C0003", "D0010"],
+    "execution_mode": "one logical wave with sequential per-product create, exact readback, and reconciliation; advance only after each record passes"
+  },
+  "dimension_and_color_group_decision": {
+    "ProductDimensionGroupName": "Color",
+    "basis": "Fresh Product dimension groups record detail/Show all fields identifies persisted Name=Color; Color Active=1; Configuration, Size, Style, Version Active=0; shared standard dataAreaId=dat record",
+    "design_mapping": "Reuse existing Color-only group for approved MTO_COLOR semantic design",
+    "ProductColorGroupId": "MTOCOLOR",
+    "MTOCOLOR_change": "NONE"
+  },
+  "mandatory_gates_if_approved": [
+    "Immediately before execution, reverify active project/manifest identity, Standard host, MTO1, authenticated user Ulrika.Bergstrom and language sv in the same execution context.",
+    "Recompute and match this new payload hash; no artifact, target, route, company, identity, language or control change is permitted under this approval.",
+    "Repeat fresh exact ProductsV2 absence preflight for C0001, C0003 and D0010; stop if any key is present or the result is uncertain.",
+    "Do not reuse the consumed Stage-A-001 approval or hash. Do not retry its failed C0001 attempt.",
+    "Attempt only C0001 first, then require exact readback and zero unexpected variants before C0003; reconcile C0003 before D0010.",
+    "Stop on any rejection, uncertainty, name/language mismatch, field mismatch or unexpected variant; no blind retry, deletion, compensation or route substitution."
+  ],
+  "canary_reconciliation": {
+    "record": "C0001",
+    "exact_fields": {
+      "ProductNumber": "C0001",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind ergonomiskt tangentbord (authenticated language sv)",
+      "ProductDimensionGroupName": "Color",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    },
+    "unexpected_variants": "Require zero ProductVariantsV2 rows for C0001",
+    "advance_rule": "Only exact successful create response plus exact field/name/language readback and zero unexpected variants advances to C0003; reconcile C0003 before D0010 and reconcile D0010 before closing the wave"
+  },
+  "explicit_non_scope": [
+    "No ProductColorGroups or MTOCOLOR updates",
+    "No StorageDimensionGroupName or TrackingDimensionGroupName in this Stage A wave",
+    "No categories, tax, released products, en-US translations, descriptions, source RecIds, or generated variant IDs",
+    "No variant creation, D0010 pall conversion, D365 operation outside this exact wave, or ADO update"
+  ],
+  "response_required": {
+    "yes": "YES — authorize only new wave MTO-PRD-MASTER-001-STAGE-A-002, canonical SHA-256 167129cce91e609ca48b109839f1dcffcbb51f8cc2351103dbd323b9321fc527, ProductsV2 CREATE of exactly C0001/C0003/D0010 to Standard/MTO1 using ProductDimensionGroupName=Color and ProductColorGroupId=MTOCOLOR, under authenticated user Ulrika.Bergstrom/language sv, with C0001 canary and sequential exact reconciliation/stop gates above. This does not authorize MTOCOLOR changes, ADO updates, or waive immediate execution-time revalidation.",
+    "no": "NO — do not execute this new wave."
+  },
+  "approval_provenance": {
+    "approver": "Finanstant decision-maker",
+    "decision": null,
+    "decision_timestamp": null,
+    "verified_human_provenance": null
+  }
+}

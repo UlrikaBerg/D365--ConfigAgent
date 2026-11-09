@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-MASTER-001-STAGE-A-COLOR-KEY-011",
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-MASTER-001-STAGE-A-002",
+  "prepared_at": "2026-11-09",
+  "authority": "Current user instruction permits read-only verification and local preparation only; separate Finanstant execution approval required",
+  "status": "FROZEN_FOR_NEW_EXACT_EXECUTION_APPROVAL_REQUEST",
+  "execution_authorized": false,
+  "target": {
+    "environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "company": "MTO1",
+    "required_authenticated_user": "Ulrika.Bergstrom",
+    "required_authenticated_language": "sv",
+    "identity_context_must_be_reverified_immediately_before_execution": true
+  },
+  "entity_set": "ProductsV2",
+  "operation": "CREATE",
+  "logical_wave_record_count": 3,
+  "records_in_execution_order": [
+    {
+      "ProductNumber": "C0001",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind ergonomiskt tangentbord",
+      "ProductDimensionGroupName": "Color",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    },
+    {
+      "ProductNumber": "C0003",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind bågformad mus",
+      "ProductDimensionGroupName": "Color",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    },
+    {
+      "ProductNumber": "D0010",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind aktiv högtalare",
+      "ProductDimensionGroupName": "Color",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    }
+  ],
+  "canonicalization": {
+    "encoding": "UTF-8 without BOM",
+    "json": "compact array of the three records; object keys sorted ordinal ascending; no whitespace outside strings",
+    "record_order": ["C0001", "C0003", "D0010"],
+    "values": "exact supplied strings; ProductDimensionGroupName uses proven existing persisted key Color"
+  },
+  "canonical_sha256": "167129cce91e609ca48b109839f1dcffcbb51f8cc2351103dbd323b9321fc527",
+  "product_dimension_group_identity_readback": {
+    "target": "Standard/MTO1",
+    "form_menu_item": "EcoResProductDimensionGroup",
+    "form": "EcoResProductDimensionGroup_form",
+    "company_context": "MTO1",
+    "form_record_info_show_all_fields": {
+      "Identification_Name": "Color",
+      "AutoIdentification_Name": "Color",
+      "Identification_Description": "Color only",
+      "SysGen_dataAreaId": "dat",
+      "SysGen_RecId": "5637144576",
+      "SysGen_TableId": "19077"
+    },
+    "persisted_key_determination": "Name field from record identification is exactly Color; not inferred from the localized display label or Description.",
+    "active_flags": {
+      "Configuration": "No (form Active=0)",
+      "Size": "No (form Active=0)",
+      "Color": "Yes (form Active=1)",
+      "Style": "No (form Active=0)",
+      "Version": "No (form Active=0)"
+    },
+    "reuse_classification": "Existing standard Product dimension groups form record; shared/global company dat record, visible in MTO1. Reusable product dimension group; no modification proposed.",
+    "ProductsV2_metadata_link": {
+      "field": "ProductDimensionGroupName",
+      "target": "EcoResProductDimensionGroupEntity",
+      "relation": "ProductDimensionGroupName = GroupName",
+      "max_length": 10,
+      "target_key_crosscheck": "Form record identification Name=Color"
+    },
+    "design_reconciliation": "The approved MTO_COLOR design means Color-only; reuse the existing standard Color group whose exact persisted key is Color and whose only active product dimension is Color. MTO_COLOR is not asserted to exist as a target key.",
+    "ProductColorGroupId_separate_value_group": "MTOCOLOR retained unchanged as the existing allowed color-value group"
+  },
+  "fresh_preflight": {
+    "read_session_id": "3abd58bc-fbff-496f-b9b1-306bf0b97d94",
+    "target_host_company": "fment-standard.operations.eu.dynamics.com / MTO1",
+    "query_entity": "ProductsV2",
+    "query_fields": ["ProductNumber", "ProductType", "ProductSubType", "ProductName", "ProductDimensionGroupName", "ProductColorGroupId"],
+    "query_result": "zero rows",
+    "keys": {
+      "C0001": "ABSENT",
+      "C0003": "ABSENT",
+      "D0010": "ABSENT"
+    },
+    "MTOCOLOR": "Retain existing completed/read-back group; no modification proposed",
+    "prior_failed_wave": {
+      "wave_id": "MTO-PRD-MASTER-001-STAGE-A-001",
+      "approval_and_hash": "CONSUMED_HISTORICAL_NOT_REUSED",
+      "C0001_retry": false
+    },
+    "execution_identity": "User Ulrika.Bergstrom / language sv was previously verified; must be reverified in same execution context immediately before a future approved create"
+  },
+  "canary_and_readback": {
+    "first_canary": "C0001",
+    "exact_fields": {
+      "ProductNumber": "C0001",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind ergonomiskt tangentbord (authenticated language sv)",
+      "ProductDimensionGroupName": "Color",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    },
+    "unexpected_variants": "Require zero ProductVariantsV2 rows for C0001 before advancing",
+    "advance_rule": "Advance to C0003 only after exact C0001 create response, exact Swedish field readback and zero unexpected variants; reconcile C0003 before D0010; reconcile D0010 before closing wave"
+  },
+  "deferred_or_excluded": [
+    "StorageDimensionGroupName",
+    "TrackingDimensionGroupName",
+    "category",
+    "tax fields",
+    "released-product fields",
+    "en-US translations",
+    "descriptions",
+    "source RecIds",
+    "generated variant identifiers",
+    "D0010 pall conversion"
+  ],
+  "preserved": {
+    "nine_variant_tuples": "PREPARED_UNFROZEN; create only after all three shared masters exist and reconcile",
+    "MTOSTD": "PARKED_FOR_LATER_RELEASED_PRODUCT_SETUP",
+    "category": "OPTIONAL_POST_RELEASE",
+    "D0010_conversion": "PARKED_UNTIL_D0010_EXISTS",
+    "customer_vendor_preparation": "SECONDARY; no history search repeated",
+    "tax_setup": "UNCHANGED; D061 transaction holds intact"
+  },
+  "controls": {
+    "d365_writes": 0,
+    "ado_writes": 0,
+    "mutation_probes": 0,
+    "MTOCOLOR_modified": false,
+    "C0001_retry": false,
+    "consumed_wave_approval_or_hash_reused": false
+  }
+}
