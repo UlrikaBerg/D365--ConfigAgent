@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-MASTER-001-STAGE-A-CANARY-009",
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-MASTER-001-STAGE-A-001",
+  "date": "2026-11-09",
+  "approval": {
+    "source": "Current human YES to exact execution approval request",
+    "approval_request": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-MASTER-001-STAGE-A-001-execution-approval-request.json",
+    "payload_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261109/stage-A-frozen-wave-008.json",
+    "canonical_sha256": "576c300c12e47a1389c60ee594ace1c1794ff957875054ef001c340ca80127c2",
+    "authorized_action": "One logical three-record ProductsV2 CREATE wave; C0001 canary first; advance only on exact reconciliation"
+  },
+  "execution_context_reverified": {
+    "session_id": "4f56879c-194c-4abd-a9b5-ce2e33e10865",
+    "user": "Ulrika.Bergstrom",
+    "language": "sv",
+    "preferred_locale": "sv",
+    "company": "MTO1",
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "user_evidence": "Get current user returned Ulrika.Bergstrom, language sv, preferredLocale sv, userDefaultCompany MTO1",
+    "target_evidence": "Fresh ProductsV2 query returned a DeepLink to fment-standard.operations.eu.dynamics.com with cmp=MTO1"
+  },
+  "preflight": {
+    "ProductsV2_exact_keys": {
+      "query_result": "zero rows",
+      "C0001": "ABSENT",
+      "C0003": "ABSENT",
+      "D0010": "ABSENT"
+    },
+    "MTOCOLOR": "PRESENT in exact read-only ProductColorGroups.GroupId query in the preparation session dc8db09c-1d4a-4b89-8549-5e47b881b45b",
+    "C0001_variants_before_canary": "zero rows in ProductVariantsV2"
+  },
+  "attempt": {
+    "sequence": 1,
+    "record": "C0001",
+    "entity_set": "ProductsV2",
+    "operation": "CREATE",
+    "company": "MTO1",
+    "request_payload": {
+      "ProductNumber": "C0001",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind ergonomiskt tangentbord",
+      "ProductDimensionGroupName": "MTO_COLOR",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    },
+    "response": {
+      "TotalRequests": 1,
+      "SuccessCount": 0,
+      "FailureCount": 1,
+      "error_index": 0,
+      "error_odata_path": "ProductsV2",
+      "exact_error": "Write validation failed for table row of type 'EcoResProductV2Entity'. Infolog: Warning: 'Color group'  is not active."
+    },
+    "result": "FAILED_VALIDATION_NO_SUCCESS_REPORTED"
+  },
+  "post_attempt_readback": {
+    "ProductsV2_C0001": "zero rows; no master created",
+    "ProductVariantsV2_C0001": "zero rows; no variants generated",
+    "ProductColorGroups_MTOCOLOR": "present; GroupDescription returned blank"
+  },
+  "disposition": {
+    "wave_status": "STOPPED_AFTER_C0001_CANARY_FAILURE",
+    "C0003_attempted": false,
+    "D0010_attempted": false,
+    "blind_retry": false,
+    "deletion_or_compensation": false,
+    "route_substitution": false,
+    "ado_write": false,
+    "next_step": "Manual review of the exact target validation message and approved color-group readiness. Do not retry or continue the remaining products under this approval. This error is not classified as ProductDimensionGroupName or StorageDimensionGroupName rejection; do not activate MTO-PRD-DIM-001 or MTOSTD based on this message alone.",
+    "approval_consumed_for_attempt": true
+  }
+}
