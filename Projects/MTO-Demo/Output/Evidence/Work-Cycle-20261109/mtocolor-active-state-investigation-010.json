@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-COLOR-001-MTOCOLOR-ACTIVE-STATE-010",
+  "project_id": "MTO-Demo",
+  "date": "2026-11-09",
+  "authority": "Current user instruction permits bounded read-only verification and preparation only; no D365 or ADO write",
+  "target": {
+    "environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "company": "MTO1",
+    "read_session_id": "8eef0f13-b349-41c1-a7c1-07ab97d985fc"
+  },
+  "prior_canary": {
+    "evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261109/stage-A-c0001-canary-result-009.json",
+    "exact_error": "Write validation failed for table row of type 'EcoResProductV2Entity'. Infolog: Warning: 'Color group'  is not active.",
+    "c0001_retry": false,
+    "stage_A_wave_status": "CONSUMED_AND_STOPPED; preserve historical payload/hash/approval; do not reuse"
+  },
+  "findings": {
+    "ProductsV2_ProductColorGroup_relationship": {
+      "metadata_entity": "ProductsV2 / EcoResProductV2Entity",
+      "field": "ProductColorGroupId",
+      "target": "ProductColorGroups / EcoResProductColorGroupEntity",
+      "join": "ProductColorGroupId = GroupId",
+      "field_max_length": 10,
+      "relationship_cardinality": "ZeroMore"
+    },
+    "ProductColorGroups_deployed_public_entity_contract": {
+      "entity_set": "ProductColorGroups",
+      "key": ["GroupId"],
+      "exposed_fields": ["GroupId", "GroupDescription"],
+      "active_or_status_field_exposed": false,
+      "exact_mtocolor_readback": {
+        "GroupId": "MTOCOLOR",
+        "GroupDescription": "",
+        "result": "PRESENT"
+      }
+    },
+    "retail_color_groups_form_readback": {
+      "menu_item": "RetailColorGroupTable",
+      "caption": "Color groups",
+      "company": "MTO1",
+      "visible_records": [{"Color group": "MTOCOLOR", "Description": ""}],
+      "visible_fields": ["Color group", "Description"],
+      "active_or_status_control_exposed": false,
+      "color_group_lines": [
+        {"ProductColorId": "Black", "ColorName": "Svart"},
+        {"ProductColorId": "Blue", "ColorName": "Blå"},
+        {"ProductColorId": "Green", "ColorName": "Grön"},
+        {"ProductColorId": "Purple", "ColorName": "Lila"},
+        {"ProductColorId": "Red", "ColorName": "Röd"},
+        {"ProductColorId": "White", "ColorName": "Vit"}
+      ],
+      "line_translations": {
+        "en-US": "six exact technical-color rows present",
+        "sv": "six exact technical-color rows present"
+      }
+    },
+    "completed_color_wave_reconciliation": {
+      "reference": "Projects/MTO-Demo/Output/Evidence/Color-Correction-20261106/residual-execution-result-002.json",
+      "group_create_payload": {"GroupId": "MTOCOLOR"},
+      "activation_field_or_active_flag_in_payload": false,
+      "group_entity_contract_at_completion": "GroupId and GroupDescription; no activation field exposed",
+      "linked_membership_records": 6,
+      "translation_records_en_US": 6,
+      "translation_records_sv": 6,
+      "wave_result": "19 group/color/membership/en-US-translation records exactly reconciled; no explicit activation record was included or evidenced"
+    },
+    "comparison_to_existing_active_group": {
+      "other_ProductColorGroups_rows": 0,
+      "RetailColorGroupTable_form_rows": 1,
+      "only_group_observed": "MTOCOLOR",
+      "ProductsV2_product_masters_with_nonblank_ProductColorGroupId": 0,
+      "ProductMasters_with_nonblank_ProductColorGroupId": 0,
+      "existing_active_product_master_comparator_available": false
+    },
+    "nearby_but_distinct_product_dimension_state": {
+      "read_surface": "Product dimension groups form EcoResProductDimensionGroup",
+      "visible_group": {"Name": "Color", "Description": "Color only"},
+      "visible_Color_FieldSetupGrid_Active": "1",
+      "identity_equivalence_to_MTO_COLOR": "NOT ESTABLISHED; the form does not expose a matching MTO_COLOR key",
+      "relationship_to_MTOCOLOR_active_flag": "NOT ESTABLISHED; this is a product-dimension field state, not an exposed ProductColorGroups status attribute",
+      "classification": "DO NOT infer MTO_COLOR failed or missing; do not infer this explains the canary error"
+    }
+  },
+  "determination": {
+    "exact_field_or_linked_state_controlling_error": "UNRESOLVED by currently exposed read contracts",
+    "current_activation_value_for_MTOCOLOR": "NOT EXPOSED / NOT READABLE on ProductColorGroups or the color-groups form; do not label active or inactive",
+    "completed_wave_omitted_activation_field": "No activation field was exposed in the completed wave's ProductColorGroups metadata or frozen payload. This establishes no explicit activation field in that public contract, not that a hidden deployed state is absent.",
+    "another_linked_record_controls_state": "No activation/status record or field was identified. Six memberships and twelve translations are present, but none is exposed as an activation flag.",
+    "active_comparator": "UNAVAILABLE; only MTOCOLOR is present in the color-group form/entity, and no existing product master with a nonblank ProductColorGroupId was returned.",
+    "MTO_COLOR_or_MTOSTD_failure_or_missing": false,
+    "corrective_wave_prepared": false,
+    "new_hash_generated": false,
+    "reason_not_frozen": "The exact target field/record and required update value are not proven, and no active comparator is exposed. A corrective payload would require guessing.",
+    "next_smallest_validation_dependency": "Obtain a supported read-only target record/detail/API view (or D365 technical-owner evidence) that exposes the exact active/blocked predicate and current value for ProductColorGroups.GroupId=MTOCOLOR, plus the same field on one group proven usable by a product master. Confirm any linked-record key if the predicate resides outside EcoResProductColorGroup. Then refresh both exact readbacks and prepare only a one-field/one-record correction if a missing state is demonstrated.",
+    "stage_A_after_correction": "Only after a separately approved MTOCOLOR correction is exactly reconciled, prepare a NEW Stage A wave with new payload/hash and fresh exact key preflight. Existing failed C0001 attempt/approval/hash remains consumed and historical."
+  },
+  "controls": {
+    "d365_writes": 0,
+    "ado_writes": 0,
+    "mutation_probes": 0,
+    "C0001_retry": 0,
+    "MTO_COLOR_or_MTOSTD_broad_discovery": 0,
+    "MTOCOLOR_modified": false,
+    "corrective_wave_approval_requested": false
+  }
+}
