@@ -1,0 +1,43 @@
+{
+  "checkpoint_id": "MTO-STAGE-A-FINAL-TWO-QUESTIONS-006",
+  "project_id": "MTO-Demo",
+  "date": "2026-11-08",
+  "resume_checkpoint": "0269477",
+  "authority": "Current human instruction CONTINUE STAGE A — RESOLVE ONLY THE TWO FINAL SHARED-MASTER CONTRACT QUESTIONS",
+  "scope": ["Product-name language binding", "Product and storage dimension group timing"],
+  "target": {"host": "fment-standard.operations.eu.dynamics.com", "companyId": "MTO1", "session_id": "8fea911f-5ca0-460f-8828-577ae8849d42", "legal_entities_discovery_metadata_read_completed": true, "returned_company": "MTO1", "DeepLink_matches_host_company": true, "caller_reference": "Prior same-session user identity and current exact SystemUsers read; no identity action invoked"},
+  "local_evidence_path": {"reviewed": ["three-master-stage-contract-005.json", "Three-Master-Stage-A-Contract-20261108.md", "ORCH041 saved source lineage (not target create proof)", "Scoped saved target product/translation execution logs and readback artifacts", "Existing entity implementation files if present"], "matching_successful_Standard_MTO1_create_payload_plus_readback_found": false, "matching_deployed_entity_validation_code_found": false, "finding_is_bounded_not_global_history_certification": true},
+  "current_reads": [
+    {"entity": "LegalEntities", "query": "SELECT TOP 1 l.LegalEntityId AS Company FROM LegalEntities l WHERE l.LegalEntityId = 'MTO1'", "rows": [{"Company": "MTO1"}]},
+    {"entity": "SystemUsers", "query": "SELECT TOP 1 u.UserID AS UserID, u.Language AS Language, u.UserInfo_language AS UserInfoLanguage FROM SystemUsers u WHERE u.UserID = 'Ulrika.Bergstrom'", "rows": [{"UserID": "Ulrika.Bergstrom", "Language": "", "UserInfoLanguage": "en-us"}], "does_not_prove_future_session_culture_override": true},
+    {"entity": "ProductsV2 / ProductTranslations", "query": "SELECT TOP 1 p.ProductNumber AS ProductNumber, s.LanguageId AS SwedishLanguage, s.ProductName AS SwedishName, e.LanguageId AS EnglishLanguage, e.ProductName AS EnglishName FROM ProductsV2 p INNER JOIN ProductTranslations s ON s.ProductNumber = p.ProductNumber AND s.LanguageId = 'sv' INNER JOIN ProductTranslations e ON e.ProductNumber = p.ProductNumber AND e.LanguageId = 'en-us' WHERE p.ProductSubType = 2", "rows": [], "limitation": "No matching bilingual shared-master example returned by this query; not proof languages unavailable. Initial read-only query rejected for joined-table WHERE clauses; filters moved to ON once, then query completed. No mutation retry."},
+    {"entity": "ProductsV2", "query": "SELECT TOP 1 p.ProductNumber AS ProductNumber, p.ProductDimensionGroupName AS ProductDimensionGroupName, p.StorageDimensionGroupName AS StorageDimensionGroupName FROM ProductsV2 p WHERE p.ProductSubType = 2 AND p.ProductDimensionGroupName = ''", "rows": [], "limitation": "No blank product-dimension master example returned; cannot infer create requirement, table defaults or absence from unrelated entities"},
+    {"entity": "ProductsV2", "query": "SELECT TOP 1 p.ProductNumber AS ProductNumber, p.ProductDimensionGroupName AS ProductDimensionGroupName, p.StorageDimensionGroupName AS StorageDimensionGroupName FROM ProductsV2 p WHERE p.ProductSubType = 2 AND p.StorageDimensionGroupName = ''", "rows": [], "limitation": "No blank storage-dimension master example returned; not evidence of mandatory shared-create assignment"}
+  ],
+  "language": {
+    "ProductsV2_ProductName": "Current-user-language dependent per official entity documentation; not language-neutral Swedish base name",
+    "fresh_user_language": "en-us",
+    "deployed_public_translation_route": {"entity_set": "ProductTranslations", "aot": "EcoResProductTranslationEntity", "global": true, "required_editable_on_create_keys": ["ProductNumber", "LanguageId"], "ProductName_max_length": 60},
+    "supported_mapping_design_not_execution_certificate": "Keep Swedish intended value on an explicitly verified Swedish ProductTranslations key and English source name on explicit en-US key. Under an English-bound master create, only an English name could safely match documented culture; do not put Swedish text into that English slot. Do not switch session/user culture, invent keys, blindly create a duplicate English row or overwrite a translation.",
+    "language_ids": "Candidate sv/en-US identities still require exact target route acceptance/case reconciliation; sv and sv-SE not silently substituted",
+    "English_source_retention": "C0001 Microsoft Natural Keyboard Elite; C0003 raw Microsoft Arc™ Mouse retained separately from prior approved target Microsoft Arc Mouse; D0010 Active speaker; no lineage or approved value changed",
+    "Swedish_names": "Approved values unchanged; no Swedish descriptions invented",
+    "exact_deployed_create_plus_both_translations_behavior_proved": false,
+    "remaining": "Language-explicit ProductTranslations acceptance and relation/readback evidence for this deployed Stage A sequence; documented route alone does not prove runtime creation"
+  },
+  "dimension_timing": {
+    "ProductDimensionGroupName": {"metadata_IsRequired": false, "runtime_timing_A_B_C": "UNRESOLVED", "mandatory_at_shared_create_proved": false, "optional_and_assignable_later_proved": false, "proven_default_mechanism": false, "MTO_COLOR_status": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER; NOT MISSING"},
+    "StorageDimensionGroupName": {"metadata_IsRequired": false, "runtime_timing_A_B_C": "UNRESOLVED", "mandatory_at_shared_create_proved": false, "optional_and_assignable_later_proved": false, "proven_default_mechanism": false, "MTOSTD_status": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER; NOT MISSING"},
+    "official_guidance_distinction": "Create-product-master UI procedure chooses product dimension group before OK, but adds storage/tracking groups later. This distinguishes documented UI stages; it does not establish deployed ProductsV2 omission/default or force UI behavior onto OData.",
+    "conditional_omit_both_fields_trigger_satisfied": false,
+    "conditional_identify_one_mandatory_group_trigger_satisfied": false,
+    "final_Stage_A_group_blocker_selected": null,
+    "no_broad_definition_search_or_substitute": true,
+    "remaining": "Read-only deployed validateWrite/field-validation/default evidence or matching successful exact payload/record history showing whether omission is accepted at shared-create and later assignment allowed"
+  },
+  "freeze": {"ready": false, "payload_frozen": false, "canonical_execution_hash": null, "one_record_canary_ready": false, "approval_requested": false, "reason": "Neither dimension timing branch nor exact language sequence sufficiently proved; no guessed omitted/default fields or name writes", "expected_future_wave_scope": ["C0001", "C0003", "D0010"]},
+  "preserved": {"nine_variant_tuples_unchanged_and_unfrozen": true, "MTO_C_001_unchanged": true, "customer_history_repeated": false, "no_naturally_available_new_customer_generation_evidence": true, "category_optional_post_release": true, "other48_parked": true, "D0010_conversion_parked": true},
+  "documentation_fetched": ["https://learn.microsoft.com/dynamics365/supply-chain/pim/tasks/create-product-master", "https://learn.microsoft.com/dynamics365/supply-chain/pim/translations-product-related-information"],
+  "controls": {"D365_writes": 0, "ADO_calls": 0, "mutation_probes": 0, "action_invocations": 0, "source_live_reads": 0, "DMF_operations": 0, "browser_business_execution": 0, "MTO_COLOR_MTOSTD_definition_searches": 0, "excluded336_files_modified": false},
+  "next_action": "Obtain supported read-only deployed Stage A omission/default validation evidence and explicit translation acceptance/readback for the same target; no more broad metadata or group-definition search. Without new evidence, stop rather than freeze or infer one group mandatory."
+}
