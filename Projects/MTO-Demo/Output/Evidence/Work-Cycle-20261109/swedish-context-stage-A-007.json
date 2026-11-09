@@ -1,0 +1,43 @@
+{
+  "checkpoint_id": "MTO-SWEDISH-CONTEXT-STAGE-A-007",
+  "project_id": "MTO-Demo",
+  "date": "2026-11-09",
+  "authority": "Current explicit instruction VERIFY SWEDISH CONTEXT AND CONTINUE STAGE A",
+  "execution_authorized": false,
+  "context": {
+    "session_id": "1008bd63-2553-4aca-b4db-6ae6903a5115",
+    "identity_discovery": "Get current user returned non-mutating identity description",
+    "identity_action": "McpGetCurrentUserCustomAPIActionMenuItem",
+    "identity_action_inputs": {},
+    "explicit_companyId": "MTO1",
+    "returned": {"userId": "Ulrika.Bergstrom", "name": "Ulrika Bergström", "language": "sv", "preferredLocale": "sv", "userDefaultCompany": "MTO1"},
+    "LegalEntities_discovery_metadata_completed": true,
+    "host_verification_query": "SELECT TOP 1 l.LegalEntityId AS Company FROM LegalEntities l WHERE l.LegalEntityId = 'MTO1'",
+    "returned_company": "MTO1",
+    "returned_DeepLink_host": "fment-standard.operations.eu.dynamics.com",
+    "returned_DeepLink_company": "MTO1",
+    "same_session_identity_metadata_and_host_read": true,
+    "user_language_changed_by_agent": false
+  },
+  "Swedish_product_name_execution_context_blocker": "RESOLVED",
+  "primary_names": {"C0001": "Fellowmind ergonomiskt tangentbord", "C0003": "Fellowmind bågformad mus", "D0010": "Fellowmind aktiv högtalare"},
+  "ProductName_semantics": "ProductsV2 ProductName is current-user-language dependent; verified sv context supports intended Swedish values, not a language-neutral field assumption. Reverify same caller/language/host immediately before any separately approved future execution and reconcile actual Swedish names after each record.",
+  "en_US_ProductTranslations": {"disposition": "PARKED_FOR_LATER", "Stage_A_blocker": false, "source_lineage_preserved": true, "payload_prepared_or_executed": false},
+  "dimension_timing_assessment": {
+    "current_metadata": "ProductsV2 / EcoResProductV2Entity discovered; keys, field constraints and relationships inspected in verified new session",
+    "ProductDimensionGroupName": {"IsRequired_returned": false, "MaxLength": 10, "relationship_cardinality": "ZeroMore", "deployed_create_omission_certified": false, "proven_mandatory_stage": "UNRESOLVED", "MTO_COLOR": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER; NOT MISSING"},
+    "StorageDimensionGroupName": {"IsRequired_returned": false, "MaxLength": 10, "relationship_cardinality": "ZeroMore", "deployed_create_omission_certified": false, "proven_mandatory_stage": "UNRESOLVED", "MTOSTD": "UNVERIFIED — BOUNDED TECHNICAL BLOCKER; NOT MISSING"},
+    "standard_documented_sequence": {"product_dimension_group": "Create-product-master guide selects the product dimension group before initial OK. Product-dimensions guidance requires at least one product dimension for variant creation.", "storage_dimension_group": "Same guide adds storage/tracking groups after the product master creation step; indicates later assignment is a standard workflow, not exact deployed ProductsV2 omission validation."},
+    "limitation": "UI steps do not prove required-field validation on the deployed public entity. No matching deployed omission/default implementation or successful create-history evidence has been added since prior bounded review. Neither nullable metadata nor absent IsRequired establishes safe omission; no default assumed.",
+    "both_optional_for_Stage_A_proved": false,
+    "specific_group_mandatory_for_Stage_A_proved": null,
+    "only_remaining_Stage_A_question": "Deployed ProductDimensionGroupName/StorageDimensionGroupName validation and assignment timing",
+    "definition_discovery_reopened": false,
+    "no_other_blockers_reopened": true
+  },
+  "freeze": {"ready": false, "immutable_three_record_wave_created": false, "canonical_execution_hash": null, "approval_requested": false, "reason": "Swedish execution context resolved and English translations deferred; dimension omission/mandatory timing alone is not yet sufficiently proven to select the requested branch"},
+  "preserved": {"three_eight_field_candidates_unchanged": true, "nine_variant_tuples_unchanged_unfrozen": true, "customer_candidate_unchanged_parked": true, "category_optional_post_release": true, "other48_parked": true, "D0010_conversion_parked": true, "MTOFIFO_complete": true, "D061_holds_retained": true},
+  "documentation": ["https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/data-entities/entity-products-v2-productsv2", "https://learn.microsoft.com/dynamics365/supply-chain/pim/tasks/create-product-master", "https://learn.microsoft.com/dynamics365/supply-chain/pim/product-dimensions"],
+  "next_action": "Resolve only deployed dimension-field validate/default/deferred-assignment evidence for ProductsV2. Do not reopen Swedish context or English translations as blockers; do not infer a mandatory group or freeze an omitted-field wave without that evidence.",
+  "controls": {"D365_business_writes": 0, "ADO_calls": 0, "mutation_probes": 0, "read_only_identity_action_invocations": 1, "source_reads": 0, "group_definition_searches": 0, "customer_history_searches": 0, "DMF_operations": 0, "excluded336_files_modified": false}
+}
