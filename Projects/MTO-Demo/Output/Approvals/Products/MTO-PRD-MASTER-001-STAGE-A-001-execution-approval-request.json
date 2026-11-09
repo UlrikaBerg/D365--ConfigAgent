@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "approval_request_id": "MTO-PRD-MASTER-001-STAGE-A-001-EXECUTION-APPROVAL",
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-MASTER-001-STAGE-A-001",
+  "status": "REQUESTED_NOT_GRANTED",
+  "approval_type": "EXACT_WAVE_D365_EXECUTION_AUTHORIZATION",
+  "authority_boundary": "Preparation only has been authorized so far. A YES response to this exact request is required before any D365 write; no ADO write is requested or authorized.",
+  "bindings": {
+    "canonical_sha256": "576c300c12e47a1389c60ee594ace1c1794ff957875054ef001c340ca80127c2",
+    "payload_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261109/stage-A-frozen-wave-008.json",
+    "project_scope_id": "MTO-PRD-MASTER-001",
+    "target_environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "target_company": "MTO1",
+    "required_authenticated_user": "Ulrika.Bergstrom",
+    "required_authenticated_language": "sv",
+    "entity_set": "ProductsV2",
+    "operation": "CREATE",
+    "logical_wave_record_count": 3,
+    "approved_action_ids_if_granted": ["d365.configure_approved_setup"],
+    "first_canary": "C0001",
+    "execution_order": ["C0001", "C0003", "D0010"],
+    "execution_mode": "one logical wave, sequential create/readback/reconcile per product; advance only after exact reconciliation"
+  },
+  "execution_gates_that_remain_mandatory_after_yes": [
+    "Immediately before execution, reverify active project/manifest identity, Standard host, MTO1, authenticated user Ulrika.Bergstrom and language sv in the same execution context.",
+    "Recompute and match the canonical payload SHA-256; any payload, target, route, company, identity, language or control change invalidates this approval.",
+    "Repeat exact ProductsV2 absence preflight for C0001, C0003 and D0010; stop if any key is no longer absent or any result is uncertain.",
+    "Perform only the first authorized C0001 create, then exact readback and variant check before continuing.",
+    "Create C0003 and D0010 only after the preceding record has exact successful response, exact readback and reconciliation; stop on any error or uncertainty, with no blind retry, deletion, compensation or route substitution."
+  ],
+  "canary_and_reconciliation": {
+    "canary": "C0001",
+    "required_exact_fields": {
+      "ProductNumber": "C0001",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind ergonomiskt tangentbord (Swedish, authenticated language sv)",
+      "ProductDimensionGroupName": "MTO_COLOR",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    },
+    "additional_canary_control": "Read ProductVariantsV2 for C0001 and require zero unexpected variants; any generated variant is a stop condition.",
+    "advance_rule": "Only exact successful create response plus exact field/name/language readback and zero unexpected variants permits C0003; reconcile C0003 before D0010, and reconcile D0010 before closing the wave."
+  },
+  "stop_conditions_and_dispositions": {
+    "any_key_present_or_preflight_uncertain": "STOP; no write for that key and no substitution.",
+    "MTO_COLOR_rejected_or_unresolved": "STOP; activate only MTO-PRD-DIM-001 as the next prerequisite.",
+    "StorageDimensionGroupName_omission_rejected": "STOP; activate only MTOSTD as the next prerequisite.",
+    "ProductName_missing_wrong_language_or_wrong_value": "STOP and retain exact returned language/name evidence; do not retry.",
+    "any_unexpected_variant_or_response_readback_uncertainty": "STOP; no blind retry, deletion or compensation."
+  },
+  "explicit_non_scope": [
+    "No StorageDimensionGroupName or TrackingDimensionGroupName in Stage A",
+    "No category, tax, released-product or English translation records",
+    "No descriptions, source RecIds or generated variant identifiers",
+    "No variant creation, D0010 pall conversion, D365 action outside this exact wave, or ADO update"
+  ],
+  "response_required": {
+    "yes": "YES — authorize only the exact three-record ProductsV2 wave, canonical hash, target Standard/MTO1, authenticated user/language requirements, sequential C0001 canary/readback gate and stop controls bound above. This does not waive mandatory pre-execution revalidation.",
+    "no": "NO — do not execute this wave."
+  },
+  "approval_provenance": {
+    "approver": "Finanstant decision-maker",
+    "decision": null,
+    "decision_timestamp": null,
+    "verified_human_provenance": null
+  }
+}

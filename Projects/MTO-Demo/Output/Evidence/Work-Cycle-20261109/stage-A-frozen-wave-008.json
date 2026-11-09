@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-MASTER-001-STAGE-A-008",
+  "project_id": "MTO-Demo",
+  "wave_id": "MTO-PRD-MASTER-001-STAGE-A-001",
+  "prepared_at": "2026-11-09",
+  "authority": "Current human instruction authorizes preparation only; no D365 or ADO write",
+  "status": "FROZEN_FOR_EXACT_EXECUTION_APPROVAL_REQUEST",
+  "execution_authorized": false,
+  "target": {
+    "environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "company": "MTO1",
+    "required_user": "Ulrika.Bergstrom",
+    "required_language": "sv",
+    "identity_context_must_be_reverified_immediately_before_execution": true
+  },
+  "entity_set": "ProductsV2",
+  "operation": "CREATE",
+  "logical_wave_record_count": 3,
+  "records_in_execution_order": [
+    {
+      "ProductNumber": "C0001",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind ergonomiskt tangentbord",
+      "ProductDimensionGroupName": "MTO_COLOR",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    },
+    {
+      "ProductNumber": "C0003",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind bågformad mus",
+      "ProductDimensionGroupName": "MTO_COLOR",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    },
+    {
+      "ProductNumber": "D0010",
+      "ProductType": "Item",
+      "ProductSubType": "ProductMaster",
+      "ProductName": "Fellowmind aktiv högtalare",
+      "ProductDimensionGroupName": "MTO_COLOR",
+      "ProductColorGroupId": "MTOCOLOR",
+      "VariantConfigurationTechnology": "PredefinedVariants",
+      "IsAutomaticVariantGenerationEnabled": "No"
+    }
+  ],
+  "canonicalization": {
+    "encoding": "UTF-8 without BOM",
+    "json": "compact array of the three records; object keys sorted ordinal ascending; no whitespace outside strings",
+    "record_order": ["C0001", "C0003", "D0010"],
+    "values": "exact supplied strings; no enum coercion in the preparation artifact"
+  },
+  "canonical_sha256": "576c300c12e47a1389c60ee594ace1c1794ff957875054ef001c340ca80127c2",
+  "fresh_preflight": {
+    "read_session_id": "dc8db09c-1d4a-4b89-8549-5e47b881b45b",
+    "target_host_company_verified_by_deeplink": "fment-standard.operations.eu.dynamics.com / MTO1",
+    "entity_set": "ProductsV2",
+    "exact_key_query_result": "zero rows",
+    "keys": {
+      "C0001": "ABSENT",
+      "C0003": "ABSENT",
+      "D0010": "ABSENT"
+    },
+    "query_fields": [
+      "ProductNumber",
+      "ProductType",
+      "ProductSubType",
+      "ProductName",
+      "ProductDimensionGroupName",
+      "ProductColorGroupId",
+      "VariantConfigurationTechnology",
+      "IsAutomaticVariantGenerationEnabled"
+    ],
+    "MTOCOLOR_read_only_reference": {
+      "entity_set": "ProductColorGroups",
+      "key": "GroupId",
+      "value": "MTOCOLOR",
+      "result": "PRESENT",
+      "read_session_id": "dc8db09c-1d4a-4b89-8549-5e47b881b45b"
+    },
+    "dimension_timing": "MTO_COLOR supplied on shared-product create per current human Stage A decision; StorageDimensionGroupName omitted for the later released-product/setup stage; MTOSTD parked",
+    "product_dimension_group_entity_acceptance": "NOT CLAIMED; first approved C0001 canary controls deployed endpoint acceptance",
+    "previously_verified_execution_identity_context": {
+      "user": "Ulrika.Bergstrom",
+      "language": "sv",
+      "company": "MTO1",
+      "evidence_checkpoint": "swedish-context-stage-A-007",
+      "reverification_before_execution": "REQUIRED"
+    },
+    "unperformed_reads": [
+      "No broad MTO_COLOR or MTOSTD discovery",
+      "No variant preflight; unexpected-variant absence is a required post-create canary readback"
+    ]
+  },
+  "deferred_or_excluded": [
+    "StorageDimensionGroupName",
+    "TrackingDimensionGroupName",
+    "category",
+    "tax fields",
+    "released-product fields",
+    "en-US translations",
+    "descriptions",
+    "source RecIds",
+    "generated variant identifiers",
+    "D0010 pall conversion"
+  ],
+  "preserved": {
+    "nine_variant_tuples": "PREPARED_UNFROZEN; create only after all three shared masters exist and reconcile",
+    "MTOSTD": "PARKED_FOR_LATER_RELEASED_PRODUCT_SETUP",
+    "D0010_conversion": "PARKED_UNTIL_D0010_EXISTS",
+    "MTO-C-001_and_locked_party_vendor_preparation": "PRESERVED; no history search repeated; product wave retains write priority"
+  },
+  "controls": {
+    "d365_writes": 0,
+    "ado_writes": 0,
+    "mutation_probes": 0,
+    "deletions_or_compensation": 0,
+    "route_substitution": 0
+  }
+}
