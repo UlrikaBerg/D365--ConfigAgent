@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001",
+  "package_sha256": "f0f216c4b4ee0d582e393a9c476c829771891f07394a76e0773d5c5fc9408eb7",
+  "target_identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
+  "captured_at": "2026-11-10T19:06:23.5035744Z",
+  "actions": [
+    {
+      "action_id": "C0001-Black",
+      "classification": "ABSENT",
+      "natural_key": {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      "observed_record": null,
+      "evidence_references": ["Exact refreshed C0001 Black tuple and total variant count; Standard/MTO1 session453d7c60-22eb-4ed3-ab54-113b2363acb2"]
+    }
+  ],
+  "eligible_action_ids": ["C0001-Black"],
+  "exception_action_ids": [],
+  "approval_count_required": 1,
+  "preflight_sha256": "c30334f7e2d91166b2e25fe4922f0cd11efbf74b26947bc8758bd82ac552fb85"
+}

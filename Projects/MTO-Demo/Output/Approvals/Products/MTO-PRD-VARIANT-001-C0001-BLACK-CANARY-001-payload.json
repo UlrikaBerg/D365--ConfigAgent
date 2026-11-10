@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "package_id": "MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001",
+  "project_id": "MTO-Demo",
+  "entity_set": "ProductVariantsV2",
+  "operation": "CREATE",
+  "target": {
+    "environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "company": "MTO1",
+    "required_authenticated_user": "Ulrika.Bergstrom",
+    "required_language": "sv"
+  },
+  "records": [
+    {
+      "ProductMasterNumber": "C0001",
+      "ProductConfigurationId": "",
+      "ProductSizeId": "",
+      "ProductColorId": "Black",
+      "ProductStyleId": "",
+      "ProductVersionId": ""
+    }
+  ],
+  "intentionally_omitted": [
+    "ProductVariantNumber",
+    "ProductName",
+    "ProductDescription",
+    "translations",
+    "RecId",
+    "InventDimId",
+    "released-product fields",
+    "company-specific fields",
+    "unapproved dimensions or generated identifiers"
+  ],
+  "canonicalization": {
+    "encoding": "UTF-8 without BOM",
+    "json": "compact array of record objects; object keys sorted ordinal ascending; no whitespace outside strings; Unicode unescaped",
+    "array_order": ["C0001 / Black"]
+  },
+  "canonical_sha256": "56f694a65395e2b4ce95345c9bd276fb6ebd5685fc292ac458c42d52bbf484f2",
+  "status": "FROZEN_FOR_ONE_EXACT_CANARY_ONLY",
+  "execution_authorized": false
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001",
+  "scope_id": "MTO-PRD-VARIANT-001",
+  "capability": "C0001 Black variant contract canary",
+  "target": {
+    "connector_id": "dynamics365",
+    "server_identity": "fment-standard.operations.eu.dynamics.com",
+    "environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "environment_role": "implementation_target",
+    "legal_entities": ["MTO1"],
+    "identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"
+  },
+  "execution_path": "ODATA",
+  "mechanism_status": "SUPPORTED",
+  "mechanism_evidence": ["ProductVariantsV2 current OData entity metadata exposes the exact six-part natural key; the canary intentionally tests omitted number/name behavior without assuming it."],
+  "ux_automation": "PROHIBITED",
+  "ux_exception_approval": null,
+  "approval_policy": {"approval_count": 1, "approval_binding": "package_sha256 + preflight_sha256 + target_identity_fingerprint + exact eligible action IDs"},
+  "collision_policy": {"IDENTICAL": "STOP; no write under this CREATE canary", "CONFLICT": "STOP FOR FINANSTANT", "UNVERIFIABLE": "STOP", "ABSENT": "ELIGIBLE only after one fresh-preflight-bound approval"},
+  "prerequisites": [
+    {"id":"approved-variant-scope","scope_id":"MTO-PRD-VARIANT-001","status":"SATISFIED"},
+    {"id":"master-C0001","scope_id":"MTO-PRD-MASTER-001","status":"SATISFIED","evidence":"Fresh C0001 ProductsV2 read exactly matches approved master values."},
+    {"id":"Color-and-Black-dependencies","status":"SATISFIED","evidence":"Current Color dimension form flags and exact Black/MTOCOLOR reads verified in Standard/MTO1."}
+  ],
+  "actions": [
+    {
+      "action_id": "C0001-Black",
+      "operation": "CREATE",
+      "entity_set": "ProductVariantsV2",
+      "entity_type": "EcoResProductVariantV2Entity",
+      "scope_disposition": "IN_SCOPE",
+      "natural_key": {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      "payload": {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      "idempotency_key": "4beb4ac9c36700a6f9cccde25c57cc7e1ce3977def43b52a337ebf59c98e95fe",
+      "readback_fields": ["ProductMasterNumber","ProductConfigurationId","ProductSizeId","ProductColorId","ProductStyleId","ProductVersionId","ProductVariantNumber","ProductName"],
+      "dependencies": [],
+      "expected_before": null
+    }
+  ],
+  "readback_strategy": {"method":"exact six-component natural-key read immediately after create","reconcile":"capture nonempty returned ProductVariantNumber and ProductName; exact master/key/blank dimensions; exactly one C0001 Black and no other variants"},
+  "recovery": {"non_destructive_plan":"On rejection, omission error, missing/duplicate output, extra variant, mismatch or uncertainty, stop and preserve authoritative evidence; no retry/update/delete/compensation/route substitution."},
+  "economics": {"classification":"NOT YET MEASURABLE","evidence":[]},
+  "created_at": "2026-11-10T17:25:42.0019296Z",
+  "package_sha256": "f0f216c4b4ee0d582e393a9c476c829771891f07394a76e0773d5c5fc9408eb7"
+}

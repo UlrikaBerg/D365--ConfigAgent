@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001-PREP-002",
+  "project_id": "MTO-Demo",
+  "date": "2026-11-10",
+  "authority": "Preparation only; no D365 or ADO write",
+  "active_project": {"selector":"active-project.yaml","id":"MTO-Demo","manifest":"Projects/MTO-Demo/project.yaml","manifest_id":"MTO-Demo","match":true},
+  "target": {"host":"fment-standard.operations.eu.dynamics.com","company":"MTO1","user":"Ulrika.Bergstrom","language":"sv","session_id":"453d7c60-22eb-4ed3-ab54-113b2363acb2","target_identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+  "preconditions": {
+    "C0001_master_exact": true,
+    "Color_dimension_flags": {"Color":true,"Configuration":false,"Size":false,"Style":false,"Version":false},
+    "Black_technical_color": "PRESENT",
+    "Black_MTOCOLOR_membership": "PRESENT",
+    "six_component_C0001_Black_tuple": "ABSENT",
+    "C0001_total_existing_variants": 0,
+    "deep_links": "All target entity reads resolve to fment-standard.operations.eu.dynamics.com and cmp=MTO1"
+  },
+  "frozen_payload": {
+    "reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001-payload.json",
+    "record_count":1,
+    "sha256":"56f694a65395e2b4ce95345c9bd276fb6ebd5685fc292ac458c42d52bbf484f2"
+  },
+  "phase3": {
+    "package_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001-phase3-action-batch.json",
+    "package_sha256":"f0f216c4b4ee0d582e393a9c476c829771891f07394a76e0773d5c5fc9408eb7",
+    "preflight_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261110/MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001-preflight-003.json",
+    "preflight_sha256":"c30334f7e2d91166b2e25fe4922f0cd11efbf74b26947bc8758bd82ac552fb85",
+    "target_identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
+    "eligible_action_ids":["C0001-Black"],
+    "approval_request":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001-execution-approval-request-v3.json",
+    "status":"REQUESTED_NOT_GRANTED",
+    "execution_authorized":false,
+    "preflight_captured_at":"2026-11-10T19:06:23.5035744Z",
+    "preflight_valid_until":"2026-11-10T19:21:23Z",
+    "max_age_minutes_at_execution":15
+  },
+  "policy_binding": {"default_deny":true,"action_id":"d365.configure_approved_setup","scope_id":"MTO-PRD-VARIANT-001","entity_set":"ProductVariantsV2","operation":"CREATE","allowed_wave_id":"MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001","no_other_variant_or_release_authority":true},
+  "controls": {"D365_writes":0,"ADO_writes":0,"mutation_probes":0,"source_reference_writes":0,"canary_create_calls":0,"release_or_conversion_calls":0,"customer_vendor_writes":0,"company_copy_calls":0,"remaining_eight_authorized":false},
+  "local_validation": {"phase3_package_preflight_hashes":"PASS","manifest_exact_wave_policy":"PASS","focused_test":"tests.orchestration.test_phase3_execution.Phase3ExecutionTests.test_batch_preflight_classifies_absent_identical_and_conflict","focused_test_result":"PASS; 1 test"}
+}
