@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-VARIANT-001-READINESS-AND-RELEASE-PREP-002",
+  "project_id": "MTO-Demo",
+  "date": "2026-11-10",
+  "authority": "Current human instruction authorizes repository/target read-only preparation only; no D365 or ADO writes",
+  "target": {
+    "environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "host": "fment-standard.operations.eu.dynamics.com",
+    "company": "MTO1",
+    "read_session_id": "37dd234e-57c7-4dbf-af0b-87dfca0b1452",
+    "effective_user_context": {
+      "entity_set": "SystemUsers",
+      "UserID": "Ulrika.Bergstrom",
+      "UserInfo_language": "sv",
+      "Language": "",
+      "Company": "MTO1",
+      "Enabled": true,
+      "deep_link_host_company": "fment-standard.operations.eu.dynamics.com / MTO1"
+    }
+  },
+  "stage_A_dependency": {
+    "wave_id": "MTO-PRD-MASTER-001-STAGE-A-002",
+    "execution_result": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261110/MTO-PRD-MASTER-001-STAGE-A-002-execution-result-001.json",
+    "status": "COMPLETE_EXACTLY_RECONCILED",
+    "business_payload_sha256": "167129cce91e609ca48b109839f1dcffcbb51f8cc2351103dbd323b9321fc527",
+    "masters": [
+      {"ProductNumber":"C0001","ProductType":"Item","ProductSubType":"ProductMaster","ProductName":"Fellowmind ergonomiskt tangentbord","ProductDimensionGroupName":"Color","ProductColorGroupId":"MTOCOLOR","VariantConfigurationTechnology":"PredefinedVariants","IsAutomaticVariantGenerationEnabled":"No"},
+      {"ProductNumber":"C0003","ProductType":"Item","ProductSubType":"ProductMaster","ProductName":"Fellowmind bågformad mus","ProductDimensionGroupName":"Color","ProductColorGroupId":"MTOCOLOR","VariantConfigurationTechnology":"PredefinedVariants","IsAutomaticVariantGenerationEnabled":"No"},
+      {"ProductNumber":"D0010","ProductType":"Item","ProductSubType":"ProductMaster","ProductName":"Fellowmind aktiv högtalare","ProductDimensionGroupName":"Color","ProductColorGroupId":"MTOCOLOR","VariantConfigurationTechnology":"PredefinedVariants","IsAutomaticVariantGenerationEnabled":"No"}
+    ],
+    "master_key_read": "all three exact rows present and match approved fields",
+    "C0001_unexpected_variants": 0
+  },
+  "variant_scope": {
+    "scope_id": "MTO-PRD-VARIANT-001",
+    "approved_masters_only": ["C0001", "C0003", "D0010"],
+    "approved_natural_key_fields": ["ProductMasterNumber", "ProductConfigurationId", "ProductSizeId", "ProductColorId", "ProductStyleId", "ProductVersionId"],
+    "candidate_tuple_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/nine-variant-tuples-prep-005.json",
+    "candidate_tuples": [
+      {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"White","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Blue","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Green","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Purple","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Red","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"D0010","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"D0010","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"White","ProductStyleId":"","ProductVersionId":""}
+    ],
+    "candidate_payload_status": "EXISTING_APPROVED_TUPLES_RETAINED_UNFROZEN",
+    "frozen_payload": null,
+    "canonical_sha256": null,
+    "execution_authorized": false
+  },
+  "variant_create_contract": {
+    "read_path": "current ProductVariantsV2 metadata + exact master nomenclature fields + current bounded variants read; no create/probe",
+    "entity_set": "ProductVariantsV2",
+    "entity_aot": "EcoResProductVariantV2Entity",
+    "metadata_primary_key": ["ProductMasterNumber", "ProductConfigurationId", "ProductSizeId", "ProductColorId", "ProductStyleId", "ProductVersionId"],
+    "ProductMasterNumber": {"IsRequired": true, "IsEditableOnCreate": true},
+    "dimension_key_fields": {"ProductConfigurationId":"String; not flagged IsRequired", "ProductSizeId":"String; not flagged IsRequired", "ProductColorId":"String; not flagged IsRequired", "ProductStyleId":"String; not flagged IsRequired", "ProductVersionId":"String; not flagged IsRequired"},
+    "ProductVariantNumber": {"Type":"String","IsReadOnly":true,"IsEditableOnCreate":true,"MaxLength":70,"IsRequired_flag":null},
+    "ProductName": {"Type":"String","MaxLength":60,"IsReadOnly_flag":null,"IsRequired_flag":null},
+    "exact_product_master_nomenclature_read": {
+      "entity_set":"ProductsV2",
+      "rows":[
+        {"ProductNumber":"C0001","ProductVariantNumberNomenclatureName":"","ProductVariantNameNomenclatureName":""},
+        {"ProductNumber":"C0003","ProductVariantNumberNomenclatureName":"","ProductVariantNameNomenclatureName":""},
+        {"ProductNumber":"D0010","ProductVariantNumberNomenclatureName":"","ProductVariantNameNomenclatureName":""}
+      ],
+      "deep_link_host_company":"fment-standard.operations.eu.dynamics.com / MTO1"
+    },
+    "classification": "UNRESOLVED_BETWEEN_A_B_C",
+    "A_generates_variant_number_and_display_name_from_tuple": "NOT_PROVEN",
+    "B_accepts_tuple_without_explicit_number_or_name": "NOT_PROVEN; metadata omission/IsRequired flags do not establish runtime create acceptance",
+    "C_requires_explicit_deterministic_number_or_name": "NOT_PROVEN",
+    "approved_deterministic_number_or_name_rule": null,
+    "governing_prior_contract_evidence": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261108/three-master-stage-contract-005.json#Stage_B records number_generation_when_omitted_certified=false and requires exact create/number/name contract verification.",
+    "variant_names_or_numbers_invented": false,
+    "mutation_probe_used": false
+  },
+  "fresh_variant_collision_preflight": {
+    "method": "bounded ProductVariantsV2 query restricted to ProductMasterNumber C0001, C0003, D0010, selecting the full six-component natural key plus ProductVariantNumber and ProductName",
+    "deep_link_host_company": "fment-standard.operations.eu.dynamics.com / MTO1",
+    "query_rows": [],
+    "exact_tuple_classifications": [
+      {"master":"C0001","color":"Black","classification":"ABSENT"},
+      {"master":"C0001","color":"White","classification":"ABSENT"},
+      {"master":"C0003","color":"Black","classification":"ABSENT"},
+      {"master":"C0003","color":"Blue","classification":"ABSENT"},
+      {"master":"C0003","color":"Green","classification":"ABSENT"},
+      {"master":"C0003","color":"Purple","classification":"ABSENT"},
+      {"master":"C0003","color":"Red","classification":"ABSENT"},
+      {"master":"D0010","color":"Black","classification":"ABSENT"},
+      {"master":"D0010","color":"White","classification":"ABSENT"}
+    ],
+    "exact_match_count": 0,
+    "conflict_count": 0,
+    "unexpected_variants_under_three_masters": 0,
+    "frozen_wave_preflight": false
+  },
+  "dependencies": {
+    "product_dimension_group": {"key":"Color","Description":"Color only","Configuration":false,"Size":false,"Color":true,"Style":false,"Version":false,"source":"EcoResProductDimensionGroup form read, MTO1"},
+    "technical_colors": {"ids_present":["Black","Blue","Green","Purple","Red","White"],"source":"ProductColors exact read, MTO1"},
+    "MTOCOLOR_memberships": {"present":["Black","Blue","Green","Purple","Red","White"],"swedish_labels":{"Black":"Svart","Blue":"Blå","Green":"Grön","Purple":"Lila","Red":"Röd","White":"Vit"},"source":"ProductColorGroupLines exact MTOCOLOR read, MTO1"},
+    "MTOCOLOR_modified": false,
+    "MTOSTD": "PARKED; no discovery or write in this checkpoint"
+  },
+  "release_stage_preparation": {
+    "scope_id": "MTO-PRD-RELEASE-001",
+    "status": "READ_ONLY_PREPARATION; no release wave frozen",
+    "entity_contracts": {
+      "ReleasedProductMastersV2": {"company_specific":true,"key":["dataAreaId","ItemNumber"],"required_fields":{"ItemNumber":true,"ProductNumber":true},"identity_design":{"dataAreaId":"MTO1","ItemNumber":"same approved product number","ProductNumber":"shared product number"}},
+      "ReleasedProductVariantsV2": {"company_specific":true,"key":["dataAreaId","ProductMasterNumber","ProductConfigurationId","ProductSizeId","ProductColorId","ProductStyleId","ProductVersionId"],"required_fields":{"ProductMasterNumber":true,"ItemNumber":true},"ProductVariantNumber":"read-only linked field"}
+    },
+    "release_master_fields_exposed": {
+      "InventoryUnitSymbol":"present; not metadata-flagged required",
+      "PurchaseUnitSymbol":"present; not metadata-flagged required",
+      "SalesUnitSymbol":"present; not metadata-flagged required",
+      "TrackingDimensionGroupName":"present; not metadata-flagged required",
+      "ItemModelGroupId":"present; not metadata-flagged required",
+      "ProductGroupId":"present; not metadata-flagged required",
+      "StorageDimensionGroupName":"present; not metadata-flagged required",
+      "PurchaseSalesTaxItemGroupCode":"present; not metadata-flagged required",
+      "SalesSalesTaxItemGroupCode":"present; not metadata-flagged required"
+    },
+    "unit_design_and_current_read": {
+      "C0001":{"inventory":"st","purchase":"st","sales":"st"},
+      "C0003":{"inventory":"st","purchase":"st","sales":"st"},
+      "D0010":{"inventory":"st","purchase":"st","sales":"pall"},
+      "current_units":{"st":"PRESENT","pall":"PRESENT"}
+    },
+    "tracking_dimension": {"approved_design":"None; batch/serial/owner false","runtime_default_or_requiredness":"not established from metadata; do not infer a group"},
+    "inventory_groups": {
+      "ItemModelGroupId":"MTOFIFO; previously accepted and exactly reconciled in MTO1 under MTO-INV-POLICY-FOUNDATION-MTOFIFO-002",
+      "ProductGroupId":"500; current ProductGroups exact read PRESENT in MTO1",
+      "StorageDimensionGroupName":"MTOSTD remains UNVERIFIED_NOT_MISSING; field exists on released-product entity but metadata does not flag it required; exact runtime required point remains unresolved, so keep parked"
+    },
+    "tax": {"policy":"keep existing MTO1 tax setup unchanged","fields_exposed":["PurchaseSalesTaxItemGroupCode","SalesSalesTaxItemGroupCode"],"requiredness":"not metadata-flagged; runtime/transaction applicability remains held by D061; no values assigned or setup changed"},
+    "release_variant_linkage":"ReleasedProductVariantsV2 is keyed by company plus the exact six-component tuple and requires ItemNumber; ProductVariantNumber is read-only. Shared variant existence and generated number/name must be established before release preparation can close.",
+    "released_product_exact_keys_current_read":"C0001, C0003, D0010 absent in ReleasedProductMastersV2 MTO1",
+    "category":"optional post-release; no category fields assigned",
+    "remaining_bounded_release_dependencies":["Variant number/name create contract and nine reconciled shared variants","MTOSTD exact requiredness/assignment point","MTO-PRD-UOM-001 MTO1 unit mapping/reuse for release fields","approved inventory/posting/tax applicability values or explicit nontransactional scope disposition"],
+    "D0010_conversion":"PARKED_UNTIL_D0010_SUCCESSFULLY_RELEASED; product-specific pall to st factor 25 only; no global conversion"
+  },
+  "parallel_lanes": {
+    "customer_vendor":"MTO-C-001 and locked population remain secondary; no address-history search repeated; no material new independent mapping result in this checkpoint",
+    "ADO":"read-only only; no write",
+    "company_copy":"readiness/variation matrix only; no execution"
+  },
+  "decision": {
+    "variant_payload_frozen": false,
+    "variant_canonical_sha256": null,
+    "variant_execution_approval_requested": false,
+    "single_blocker":"ProductVariantsV2 deployed CREATE behavior for omitted ProductVariantNumber and ProductName is unproven; current metadata and blank master nomenclature fields do not establish A or B, while no approved deterministic number/name rule exists if explicit values are required.",
+    "next_technical_owner_request":"Provide supported deployed ProductVariantsV2 CREATE contract evidence establishing whether ProductVariantNumber and user-facing ProductName are generated from the six-component natural tuple, safely omitted, or must be explicitly supplied; if explicit, provide the already-approved deterministic MTO1 rule. No mutation probe or nomenclature search loop is requested."
+  },
+  "controls": {
+    "D365_writes":0,
+    "ADO_writes":0,
+    "create_update_delete_import_action_calls":0,
+    "mutation_probes":0,
+    "source_reference_writes":0,
+    "variant_wave_frozen":false,
+    "release_wave_frozen":false,
+    "MTOSTD_modified":false,
+    "tax_setup_modified":false,
+    "D0010_conversion_created":false,
+    "customer_history_search_repeated":false,
+    "company_copy_executed":false
+  },
+  "local_validation": {
+    "json_parse_and_inventory_assertions": "PASS",
+    "git_diff_check": "PASS",
+    "focused_test": "tests.orchestration.test_phase3_execution.Phase3ExecutionTests.test_batch_preflight_classifies_absent_identical_and_conflict",
+    "focused_test_result": "PASS; 1 test",
+    "full_phase3_suite": "NOT_CONFIRMED; terminal invocation did not return a completion summary"
+  }
+}
