@@ -41,7 +41,7 @@ configuration_execution_policy:
   allowed_action_ids: [d365.configure_approved_setup]
   allowed_scope_ids: [MTO-PRD-MASTER-001, MTO-PRD-VARIANT-001]
   allowed_build_phases: [configuration]
-  allowed_wave_ids: [MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001]
+  allowed_wave_ids: [MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001]
   allowed_target:
     environment_role: implementation_target
     environment_url: https://fment-standard.operations.eu.dynamics.com/
@@ -50,8 +50,25 @@ configuration_execution_policy:
     user_id: Ulrika.Bergstrom
     language: sv
   allowed_entity_operations:
-    ProductsV2: [CREATE]
-    ProductVariantsV2: [CREATE]
+    ProductVariantsV2: [UPDATE]
+  wave_constraints:
+    MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001:
+      entity_set: ProductVariantsV2
+      operation: UPDATE
+      eligible_action_ids: [C0001-Black-Name-Correction]
+      record_count: 1
+      natural_key:
+        ProductMasterNumber: C0001
+        ProductConfigurationId: ""
+        ProductSizeId: ""
+        ProductColorId: Black
+        ProductStyleId: ""
+        ProductVersionId: ""
+      expected_before:
+        ProductVariantNumber: "C0001 :  :  : Black :  :"
+        ProductName: ""
+      mutable_fields: [ProductName]
+      immutable_fields: [ProductMasterNumber, ProductConfigurationId, ProductSizeId, ProductColorId, ProductStyleId, ProductVersionId, ProductVariantNumber]
   exact_wave_authorization_required: true
   require_all:
     - active_project_id_matches_manifest
@@ -59,14 +76,15 @@ configuration_execution_policy:
     - exact_immutable_wave_id_and_payload_sha256
     - new_explicit_human_yes_after_governance_revision
     - same_context_user_language_host_and_company_reverification
-    - fresh_exact_key_preflight_with_all_keys_absent
-    - one_attempt_per_record_in_approved_order
+    - fresh_exact_key_preflight_matches_wave_expected_before
+    - one_attempt_for_single_existing_record
+    - only_approved_mutable_fields_in_payload
     - immediate_exact_readback_before_advancing
     - final_exact_reconciliation_and_evidence
   denied:
     environment_roles: [configuration_reference, demo_data_product_source]
     action_ids: [azure_devops.synchronize_approved_bpc_scope, data.execute_dmf_import_or_package_deployment, company.copy_legal_entity]
-    operations: [UPDATE, DELETE, IMPORT, TRANSACTION]
+    operations: [DELETE, IMPORT, TRANSACTION]
     controls: [mutation_probe, retry, deletion, compensation, route_substitution]
     unrelated_capabilities: true
   missing_false_or_unknown_gate: deny_and_manual_review

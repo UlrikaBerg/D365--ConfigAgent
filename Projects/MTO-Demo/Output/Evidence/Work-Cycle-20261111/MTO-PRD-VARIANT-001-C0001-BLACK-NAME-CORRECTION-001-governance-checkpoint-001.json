@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-GOV-001",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "prepared_at": "2026-11-11T06:23:32.9580170Z",
+  "authority": "Repository governance and preparation only; no D365 or ADO write",
+  "policy": {
+    "reference":"Projects/MTO-Demo/project.yaml#configuration_execution_policy",
+    "file_sha256":"dd4d2eaefcb52b919d1132492e7fc0c84360f690ea178430d0442eca1d77cf06",
+    "allowed_wave_ids":["MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001"],
+    "allowed_entity_operations":{"ProductVariantsV2":["UPDATE"]},
+    "eligible_action_ids":["C0001-Black-Name-Correction"],
+    "record_count":1,
+    "natural_key":{"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+    "expected_before":{"ProductVariantNumber":"C0001 :  :  : Black :  :","ProductName":""},
+    "mutable_fields":["ProductName"],
+    "remaining_eight_wave_allowed":false
+  },
+  "payload_sha256":"52e34c520482d1a41e8078ff41b3835e483f0edefccd64448ad59323b33de6e1",
+  "package_sha256":"f976e44672fba2f9558b4167da34c003af00dba084b961077cdb63edc3a98d9e",
+  "preflight_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-preflight-002.json",
+  "preflight_sha256":"cb694f9a36577214bafb34afdbf14d6d159875dec335bae439738b953d9b3634",
+  "preflight_captured_at":"2026-11-11T06:22:17.2120684Z",
+  "preflight_valid_until":"2026-11-11T06:37:17Z",
+  "target":{"environment_url":"https://fment-standard.operations.eu.dynamics.com/","environment_role":"implementation_target","legal_entity":"MTO1","user":"Ulrika.Bergstrom","language":"sv","session_id":"637b3825-2d78-425c-aed6-b336c7069d07","identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+  "request_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-execution-approval-request-001.json",
+  "exact_request_sha256":"17d2af8b2a396d20ceae31faa4d5ddba38a5743a688d86a5dd5e1579e2f84077",
+  "request_status":"REQUESTED_NOT_GRANTED",
+  "remaining_eight_preserved_unchanged":{
+    "wave_id":"MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001",
+    "allowed":false,
+    "package_file_sha256":"629d3bfb45c8d4a1071fe23c6f3d1b858c997534f85cea2e0b5127e570a83b93",
+    "preflight_file_sha256":"42772b8b2da78168128175e19b4a3dd7d8df3408390cd3d2d159048ba4f89651",
+    "request_draft_file_sha256":"0b20970e1619a44c56430df0f8476dca00aa4a4d35e04d7dbbc8f3a576eed0b0",
+    "preflight_not_refreshed":true
+  },
+  "controls":{"D365_writes":0,"ADO_writes":0,"mutation_probes":0,"retry":false,"delete":false,"recreate":false,"compensation":false,"route_substitution":false,"release_authorized":false},
+  "validation":{"focused_phase3_test":"PASS","policy_structure":"PASS","payload_package_preflight_request_bindings":"PASS"},
+  "next_step":"Obtain one fresh Finanstant YES/NO for this exact request while preflight-002 is fresh. No write is authorized until YES; stop if expired or any binding changes."
+}
