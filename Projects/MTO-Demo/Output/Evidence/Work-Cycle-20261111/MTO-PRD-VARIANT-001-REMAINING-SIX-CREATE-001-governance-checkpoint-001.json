@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001",
+  "checkpoint_type": "PREPARATION_BLOCKED_BEFORE_FRESH_PREFLIGHT",
+  "project_id": "MTO-Demo",
+  "source_wave_disposition": {
+    "wave_id": "MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001",
+    "status": "PARTIALLY_CONSUMED_EXPIRED",
+    "reconciled_action": "C0003-Black-Create",
+    "unattempted_actions_retired": ["C0003-Blue-Create", "C0003-Green-Create", "C0003-Purple-Create", "C0003-Red-Create", "D0010-Black-Create", "D0010-White-Create"]
+  },
+  "new_wave": {
+    "status": "PREPARED_NOT_PREFLIGHTED_NOT_APPROVED",
+    "target": "Standard/MTO1",
+    "target_identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
+    "entity_set": "ProductVariantsV2",
+    "operation": "CREATE",
+    "action_ids": ["C0003-Blue-Create", "C0003-Green-Create", "C0003-Purple-Create", "C0003-Red-Create", "D0010-Black-Create", "D0010-White-Create"],
+    "record_count": 6,
+    "package_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-phase3-action-batch.json",
+    "package_sha256": "0832352954c4635715b9c81661c0ea022afe0fdb3b9508bb333bb9d95701f265",
+    "business_payload_sha256": "3257dd1d48de1881f589b47ff096316a62d260dad7e3b824d65da62354f88d60",
+    "policy_reference": "Projects/MTO-Demo/project.yaml#configuration_execution_policy",
+    "policy_file_sha256": "f76b97642c8a36a0d80808b9022f617da130ae60d9085870da3135e12eb53ecb",
+    "approval_request_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-execution-approval-request-001.json",
+    "approval_request_status": "BLOCKED_FRESH_PREFLIGHT_READ_SURFACE_UNAVAILABLE",
+    "preflight_reference": null,
+    "preflight_sha256": null,
+    "execution_authorized": false
+  },
+  "fresh_preflight_blocker": "The available Dynamics tool search exposed mutation and action-discovery tools but no supported read/find tool for verifying current Standard/MTO1 identity, master/color context, or the six exact natural keys. No mutation-capable tool was invoked as a probe. Existing reads are not substituted for fresh collision evidence.",
+  "last_reconciled_counts_not_refreshed": {"C0001": 2, "C0003": 1, "D0010": 0},
+  "write_activity": {"d365": 0, "ado": 0},
+  "next_action": "Obtain a supported read-only Dynamics data surface; then reverify identity, master/color prerequisites and all six exact natural keys absent; generate and validate a fresh preflight; finalize the immutable request digest; ask one separate Finanstant YES/NO. No execution before that approval.",
+  "approval_decision": null,
+  "release_authorized": false,
+  "ado_write_authorized": false
+}
