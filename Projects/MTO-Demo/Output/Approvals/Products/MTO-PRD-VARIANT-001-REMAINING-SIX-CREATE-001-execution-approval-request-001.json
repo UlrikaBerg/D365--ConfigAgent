@@ -8,16 +8,16 @@
   "execution_authorized": false,
   "execution_status": "NOT_SUBMITTED_NO_D365_OR_ADO_WRITE",
   "package_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-phase3-action-batch.json",
-  "preflight_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-preflight-001.json",
-  "preflight_captured_at": "2026-11-11T12:14:44.4806207Z",
-  "preflight_valid_until": "2026-11-11T12:29:44.4806207Z",
+  "preflight_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-preflight-005.json",
+  "preflight_captured_at": "2026-11-11T13:46:16.0880562Z",
+  "preflight_valid_until": "2026-11-11T14:01:16.088056Z",
   "policy_reference": "Projects/MTO-Demo/project.yaml#configuration_execution_policy",
   "target_read_context_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-target-read-context-001.json",
-  "observed_session_id": "17a54d3c-caf8-4b32-8238-d67c4f19b45d",
+  "observed_session_id": "aded5a82-2f9b-4b5e-83a8-df662d996cb6",
   "bindings": {
     "business_payload_sha256": "3257dd1d48de1881f589b47ff096316a62d260dad7e3b824d65da62354f88d60",
     "package_sha256": "0832352954c4635715b9c81661c0ea022afe0fdb3b9508bb333bb9d95701f265",
-    "preflight_sha256": "9c77f2157a6c7d8f201091e0a935b2b9949553003c7c20c4f8b87c2b2d247f69",
+    "preflight_sha256": "bf77b90a19a9551f477d91774660aeded6a38b16eb07cf0df9ee6b85e658c567",
     "project_policy_file_sha256": "f76b97642c8a36a0d80808b9022f617da130ae60d9085870da3135e12eb53ecb",
     "target_identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
     "target_environment_url": "https://fment-standard.operations.eu.dynamics.com/",
@@ -61,6 +61,6 @@
     "ADO_write": false
   },
   "human_decision": null,
-  "request_sha256": "a7f59823d87a16fab195d83be8fd2e075e93927a64f964f15e759fd21873c047",
-  "exact_question": "YES or NO: approve exactly these six ProductVariantsV2 CREATEs on Standard/MTO1: C0003/Blue `Fellowmind bågformad mus - Blå`, C0003/Green `Fellowmind bågformad mus - Grön`, C0003/Purple `Fellowmind bågformad mus - Lila`, C0003/Red `Fellowmind bågformad mus - Röd`, D0010/Black `Fellowmind aktiv högtalare - Svart`, and D0010/White `Fellowmind aktiv högtalare - Vit`. Bind approval to request SHA-256, business payload SHA-256 3257dd1d48de1881f589b47ff096316a62d260dad7e3b824d65da62354f88d60, package SHA-256 0832352954c4635715b9c81661c0ea022afe0fdb3b9508bb333bb9d95701f265, fresh preflight SHA-256 9c77f2157a6c7d8f201091e0a935b2b9949553003c7c20c4f8b87c2b2d247f69, project policy SHA-256 f76b97642c8a36a0d80808b9022f617da130ae60d9085870da3135e12eb53ecb, and target fingerprint 06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0. Omit ProductVariantNumber for D365 generation; attempt each action once in listed order and read back/reconcile immediately. Stop on any rejection, conflict, mismatch, or uncertainty. No retry, delete, compensation, route substitution, release, continuation, or ADO write."
+  "request_sha256": "3a8af95d086b0e4ca2513d49d85270e2496695ca8115628d5412806f5b7a92ad",
+  "exact_question": "YES or NO: approve exactly these six ProductVariantsV2 CREATEs on Standard/MTO1: C0003/Blue `Fellowmind bågformad mus - Blå`, C0003/Green `Fellowmind bågformad mus - Grön`, C0003/Purple `Fellowmind bågformad mus - Lila`, C0003/Red `Fellowmind bågformad mus - Röd`, D0010/Black `Fellowmind aktiv högtalare - Svart`, and D0010/White `Fellowmind aktiv högtalare - Vit`. Bind approval to request SHA-256, business payload SHA-256 3257dd1d48de1881f589b47ff096316a62d260dad7e3b824d65da62354f88d60, package SHA-256 0832352954c4635715b9c81661c0ea022afe0fdb3b9508bb333bb9d95701f265, fresh preflight SHA-256 bf77b90a19a9551f477d91774660aeded6a38b16eb07cf0df9ee6b85e658c567, project policy SHA-256 f76b97642c8a36a0d80808b9022f617da130ae60d9085870da3135e12eb53ecb, and target fingerprint 06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0. Omit ProductVariantNumber for D365 generation; attempt each action once in listed order and read back/reconcile immediately. Stop on any rejection, conflict, mismatch, or uncertainty. No retry, delete, compensation, route substitution, release, continuation, or ADO write."
 }

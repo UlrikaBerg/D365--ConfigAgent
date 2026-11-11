@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001",
+  "package_sha256": "0832352954c4635715b9c81661c0ea022afe0fdb3b9508bb333bb9d95701f265",
+  "target_identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
+  "captured_at": "2026-11-11T13:15:43.4752999Z",
+  "actions": [
+    {"action_id":"C0003-Blue-Create","classification":"ABSENT","natural_key":{"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Blue","ProductStyleId":"","ProductVersionId":""},"observed_record":null,"evidence_references":["Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-target-read-context-001.json#variant_rows"]},
+    {"action_id":"C0003-Green-Create","classification":"ABSENT","natural_key":{"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Green","ProductStyleId":"","ProductVersionId":""},"observed_record":null,"evidence_references":["Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-target-read-context-001.json#variant_rows"]},
+    {"action_id":"C0003-Purple-Create","classification":"ABSENT","natural_key":{"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Purple","ProductStyleId":"","ProductVersionId":""},"observed_record":null,"evidence_references":["Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-target-read-context-001.json#variant_rows"]},
+    {"action_id":"C0003-Red-Create","classification":"ABSENT","natural_key":{"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Red","ProductStyleId":"","ProductVersionId":""},"observed_record":null,"evidence_references":["Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-target-read-context-001.json#variant_rows"]},
+    {"action_id":"D0010-Black-Create","classification":"ABSENT","natural_key":{"ProductMasterNumber":"D0010","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},"observed_record":null,"evidence_references":["Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-target-read-context-001.json#variant_rows"]},
+    {"action_id":"D0010-White-Create","classification":"ABSENT","natural_key":{"ProductMasterNumber":"D0010","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"White","ProductStyleId":"","ProductVersionId":""},"observed_record":null,"evidence_references":["Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-target-read-context-001.json#variant_rows"]}
+  ],
+  "eligible_action_ids": ["C0003-Blue-Create", "C0003-Green-Create", "C0003-Purple-Create", "C0003-Red-Create", "D0010-Black-Create", "D0010-White-Create"],
+  "exception_action_ids": [],
+  "approval_count_required": 1,
+  "preflight_sha256": "c697026de3bd54c08178b3ade19eab9d6219ecc9c1e4fa6dcac3661a83024e92"
+}
