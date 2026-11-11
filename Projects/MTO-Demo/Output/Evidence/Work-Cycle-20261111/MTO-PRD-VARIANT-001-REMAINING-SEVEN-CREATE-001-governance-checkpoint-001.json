@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-GOV-001",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "prepared_at": "2026-11-11T08:00:57.9700586Z",
+  "authority": "Post-C0001/White reconciliation preparation only; no D365 or ADO write for this wave",
+  "prior_wave": {
+    "wave_id":"MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001",
+    "status":"PARTIALLY_CONSUMED_EXPIRED",
+    "consumed_action":"C0001-White-Create",
+    "consumed_action_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001-partial-consumption-001.json",
+    "unattempted_actions_retired":["C0003-Black-Create","C0003-Blue-Create","C0003-Green-Create","C0003-Purple-Create","C0003-Red-Create","D0010-Black-Create","D0010-White-Create"]
+  },
+  "proven_create_behavior":{"ProductVariantsV2_accepts_explicit_ProductName":true,"ProductVariantsV2_accepts_omitted_ProductVariantNumber":true,"D365_generates_unique_nonempty_ProductVariantNumber":true,"evidence_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001-partial-consumption-001.json"},
+  "target":{"environment_url":"https://fment-standard.operations.eu.dynamics.com/","environment_role":"implementation_target","legal_entity":"MTO1","user":"Ulrika.Bergstrom","language":"sv","session_id":"fd1eaef2-2b62-4f30-86be-3b0da802902a","identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+  "policy":{"reference":"Projects/MTO-Demo/project.yaml#configuration_execution_policy","file_sha256":"73088050c6e0074e6b3fd2d0f147cccace64cf313f94e4b89f514f45440cc7ed","allowed_wave_ids":["MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001"],"allowed_entity_operations":{"ProductVariantsV2":["CREATE"]},"denied_operations":["UPDATE","DELETE","IMPORT","TRANSACTION"],"record_count":7},
+  "payload_sha256":"aa3ca96c42897a2bfd89b951f3eb0fcf92570f7b1c0db1a47a2b565d2ad4e14f",
+  "package_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-phase3-action-batch.json",
+  "package_sha256":"34b240e19e60820654b133d1306f18447465f1ece1de6f377f300dd3d0144db0",
+  "preflight_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-preflight-001.json",
+  "preflight_sha256":"5f69a58ef0648e624d8903afbd8cd1a4fdc08160d81ae2e8ccfb8d7e7f84c5c6",
+  "preflight_captured_at":"2026-11-11T07:58:56.8075267Z",
+  "preflight_valid_until":"2026-11-11T08:13:56Z",
+  "eligible_action_ids":["C0003-Black-Create","C0003-Blue-Create","C0003-Green-Create","C0003-Purple-Create","C0003-Red-Create","D0010-Black-Create","D0010-White-Create"],
+  "request_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-execution-approval-request-001.json",
+  "request_sha256":"34869297f339f3c15e272d3ee1acd345fe90dca60cfbd8b840e9e688276c57d2",
+  "request_status":"REQUESTED_NOT_GRANTED",
+  "controls":{"D365_writes_for_seven_wave":0,"ADO_writes":0,"mutation_probes":0,"C0001_Black_or_White_update_delete_recreate":false,"release_authorized":false},
+  "readback_and_stop_controls":{"exact_readback_after_each_create":true,"generated_unique_ProductVariantNumber_required":true,"exact_ProductName_required":true,"all_noncolor_dimensions_blank":true,"stop_on_any_rejection_or_uncertainty":true,"retry":false,"delete":false,"compensation":false},
+  "next_step":"Stop for one exact Finanstant YES/NO bound to request-001 while preflight-001 remains fresh. Do not execute after expiry or binding changes."
+}

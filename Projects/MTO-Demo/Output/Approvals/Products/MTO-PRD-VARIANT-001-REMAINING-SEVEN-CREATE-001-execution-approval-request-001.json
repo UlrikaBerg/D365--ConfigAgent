@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "request_id": "MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-EXECUTION-APPROVAL-REQUEST-001",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001",
+  "status": "REQUESTED_NOT_GRANTED",
+  "execution_authorized": false,
+  "package_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-phase3-action-batch.json",
+  "preflight_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-preflight-001.json",
+  "preflight_captured_at": "2026-11-11T07:58:56.8075267Z",
+  "preflight_valid_until": "2026-11-11T08:13:56Z",
+  "policy_reference": "Projects/MTO-Demo/project.yaml#configuration_execution_policy",
+  "bindings": {
+    "business_payload_sha256": "aa3ca96c42897a2bfd89b951f3eb0fcf92570f7b1c0db1a47a2b565d2ad4e14f",
+    "package_sha256": "34b240e19e60820654b133d1306f18447465f1ece1de6f377f300dd3d0144db0",
+    "preflight_sha256": "5f69a58ef0648e624d8903afbd8cd1a4fdc08160d81ae2e8ccfb8d7e7f84c5c6",
+    "project_policy_file_sha256": "73088050c6e0074e6b3fd2d0f147cccace64cf313f94e4b89f514f45440cc7ed",
+    "target_identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
+    "target_environment_url": "https://fment-standard.operations.eu.dynamics.com/",
+    "target_host": "fment-standard.operations.eu.dynamics.com",
+    "company": "MTO1",
+    "authenticated_user": "Ulrika.Bergstrom",
+    "language": "sv",
+    "entity_set": "ProductVariantsV2",
+    "operation": "CREATE",
+    "record_count": 7,
+    "eligible_action_ids": ["C0003-Black-Create","C0003-Blue-Create","C0003-Green-Create","C0003-Purple-Create","C0003-Red-Create","D0010-Black-Create","D0010-White-Create"],
+    "natural_keys": [
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Blue","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Green","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Purple","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Red","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"D0010","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      {"ProductMasterNumber":"D0010","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"White","ProductStyleId":"","ProductVersionId":""}
+    ]
+  },
+  "readback_requirements": ["Each exact six-component key persists","Each generated ProductVariantNumber is nonempty and unique","Each ProductName equals its bound approved Swedish payload","All non-color dimensions remain blank","Final nine-name mapping exact, including reconciled C0001/White and C0001/Black","No additional variants are generated"],
+  "stop_controls": {"one_attempt_per_action":true,"exact_readback_after_each_create":true,"stop_on_any_rejection_or_uncertainty":true,"retry":false,"delete":false,"compensation":false,"route_substitution":false,"C0001_Black_update_or_recreate":false,"C0001_White_recreate":false,"release_authorized":false,"ADO_write":false},
+  "human_decision": {"decision":null,"recorded_at":null,"verified_human_provenance":null},
+  "exact_question": "YES or NO: approve exactly seven ProductVariantsV2 CREATEs for C0003/Black, Blue, Green, Purple, Red and D0010/Black, White on Standard/MTO1, using the bound explicit Swedish ProductName values and omitting ProductVariantNumber for D365 generation, bound to the current payload, package, fresh preflight, policy and target fingerprint, with no retry, deletion, compensation, route substitution, release or continuation beyond these seven?"
+}

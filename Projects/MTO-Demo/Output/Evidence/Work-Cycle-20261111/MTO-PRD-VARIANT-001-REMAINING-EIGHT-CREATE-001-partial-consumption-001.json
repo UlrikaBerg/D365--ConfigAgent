@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "wave_id": "MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001",
+  "status": "PARTIALLY_CONSUMED_EXPIRED",
+  "reconciled_at": "2026-11-11T07:46:49.2412341Z",
+  "original_package_sha256": "db3893d274fafe4b3807db44f32c9c38ccff2bceaecc73e42c0f44ab94583788",
+  "original_preflight_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001-preflight-002.json",
+  "original_preflight_sha256": "b24b623e4383c4b342d2644dcba42f00f06f92ff17af6301a517fc8f5859780f",
+  "original_approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001-phase3-batch-approval.json",
+  "target": {"environment_url":"https://fment-standard.operations.eu.dynamics.com/","environment_role":"implementation_target","legal_entity":"MTO1","user":"Ulrika.Bergstrom","language":"sv","session_id":"fd1eaef2-2b62-4f30-86be-3b0da802902a","identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+  "submitted_action": {
+    "action_id":"C0001-White-Create",
+    "operation":"CREATE",
+    "entity_set":"ProductVariantsV2",
+    "attempt_count":1,
+    "retry_count":0,
+    "payload":{"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"White","ProductStyleId":"","ProductVersionId":"","ProductName":"Fellowmind ergonomiskt tangentbord - Vit"},
+    "response":{"OperationType":"Create","TotalRequests":1,"SuccessCount":1,"FailureCount":0,"CreatedEntities":["https://fment-standard.operations.eu.dynamics.com/data/ProductVariantsV2(ProductMasterNumber='C0001',ProductConfigurationId='',ProductSizeId='',ProductColorId='White',ProductStyleId='',ProductVersionId='')"]},
+    "readback":{"status":"FOUND","natural_key":{"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"White","ProductStyleId":"","ProductVersionId":""},"ProductVariantNumber":"C0001 :  :  : White :  :","ProductName":"Fellowmind ergonomiskt tangentbord - Vit","exact_tuple_count":1,"ProductVariantNumber_unique_count":1},
+    "classification":"C0001_WHITE_CREATE_SUCCESS_RECONCILED"
+  },
+  "proven_deployed_behavior": {
+    "entity_set":"ProductVariantsV2",
+    "create_accepts_explicit_ProductName":true,
+    "create_accepts_omitted_ProductVariantNumber":true,
+    "D365_generates_nonempty_unique_ProductVariantNumber":true,
+    "generated_number_example":"C0001 :  :  : White :  :",
+    "supplied_name_preserved_exactly":"Fellowmind ergonomiskt tangentbord - Vit",
+    "evidence":"One approved C0001/White CREATE with ProductName supplied and ProductVariantNumber omitted; exact natural-key readback and uniqueness count 1."
+  },
+  "overall_readback": {
+    "all_rows": [
+      {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":"","ProductVariantNumber":"C0001 :  :  : Black :  :","ProductName":"Fellowmind ergonomiskt tangentbord - Svart"},
+      {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"White","ProductStyleId":"","ProductVersionId":"","ProductVariantNumber":"C0001 :  :  : White :  :","ProductName":"Fellowmind ergonomiskt tangentbord - Vit"}
+    ],
+    "counts":{"C0001":2,"C0003":0,"D0010":0},
+    "unexpected_combinations":0
+  },
+  "unattempted_actions_retired_with_expired_wave":["C0003-Black-Create","C0003-Blue-Create","C0003-Green-Create","C0003-Purple-Create","C0003-Red-Create","D0010-Black-Create","D0010-White-Create"],
+  "controls":{"retry":false,"delete":false,"recreate":false,"compensation":false,"route_substitution":false,"other_seven_create_calls":0,"release_authorized":false,"ADO_write":false}
+}

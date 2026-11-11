@@ -41,7 +41,7 @@ configuration_execution_policy:
   allowed_action_ids: [d365.configure_approved_setup]
   allowed_scope_ids: [MTO-PRD-MASTER-001, MTO-PRD-VARIANT-001]
   allowed_build_phases: [configuration]
-  allowed_wave_ids: [MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001]
+  allowed_wave_ids: [MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001]
   allowed_target:
     environment_role: implementation_target
     environment_url: https://fment-standard.operations.eu.dynamics.com/
@@ -52,13 +52,12 @@ configuration_execution_policy:
   allowed_entity_operations:
     ProductVariantsV2: [CREATE]
   wave_constraints:
-    MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001:
+    MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001:
       entity_set: ProductVariantsV2
       operation: CREATE
-      eligible_action_ids: [C0001-White-Create, C0003-Black-Create, C0003-Blue-Create, C0003-Green-Create, C0003-Purple-Create, C0003-Red-Create, D0010-Black-Create, D0010-White-Create]
-      record_count: 8
+      eligible_action_ids: [C0003-Black-Create, C0003-Blue-Create, C0003-Green-Create, C0003-Purple-Create, C0003-Red-Create, D0010-Black-Create, D0010-White-Create]
+      record_count: 7
       natural_keys:
-        - {ProductMasterNumber: C0001, ProductConfigurationId: "", ProductSizeId: "", ProductColorId: White, ProductStyleId: "", ProductVersionId: ""}
         - {ProductMasterNumber: C0003, ProductConfigurationId: "", ProductSizeId: "", ProductColorId: Black, ProductStyleId: "", ProductVersionId: ""}
         - {ProductMasterNumber: C0003, ProductConfigurationId: "", ProductSizeId: "", ProductColorId: Blue, ProductStyleId: "", ProductVersionId: ""}
         - {ProductMasterNumber: C0003, ProductConfigurationId: "", ProductSizeId: "", ProductColorId: Green, ProductStyleId: "", ProductVersionId: ""}
@@ -76,7 +75,7 @@ configuration_execution_policy:
     - exact_immutable_wave_id_and_payload_sha256
     - new_explicit_human_yes_after_governance_revision
     - same_context_user_language_host_and_company_reverification
-    - fresh_exact_key_preflight_with_all_eight_keys_absent
+    - fresh_exact_key_preflight_with_all_seven_keys_absent
     - one_attempt_per_record_in_approved_order
     - only_exact_wave_payload_fields_and_values
     - immediate_exact_readback_before_advancing
