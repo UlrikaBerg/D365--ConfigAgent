@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "wave_id": "MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001",
+  "status": "PARTIALLY_CONSUMED_EXPIRED",
+  "reconciled_at": "2026-11-11T09:38:19.4955919Z",
+  "original_package_sha256": "34b240e19e60820654b133d1306f18447465f1ece1de6f377f300dd3d0144db0",
+  "original_preflight_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-preflight-003.json",
+  "original_preflight_sha256": "e421978d117bca584567c5a5a9fc132df57dfd9ec66efbc1353fafaf711eaddc",
+  "original_approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-phase3-batch-approval.json",
+  "target": {"environment_url":"https://fment-standard.operations.eu.dynamics.com/","environment_role":"implementation_target","legal_entity":"MTO1","user":"Ulrika.Bergstrom","language":"sv","session_id":"50672a59-4c26-4242-9157-cef769bdf6e5","identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+  "submitted_action": {
+    "action_id":"C0003-Black-Create",
+    "operation":"CREATE",
+    "entity_set":"ProductVariantsV2",
+    "attempt_count":1,
+    "retry_count":0,
+    "payload":{"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":"","ProductName":"Fellowmind bågformad mus - Svart"},
+    "response":{"OperationType":"Create","TotalRequests":1,"SuccessCount":1,"FailureCount":0,"CreatedEntities":["https://fment-standard.operations.eu.dynamics.com/data/ProductVariantsV2(ProductMasterNumber='C0003',ProductConfigurationId='',ProductSizeId='',ProductColorId='Black',ProductStyleId='',ProductVersionId='')"]},
+    "readback":{"status":"FOUND","natural_key":{"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},"ProductVariantNumber":"C0003 :  :  : Black :  :","ProductName":"Fellowmind bågformad mus - Svart","exact_tuple_count":1,"ProductVariantNumber_unique_count":1},
+    "classification":"C0003_BLACK_CREATE_SUCCESS_RECONCILED"
+  },
+  "current_variant_state": {
+    "C0001": [
+      {"ProductColorId":"Black","ProductVariantNumber":"C0001 :  :  : Black :  :","ProductName":"Fellowmind ergonomiskt tangentbord - Svart"},
+      {"ProductColorId":"White","ProductVariantNumber":"C0001 :  :  : White :  :","ProductName":"Fellowmind ergonomiskt tangentbord - Vit"}
+    ],
+    "C0003": [
+      {"ProductColorId":"Black","ProductVariantNumber":"C0003 :  :  : Black :  :","ProductName":"Fellowmind bågformad mus - Svart"}
+    ],
+    "D0010": []
+  },
+  "counts":{"C0001":2,"C0003":1,"D0010":0},
+  "unexpected_combinations":0,
+  "unattempted_actions_retired_with_expired_wave":["C0003-Blue-Create","C0003-Green-Create","C0003-Purple-Create","C0003-Red-Create","D0010-Black-Create","D0010-White-Create"],
+  "controls":{"retry":false,"delete":false,"recreate":false,"compensation":false,"route_substitution":false,"other_six_create_calls":0,"release_authorized":false,"ADO_write":false}
+}

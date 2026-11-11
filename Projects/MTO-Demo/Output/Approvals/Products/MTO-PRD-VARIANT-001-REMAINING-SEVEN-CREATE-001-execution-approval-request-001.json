@@ -4,8 +4,10 @@
   "project_id": "MTO-Demo",
   "mission_id": "MTO-PRD-VARIANT-001",
   "batch_id": "MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001",
-  "status": "REQUESTED_NOT_GRANTED",
+  "status": "PARTIALLY_CONSUMED_EXPIRED",
   "execution_authorized": false,
+  "execution_status": "C0003_BLACK_SUCCESS_RECONCILED_SIX_ACTIONS_RETIRED_EXPIRED",
+  "execution_result_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-partial-consumption-001.json",
   "package_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-phase3-action-batch.json",
   "preflight_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-preflight-003.json",
   "preflight_captured_at": "2026-11-11T08:41:14.8211226Z",
@@ -38,6 +40,6 @@
   },
   "readback_requirements": ["Each exact six-component key persists","Each generated ProductVariantNumber is nonempty and unique","Each ProductName equals its bound approved Swedish payload","All non-color dimensions remain blank","Final nine-name mapping exact, including reconciled C0001/White and C0001/Black","No additional variants are generated"],
   "stop_controls": {"one_attempt_per_action":true,"exact_readback_after_each_create":true,"stop_on_any_rejection_or_uncertainty":true,"retry":false,"delete":false,"compensation":false,"route_substitution":false,"C0001_Black_update_or_recreate":false,"C0001_White_recreate":false,"release_authorized":false,"ADO_write":false},
-  "human_decision": {"decision":null,"recorded_at":null,"verified_human_provenance":null},
+  "human_decision": {"decision":"YES","recorded_at":"2026-11-11T08:53:39.6582439Z","verified_human_provenance":{"approver":"Ulrika.Bergstrom","source":"Current human YES to exact request-001 question bound to preflight-003","exact_request_sha256":"a1a11abae6dc7eb37e073433947adf6ac4def1cbddacbef49cebc2751a68246e","approval_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SEVEN-CREATE-001-phase3-batch-approval.json"}},
   "exact_question": "YES or NO: approve exactly seven ProductVariantsV2 CREATEs for C0003/Black, Blue, Green, Purple, Red and D0010/Black, White on Standard/MTO1, using the bound explicit Swedish ProductName values and omitting ProductVariantNumber for D365 generation, bound to the current payload, package, fresh preflight, policy and target fingerprint, with no retry, deletion, compensation, route substitution, release or continuation beyond these seven?"
 }
