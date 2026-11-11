@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001",
+  "captured_at": "2026-11-11T12:14:44.4806207Z",
+  "access": "READ_ONLY",
+  "connector": "dynamics365",
+  "configured_endpoint": "https://fment-standard.operations.eu.dynamics.com/mcp",
+  "observed_host": "fment-standard.operations.eu.dynamics.com",
+  "session_id": "17a54d3c-caf8-4b32-8238-d67c4f19b45d",
+  "company": "MTO1",
+  "caller": {"user_id":"Ulrika.Bergstrom","name":"Ulrika Bergström","language":"sv","preferred_locale":"sv","default_company":"MTO1"},
+  "identity_result": "MATCHED_STANDARD_MTO1_SV",
+  "master_reads": [
+    {"ProductNumber":"C0001","ProductName":"Fellowmind ergonomiskt tangentbord","ProductType":"Item","ProductSubType":"Product master","ProductDimensionGroupName":"Color","ProductColorGroupId":"MTOCOLOR","IsAutomaticVariantGenerationEnabled":"No"},
+    {"ProductNumber":"C0003","ProductName":"Fellowmind bågformad mus","ProductType":"Item","ProductSubType":"Product master","ProductDimensionGroupName":"Color","ProductColorGroupId":"MTOCOLOR","IsAutomaticVariantGenerationEnabled":"No"},
+    {"ProductNumber":"D0010","ProductName":"Fellowmind aktiv högtalare","ProductType":"Item","ProductSubType":"Product master","ProductDimensionGroupName":"Color","ProductColorGroupId":"MTOCOLOR","IsAutomaticVariantGenerationEnabled":"No"}
+  ],
+  "color_group": {"GroupId":"MTOCOLOR","GroupDescription":""},
+  "color_reads": [
+    {"ProductColorGroupId":"MTOCOLOR","ProductColorId":"Black","ColorName":"Svart","LanguageId":"sv","TranslatedColorName":"Svart"},
+    {"ProductColorGroupId":"MTOCOLOR","ProductColorId":"Blue","ColorName":"Blå","LanguageId":"sv","TranslatedColorName":"Blå"},
+    {"ProductColorGroupId":"MTOCOLOR","ProductColorId":"Green","ColorName":"Grön","LanguageId":"sv","TranslatedColorName":"Grön"},
+    {"ProductColorGroupId":"MTOCOLOR","ProductColorId":"Purple","ColorName":"Lila","LanguageId":"sv","TranslatedColorName":"Lila"},
+    {"ProductColorGroupId":"MTOCOLOR","ProductColorId":"Red","ColorName":"Röd","LanguageId":"sv","TranslatedColorName":"Röd"},
+    {"ProductColorGroupId":"MTOCOLOR","ProductColorId":"White","ColorName":"Vit","LanguageId":"sv","TranslatedColorName":"Vit"}
+  ],
+  "variant_rows": [
+    {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":"","ProductVariantNumber":"C0001 :  :  : Black :  :","ProductName":"Fellowmind ergonomiskt tangentbord - Svart"},
+    {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"White","ProductStyleId":"","ProductVersionId":"","ProductVariantNumber":"C0001 :  :  : White :  :","ProductName":"Fellowmind ergonomiskt tangentbord - Vit"},
+    {"ProductMasterNumber":"C0003","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":"","ProductVariantNumber":"C0003 :  :  : Black :  :","ProductName":"Fellowmind bågformad mus - Svart"}
+  ],
+  "counts": {"C0001":2,"C0003":1,"D0010":0,"unexpected_combinations":0},
+  "six_action_keys_absent": true,
+  "writes": {"d365":0,"ado":0}
+}
