@@ -4,8 +4,10 @@
   "project_id": "MTO-Demo",
   "mission_id": "MTO-PRD-VARIANT-001",
   "batch_id": "MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001",
-  "status": "REQUESTED_NOT_GRANTED",
-  "execution_authorized": false,
+  "status": "APPROVED",
+  "execution_authorized": true,
+  "execution_status": "CONSUMED_SUCCESSFULLY",
+  "execution_result_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-execution-result-001.json",
   "package_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-phase3-action-batch.json",
   "payload_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-phase3-action-batch.json#actions[0].payload",
   "preflight_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-preflight-002.json",
@@ -34,6 +36,6 @@
   "preflight_valid_until": "2026-11-11T06:37:17Z",
   "readback_requirements": ["exact six-component key unchanged","ProductVariantNumber remains C0001 :  :  : Black :  : and unique","ProductName equals Fellowmind ergonomiskt tangentbord - Svart","exactly one matching row","C0001 total variant count remains one","no additional variant is created","no other field changes"],
   "stop_controls": {"one_attempt":true,"retry":false,"delete":false,"recreate":false,"compensation":false,"route_substitution":false,"remaining_eight_authorized":false,"release_authorized":false,"ADO_write":false},
-  "human_decision": {"decision":null,"recorded_at":null,"verified_human_provenance":null},
+  "human_decision": {"decision":"YES","recorded_at":"2026-11-11T06:35:24.2376738Z","verified_human_provenance":{"approver":"Ulrika.Bergstrom","source":"Current human YES to exact request-001 question","exact_request_sha256":"17d2af8b2a396d20ceae31faa4d5ddba38a5743a688d86a5dd5e1579e2f84077","approval_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-phase3-batch-approval.json"}},
   "exact_question": "YES or NO: approve exactly one ProductVariantsV2 UPDATE of the existing C0001 / Black variant on Standard/MTO1, changing only ProductName from blank to 'Fellowmind ergonomiskt tangentbord - Svart', preserving its generated ProductVariantNumber and exact six-component key, bound to the current hashes, preflight and target fingerprint, with no retry, deletion, recreation, compensation or continuation?"
 }

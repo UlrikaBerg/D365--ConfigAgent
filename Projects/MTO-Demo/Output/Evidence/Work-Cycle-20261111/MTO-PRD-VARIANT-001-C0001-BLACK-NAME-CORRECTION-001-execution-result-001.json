@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001",
+  "package_sha256": "f976e44672fba2f9558b4167da34c003af00dba084b961077cdb63edc3a98d9e",
+  "target_identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
+  "approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-phase3-batch-approval.json",
+  "approval_count": 1,
+  "status": "COMPLETE",
+  "outcomes": [
+    {
+      "action_id": "C0001-Black-Name-Correction",
+      "operation": "UPDATE",
+      "entity_set": "ProductVariantsV2",
+      "natural_key": {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":""},
+      "approved_payload": {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":"","ProductName":"Fellowmind ergonomiskt tangentbord - Svart"},
+      "attempted_payload": {"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":"","ProductName":"Fellowmind ergonomiskt tangentbord - Svart"},
+      "target_identity": {"connector_id":"dynamics365","server_identity":"fment-standard.operations.eu.dynamics.com","environment_url":"https://fment-standard.operations.eu.dynamics.com/","environment_role":"implementation_target","legal_entities":["MTO1"],"identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+      "collision_result": "UPDATE BASELINE MATCHED",
+      "response": {"action_id":"C0001-Black-Name-Correction","response_status":"SUCCEEDED","attempt_count":1,"retry_count":0,"attempted_payload":{"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":"","ProductName":"Fellowmind ergonomiskt tangentbord - Svart"},"response":{"OperationType":"Update","TotalRequests":1,"SuccessCount":1,"FailureCount":0}},
+      "readback": {"status":"FOUND","record":{"ProductMasterNumber":"C0001","ProductConfigurationId":"","ProductSizeId":"","ProductColorId":"Black","ProductStyleId":"","ProductVersionId":"","ProductVariantNumber":"C0001 :  :  : Black :  :","ProductName":"Fellowmind ergonomiskt tangentbord - Svart"},"evidence_references":[]},
+      "reconciliation": "UPDATE SUCCESS",
+      "write_count": 1,
+      "affected_records": 1,
+      "approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-phase3-batch-approval.json",
+      "evidence_references": []
+    }
+  ],
+  "exceptions": [],
+  "exception_only_escalations": [],
+  "attempted_writes": 1,
+  "write_count": 1,
+  "affected_records": 1,
+  "retry_count": 0,
+  "unknown_write_outcome_action_ids": [],
+  "economics": {"classification":"NOT YET MEASURABLE","evidence":[]},
+  "ux_automation": "PROHIBITED",
+  "completed_at": "2026-11-11T06:36:57.473537+00:00",
+  "readback_assertions": {"exact_tuple_count":1,"variant_number_unique_count":1,"C0001_total_variant_count":1,"no_other_variant_created":true,"only_ProductName_submitted":true,"remaining_eight_authorized":false}
+}

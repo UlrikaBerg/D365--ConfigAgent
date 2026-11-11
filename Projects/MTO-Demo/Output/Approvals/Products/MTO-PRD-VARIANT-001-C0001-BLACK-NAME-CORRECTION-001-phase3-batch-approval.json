@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001",
+  "decision": "APPROVE",
+  "approval_count": 1,
+  "approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-phase3-batch-approval.json",
+  "package_sha256": "f976e44672fba2f9558b4167da34c003af00dba084b961077cdb63edc3a98d9e",
+  "preflight_sha256": "cb694f9a36577214bafb34afdbf14d6d159875dec335bae439738b953d9b3634",
+  "target_identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
+  "approved_action_ids": ["C0001-Black-Name-Correction"],
+  "recorded_at": "2026-11-11T06:35:24.2376738Z",
+  "human_approval_provenance": {
+    "approver": "Ulrika.Bergstrom",
+    "source": "Current human YES to MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-execution-approval-request-001.json",
+    "exact_request_sha256": "17d2af8b2a396d20ceae31faa4d5ddba38a5743a688d86a5dd5e1579e2f84077",
+    "scope": "Only one ProductVariantsV2 UPDATE of C0001/Black changing ProductName from blank to Fellowmind ergonomiskt tangentbord - Svart, bound to this package, preflight, target, baseline, and action ID."
+  }
+}

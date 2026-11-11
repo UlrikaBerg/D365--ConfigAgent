@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "decision_id": "MTO-PRD-VARIANT-001-SWEDISH-NAME-POLICY-DECISION-001",
+  "project_id": "MTO-Demo",
+  "scope_id": "MTO-PRD-VARIANT-001",
+  "authority": "Current explicit human policy decision; preparation only, no D365 or ADO write authorization",
+  "recorded_at": "2026-11-10T20:50:25.4357076Z",
+  "product_variant_number": {
+    "decision": "ACCEPT_D365_GENERATED_VALUE",
+    "evidence_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261110/MTO-PRD-VARIANT-001-C0001-BLACK-CANARY-001-execution-result-001.json",
+    "observed_value": "C0001 :  :  : Black :  :"
+  },
+  "product_name": {
+    "decision": "DETERMINISTIC_SWEDISH_NAME",
+    "rule": "<approved Swedish product name> - <Swedish color name>",
+    "technical_color_ids_unchanged": true,
+    "approved_variants": [
+      {"master":"C0001","color_id":"Black","product_name":"Fellowmind ergonomiskt tangentbord - Svart"},
+      {"master":"C0001","color_id":"White","product_name":"Fellowmind ergonomiskt tangentbord - Vit"},
+      {"master":"C0003","color_id":"Black","product_name":"Fellowmind bågformad mus - Svart"},
+      {"master":"C0003","color_id":"Blue","product_name":"Fellowmind bågformad mus - Blå"},
+      {"master":"C0003","color_id":"Green","product_name":"Fellowmind bågformad mus - Grön"},
+      {"master":"C0003","color_id":"Purple","product_name":"Fellowmind bågformad mus - Lila"},
+      {"master":"C0003","color_id":"Red","product_name":"Fellowmind bågformad mus - Röd"},
+      {"master":"D0010","color_id":"Black","product_name":"Fellowmind aktiv högtalare - Svart"},
+      {"master":"D0010","color_id":"White","product_name":"Fellowmind aktiv högtalare - Vit"}
+    ]
+  },
+  "route_assessment": {
+    "entity_set":"ProductVariantsV2",
+    "entity_type":"EcoResProductVariantV2Entity",
+    "primary_key":["ProductMasterNumber","ProductConfigurationId","ProductSizeId","ProductColorId","ProductStyleId","ProductVersionId"],
+    "existing_variant_name_route":"OData UPDATE/PATCH of ProductName using the exact six-part key; field is writable in live Standard/MTO1 metadata, and Microsoft Learn documents this entity as OData-enabled and update-capable.",
+    "create_name_route":"ProductName is writable in live metadata and is included explicitly in the eight CREATE payloads; create-time acceptance of a nonempty ProductName has not yet been exercised, because this instruction authorizes no write.",
+    "write_performed_for_route_discovery":false,
+    "sources":["Standard/MTO1 live ProductVariantsV2 metadata, session 7f1d055b-dc9b-4aed-8121-b78ef3a2bfa0","https://learn.microsoft.com/dynamics365/supply-chain/pim/data-entities"]
+  },
+  "execution_boundary": {
+    "project_policy_currently_allows_only_consumed_canary_wave":true,
+    "ProductVariantsV2_UPDATE_currently_allowed":false,
+    "new_wave_ids_currently_allowed":false,
+    "separate_policy_revision_required_before_request_can_be_executable":true,
+    "separate_exact_Finanstant_approval_required_for_each_wave":true,
+    "no_D365_or_ADO_write_authorized":true,
+    "do_not_rename_technical_color_ids":true,
+    "do_not_delete_or_recreate_C0001_Black":true,
+    "release_work_secondary_until_all_nine_names_reconciled":true
+  }
+}

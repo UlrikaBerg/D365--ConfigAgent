@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001-GOV-002",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "prepared_at": "2026-11-11T06:51:01.4396252Z",
+  "authority": "Post-correction repository policy/preparation only; no D365/ADO write for this wave",
+  "prior_correction": {
+    "wave_id":"MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001",
+    "status":"UPDATE_SUCCESS_RECONCILED",
+    "result_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-execution-result-001.json",
+    "ProductVariantNumber":"C0001 :  :  : Black :  :",
+    "ProductName":"Fellowmind ergonomiskt tangentbord - Svart",
+    "exact_tuple_count":1
+  },
+  "policy": {
+    "reference":"Projects/MTO-Demo/project.yaml#configuration_execution_policy",
+    "file_sha256":"79072d1b468e2484d734f621c0b2d2fd3ad8b8b4534d2973f7c0fd769391e565",
+    "allowed_wave_ids":["MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001"],
+    "allowed_entity_operations":{"ProductVariantsV2":["CREATE"]},
+    "denied_operations":["UPDATE","DELETE","IMPORT","TRANSACTION"],
+    "eligible_action_ids":["C0001-White-Create","C0003-Black-Create","C0003-Blue-Create","C0003-Green-Create","C0003-Purple-Create","C0003-Red-Create","D0010-Black-Create","D0010-White-Create"],
+    "record_count":8,
+    "generated_ProductVariantNumber":"OMITTED_FROM_CREATE_PAYLOAD_D365_GENERATES"
+  },
+  "payload_sha256":"3de08a59730335fa8d82f160856cd71fa48a8cd5329c52fbe0e162be27b993a1",
+  "package_sha256":"db3893d274fafe4b3807db44f32c9c38ccff2bceaecc73e42c0f44ab94583788",
+  "preflight_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001-preflight-002.json",
+  "preflight_sha256":"b24b623e4383c4b342d2644dcba42f00f06f92ff17af6301a517fc8f5859780f",
+  "preflight_captured_at":"2026-11-11T06:49:40.4756421Z",
+  "preflight_valid_until":"2026-11-11T07:04:40Z",
+  "target":{"environment_url":"https://fment-standard.operations.eu.dynamics.com/","environment_role":"implementation_target","legal_entity":"MTO1","user":"Ulrika.Bergstrom","language":"sv","session_id":"637b3825-2d78-425c-aed6-b336c7069d07","identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+  "request_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-EIGHT-CREATE-001-execution-approval-request-001.json",
+  "request_sha256":"b2345fdd16a099e03401ce95d0783ff4851e79aca252a3ed81afce8184ad952e",
+  "request_status":"REQUESTED_NOT_GRANTED",
+  "fresh_key_results":{"C0001-White":"ABSENT","C0003-Black":"ABSENT","C0003-Blue":"ABSENT","C0003-Green":"ABSENT","C0003-Purple":"ABSENT","C0003-Red":"ABSENT","D0010-Black":"ABSENT","D0010-White":"ABSENT"},
+  "controls":{"D365_writes_for_this_wave":0,"ADO_writes":0,"mutation_probes":0,"C0001_Black_update_or_recreate":false,"release_authorized":false,"remaining_eight_create_authorized":false},
+  "readback_and_stop_controls":{"exact_readback_after_each_create":true,"require_generated_unique_ProductVariantNumber":true,"require_exact_approved_ProductName":true,"require_all_noncolor_dimensions_blank":true,"stop_on_any_rejection_or_uncertainty":true,"retry":false,"delete":false,"compensation":false},
+  "next_step":"Stop for separate Finanstant YES/NO bound to this request and preflight; refresh preflight if expiry or any binding changes."
+}

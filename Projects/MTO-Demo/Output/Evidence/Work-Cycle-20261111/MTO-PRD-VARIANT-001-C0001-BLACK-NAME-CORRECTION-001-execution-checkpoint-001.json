@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-EXEC-001",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001",
+  "completed_at": "2026-11-11T06:37:48.2289700Z",
+  "authority": "One exact approved ProductName UPDATE only; approval consumed; no other wave authority",
+  "target": {"environment_url":"https://fment-standard.operations.eu.dynamics.com/","environment_role":"implementation_target","legal_entity":"MTO1","user":"Ulrika.Bergstrom","language":"sv","session_id":"637b3825-2d78-425c-aed6-b336c7069d07","identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+  "approval_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-phase3-batch-approval.json",
+  "request_reference":"Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-execution-approval-request-001.json",
+  "request_sha256_before_decision":"17d2af8b2a396d20ceae31faa4d5ddba38a5743a688d86a5dd5e1579e2f84077",
+  "package_sha256":"f976e44672fba2f9558b4167da34c003af00dba084b961077cdb63edc3a98d9e",
+  "preflight_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-preflight-002.json",
+  "preflight_sha256":"cb694f9a36577214bafb34afdbf14d6d159875dec335bae439738b953d9b3634",
+  "payload_sha256":"52e34c520482d1a41e8078ff41b3835e483f0edefccd64448ad59323b33de6e1",
+  "result_reference":"Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261111/MTO-PRD-VARIANT-001-C0001-BLACK-NAME-CORRECTION-001-execution-result-001.json",
+  "result_sha256":"6a01bed6fbd2ee9aef74f27ed273b16f990315a994872dd61c8f7fcbaa421c5d",
+  "outcome":{"operation":"UPDATE","attempt_count":1,"retry_count":0,"ProductName":"Fellowmind ergonomiskt tangentbord - Svart","ProductVariantNumber":"C0001 :  :  : Black :  :","exact_tuple_count":1,"ProductVariantNumber_unique_count":1,"C0001_total_variant_count":1,"all_six_key_fields_unchanged":true,"only_ProductName_submitted":true,"additional_variant_created":false,"reconciliation":"UPDATE SUCCESS"},
+  "controls":{"D365_update_calls":1,"D365_create_calls":0,"D365_delete_calls":0,"retries":0,"compensation_calls":0,"ADO_writes":0,"source_reference_writes":0,"remaining_eight_authorized":false,"remaining_eight_preflight_refreshed":false,"release_authorized":false},
+  "next_step":"Only after this correction succeeds and reconciles exactly, separately revise policy for the exact remaining-eight CREATE wave, refresh its eight keys immediately before approval, and request a separate Finanstant YES/NO. No such work is authorized in this checkpoint."
+}
