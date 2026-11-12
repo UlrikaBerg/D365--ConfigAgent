@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "checkpoint_id": "MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-EXEC-001",
+  "project_id": "MTO-Demo",
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001",
+  "completed_at": "2026-11-12T06:36:58.7121064Z",
+  "target": {"environment_url":"https://fment-standard.operations.eu.dynamics.com/","environment_role":"implementation_target","legal_entity":"MTO1","user":"Ulrika.Bergstrom","language":"sv","session_id":"757f6586-db15-4430-b00b-adf1ac45e620","identity_fingerprint":"06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0"},
+  "approval": {
+    "request_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-execution-approval-request-002.json",
+    "request_sha256": "509f9c49ef6d6672a4a8f1f08be47a368459d993a0f808dc29a861ee15672a5d",
+    "approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-phase3-batch-approval.json",
+    "decision": "YES",
+    "approval_count": 1
+  },
+  "package_sha256": "0832352954c4635715b9c81661c0ea022afe0fdb3b9508bb333bb9d95701f265",
+  "business_payload_sha256": "3257dd1d48de1881f589b47ff096316a62d260dad7e3b824d65da62354f88d60",
+  "preflight_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261112/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-preflight-006.json",
+  "preflight_sha256": "aa5f353f00461f3461ea2ca768289601b2ed770b5f405526a9f1b65ab6ee7d46",
+  "execution_result_reference": "Projects/MTO-Demo/Output/Evidence/Work-Cycle-20261112/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-execution-result-001.json",
+  "status": "COMPLETE_RECONCILED",
+  "actions": [
+    {"action_id":"C0003-Blue-Create","natural_key":"C0003/Blue","variant_number":"C0003 :  :  : Blue :  :","product_name":"Fellowmind bågformad mus - Blå","reconciliation":"CREATE SUCCESS","attempt_count":1,"retry_count":0},
+    {"action_id":"C0003-Green-Create","natural_key":"C0003/Green","variant_number":"C0003 :  :  : Green :  :","product_name":"Fellowmind bågformad mus - Grön","reconciliation":"CREATE SUCCESS","attempt_count":1,"retry_count":0},
+    {"action_id":"C0003-Purple-Create","natural_key":"C0003/Purple","variant_number":"C0003 :  :  : Purple :  :","product_name":"Fellowmind bågformad mus - Lila","reconciliation":"CREATE SUCCESS","attempt_count":1,"retry_count":0},
+    {"action_id":"C0003-Red-Create","natural_key":"C0003/Red","variant_number":"C0003 :  :  : Red :  :","product_name":"Fellowmind bågformad mus - Röd","reconciliation":"CREATE SUCCESS","attempt_count":1,"retry_count":0},
+    {"action_id":"D0010-Black-Create","natural_key":"D0010/Black","variant_number":"D0010 :  :  : Black :  :","product_name":"Fellowmind aktiv högtalare - Svart","reconciliation":"CREATE SUCCESS","attempt_count":1,"retry_count":0},
+    {"action_id":"D0010-White-Create","natural_key":"D0010/White","variant_number":"D0010 :  :  : White :  :","product_name":"Fellowmind aktiv högtalare - Vit","reconciliation":"CREATE SUCCESS","attempt_count":1,"retry_count":0}
+  ],
+  "aggregate_readback": {"variant_counts":{"C0001":2,"C0003":5,"D0010":2},"total_rows":9,"unique_variant_numbers":9,"unexpected_combinations":0,"approved_nine_name_mapping_reconciled":true},
+  "controls": {"attempted_writes":6,"write_count":6,"affected_records":6,"retry_count":0,"exceptions":0,"release_authorized":false,"ado_writes":0,"delete":false,"compensation":false,"route_substitution":false}
+}

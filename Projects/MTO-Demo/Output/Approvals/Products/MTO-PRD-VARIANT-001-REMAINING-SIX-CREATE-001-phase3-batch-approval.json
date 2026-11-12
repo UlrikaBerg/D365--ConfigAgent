@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "mission_id": "MTO-PRD-VARIANT-001",
+  "batch_id": "MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001",
+  "decision": "APPROVE",
+  "approval_count": 1,
+  "approval_reference": "Projects/MTO-Demo/Output/Approvals/Products/MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-phase3-batch-approval.json",
+  "package_sha256": "0832352954c4635715b9c81661c0ea022afe0fdb3b9508bb333bb9d95701f265",
+  "preflight_sha256": "aa5f353f00461f3461ea2ca768289601b2ed770b5f405526a9f1b65ab6ee7d46",
+  "target_identity_fingerprint": "06e410b741101b215ce40bf8aca588bed61292b68c334bae901baad9151ac7a0",
+  "approved_action_ids": ["C0003-Blue-Create", "C0003-Green-Create", "C0003-Purple-Create", "C0003-Red-Create", "D0010-Black-Create", "D0010-White-Create"],
+  "recorded_at": "2026-11-12T06:34:12.8403248Z",
+  "human_approval_provenance": {
+    "approver": "Ulrika.Bergstrom",
+    "source": "Current human 'Approved' response to MTO-PRD-VARIANT-001-REMAINING-SIX-CREATE-001-execution-approval-request-002.json",
+    "exact_request_sha256": "509f9c49ef6d6672a4a8f1f08be47a368459d993a0f808dc29a861ee15672a5d",
+    "scope": "Only the exact six CREATE actions in this package/preflight/target binding; no release or later wave authority"
+  }
+}
